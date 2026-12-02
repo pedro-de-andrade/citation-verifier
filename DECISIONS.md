@@ -291,6 +291,23 @@ tells implementers to adjust for other uses; a checker has the opposite need.
   `30kg`, and `1.500` quoted from `1.500,00`. In each of them the report shows the
   whole piece next to the quotation.
 
+## 15. The project is called `citation-verifier`
+
+*2026-12-02*
+
+**Decision.** One name everywhere: the repository, the name the tool installs under and
+the command (`python -m citation_verifier`).
+
+**Set aside.** `llm-citation-verifier`, the working name. A name built on "quote".
+
+**Why.** The working name already belongs to an unrelated tool on PyPI, and an `llm-`
+prefix is how the plugins of an existing command-line tool are named: this project
+would read as one of them. "Quote" is the more exact word for what is checked, but it
+also means a price quotation. `citation-verifier` was free on PyPI when this was
+decided and is what the code already used. What sets the tool apart from others with
+similar names — it checks quoted passages word for word, without a model — belongs in
+the first line of the README, not in the name.
+
 ---
 
 ## Deferred
