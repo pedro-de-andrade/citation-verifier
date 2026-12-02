@@ -1,0 +1,124 @@
+"""Normalization applied to both sides of every comparison.
+
+A quotation is checked by searching for it in the source, so every difference
+that a faithful quotation may have from its source without changing a word has
+to be removed first, from the quotation and from the source alike. Each step
+below exists for one such difference.
+
+When the tool raises a false alarm, the fix belongs here. The minimum passage
+length is never lowered to make an alarm go away.
+
+Special characters are written by name in this file, never pasted: several of
+them are invisible or look like an ordinary hyphen or comma.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+
+_MINUS_SIGN = "\N{MINUS SIGN}"
+
+# The hyphens that can sit inside a word. After decomposition the non-breaking
+# hyphen is already a plain HYPHEN, so these two cover all of them.
+_HYPHENS = "-\N{HYPHEN}"
+
+# "(sic)" and "[sic]" are written by whoever quotes; the source never has them.
+_SIC = re.compile(r"[(\[]\s*sic\s*[)\]]", re.IGNORECASE)
+
+# Markdown emphasis and code marks. Asterisks and backticks always go. A run of
+# underscores goes only at a word boundary ("_emphasis_"), so an identifier such
+# as "due_date" keeps its underscore: the rule Markdown itself follows.
+_MARKUP = re.compile(r"[*`]+|(?<!\w)_+(?!_)|(?<!_)_+(?!\w)")
+
+# Trademark signs are set next to a name by the publisher and dropped by whoever
+# quotes it. Decomposed, the first two would become the letters "TM" and "SM".
+_TRADEMARKS = str.maketrans(
+    dict.fromkeys("\N{TRADE MARK SIGN}\N{SERVICE MARK}\N{REGISTERED SIGN}", " ")
+)
+
+# A mark written with nothing around it but the two halves of one number or one
+# word: "2,000", "3.5", "10:30", "10/12/2026", "10-20", "non-refundable",
+# "twenty-one". The text compared is the same with or without it; what changes
+# is that a quotation may not begin or end at such a mark (see ``Source.find``).
+# While the other steps run, a private-use character holds the place of each one.
+# A hyphen between a digit and a letter is left out: "Step 2-Submit the claim"
+# is a label followed by a sentence more often than it is one word.
+_NUMBER_MARK = re.compile(r"(?<=\d)[.,:](?=\d)")
+# A range of numbers is also written with an en dash or a figure dash. Directly
+# between two digits such a dash is read as the hyphen it is compared as, so
+# both spellings of "10-20" are one piece. Anywhere else a dash separates.
+_RANGE_DASHES = "\N{FIGURE DASH}\N{EN DASH}"
+_RANGE_DASH = re.compile(rf"(?<=\d)[{_RANGE_DASHES}](?=\d)")
+_NUMBER_SLASH = re.compile(r"(?<=\d)/(?=\d)")
+_WORD_HYPHEN = re.compile(r"(?<=\d)-(?=\d)|(?<=[^\W\d_])-(?=[^\W\d_])")
+_HELD_SPACE, _HELD_SLASH, _HELD_HYPHEN = chr(0xE000), chr(0xE001), chr(0xE002)
+_HELD = re.compile(f"[{_HELD_SPACE}{_HELD_SLASH}{_HELD_HYPHEN}]")
+_RELEASE = str.maketrans({_HELD_SPACE: " ", _HELD_SLASH: "/", _HELD_HYPHEN: "-"})
+
+# Sentence punctuation, brackets, straight and low quotation marks and table
+# bars separate words without being words. Symbols that carry meaning inside a
+# sentence (% / & + = # @ $) are deliberately absent from this list.
+_SEPARATORS = str.maketrans(
+    dict.fromkeys(
+        ".,;:!?()[]{}\"'|"
+        "\N{INVERTED EXCLAMATION MARK}\N{INVERTED QUESTION MARK}"
+        "\N{DOUBLE LOW-9 QUOTATION MARK}\N{SINGLE LOW-9 QUOTATION MARK}",
+        " ",
+    )
+)
+
+_WHITESPACE = re.compile(r"\s+")
+_AROUND_HYPHEN = re.compile(r" ?- ?")
+
+
+def _fold(char: str) -> str:
+    """Return what one decomposed character becomes: itself, a stand-in, or nothing."""
+    if unicodedata.combining(char):
+        return ""  # accents and other combining marks
+    category = unicodedata.category(char)
+    if category == "Cf":
+        return ""  # invisible format characters: zero-width space, soft hyphen, byte-order mark
+    if char in _HYPHENS:
+        return "-"
+    if category == "Pd" or char == _MINUS_SIGN:
+        return " - "  # a dash of any width separates; the spaces are tightened at the end
+    if category in ("Pi", "Pf"):
+        return " "  # typographic quotation marks and apostrophes
+    if category == "Co":
+        return " "  # private use: no agreed meaning, and the place holders stay ours
+    return char
+
+
+def normalize(text: str) -> str:
+    """Return ``text`` in the form in which passages are compared."""
+    return normalize_with_joins(text)[0]
+
+
+def normalize_with_joins(text: str) -> tuple[str, frozenset[int]]:
+    """Return the normalized text and where it joins one number or one word.
+
+    The second value holds the positions, in the returned text, of the marks
+    that stood between two digits or inside a hyphenated word.
+    """
+    # Compatibility decomposition splits accented letters into letter + mark and
+    # unfolds ligatures, non-breaking spaces and the one-character ellipsis.
+    text = unicodedata.normalize("NFKD", text.translate(_TRADEMARKS))
+    text = _RANGE_DASH.sub("-", text)
+    # One table for the distinct characters of this text. The result does not
+    # depend on the order in which the set is visited.
+    text = text.translate({ord(char): _fold(char) for char in set(text)})
+    # Emphasis goes first: "sic" is often set in italics inside its brackets.
+    text = _MARKUP.sub("", text)
+    text = _SIC.sub(" ", text)
+    text = _NUMBER_MARK.sub(_HELD_SPACE, text)
+    text = _NUMBER_SLASH.sub(_HELD_SLASH, text)
+    text = _WORD_HYPHEN.sub(_HELD_HYPHEN, text)
+    text = text.translate(_SEPARATORS)
+    # Whitespace is collapsed before hyphens are tightened, so each pattern reads
+    # the text once, however long a run of blank lines is.
+    text = _WHITESPACE.sub(" ", text).strip()
+    # "a - b" and "a-b" are the same text set by different hands.
+    text = _AROUND_HYPHEN.sub("-", text).casefold()
+    joins = frozenset(match.start() for match in _HELD.finditer(text))
+    return text.translate(_RELEASE), joins

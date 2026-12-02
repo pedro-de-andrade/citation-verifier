@@ -1,0 +1,127 @@
+"""What normalization ignores, and what it must keep visible.
+
+Special characters are written by name: several are invisible, and the point of
+each case is exactly which character it holds.
+"""
+
+import time
+
+import pytest
+
+from citation_verifier.normalize import normalize, normalize_with_joins
+
+APOSTROPHE = "\N{RIGHT SINGLE QUOTATION MARK}"
+OPEN, CLOSE = "\N{LEFT DOUBLE QUOTATION MARK}", "\N{RIGHT DOUBLE QUOTATION MARK}"
+
+
+@pytest.mark.parametrize(
+    ("variant", "plain"),
+    [
+        pytest.param("Solicitação de reembolso até amanhã", "solicitacao de reembolso ate amanha", id="accents"),
+        pytest.param("  The   CLAIM\n is\tPaid ", "the claim is paid", id="case-and-whitespace"),
+        pytest.param(
+            f"the employee{APOSTROPHE}s {OPEN}own{CLOSE} claim",
+            "the employee s own claim",
+            id="typographic-quotes",
+        ),
+        pytest.param("**written** *approval* and `code`", "written approval and code", id="emphasis-marks"),
+        pytest.param("_emphasis_ on due_date and __strong__", "emphasis on due_date and strong", id="underscores"),
+        pytest.param(
+            "re\N{SOFT HYPHEN}im\N{ZERO WIDTH SPACE}bursed\N{ZERO WIDTH NO-BREAK SPACE} in full",
+            "reimbursed in full",
+            id="invisible-characters",
+        ),
+        pytest.param("the reciept (sic) is required [SIC] today", "the reciept is required today", id="sic"),
+        pytest.param(
+            "the reciept [*sic*] is required (_sic_) today", "the reciept is required today", id="sic-in-emphasis"
+        ),
+        pytest.param("Paid: yes; (approved), [final]!", "paid yes approved final", id="punctuation"),
+        pytest.param("Lodging | 180 euros | per night", "lodging 180 euros per night", id="table-bars"),
+        pytest.param(
+            "the \N{LATIN SMALL LIGATURE FI}nance team has 30\N{NO-BREAK SPACE}days",
+            "the finance team has 30 days",
+            id="ligature-and-no-break-space",
+        ),
+        pytest.param("wait\N{HORIZONTAL ELLIPSIS} then pay", "wait then pay", id="one-character-ellipsis"),
+        pytest.param(
+            "\N{INVERTED QUESTION MARK}Paid\N{DOUBLE LOW-9 QUOTATION MARK}yes\N{SINGLE LOW-9 QUOTATION MARK}no",
+            "paid yes no",
+            id="inverted-and-low-marks",
+        ),
+        pytest.param(
+            "Acme Books\N{TRADE MARK SIGN} and Acme Pay\N{REGISTERED SIGN} are licensed",
+            "acme books and acme pay are licensed",
+            id="trademark-signs",
+        ),
+    ],
+)
+def test_formatting_differences_disappear(variant, plain):
+    assert normalize(variant) == plain
+
+
+@pytest.mark.parametrize(
+    "dash",
+    [
+        pytest.param(" \N{EM DASH} ", id="spaced-em-dash"),
+        pytest.param("\N{EM DASH}", id="em-dash"),
+        pytest.param(" \N{EN DASH} ", id="spaced-en-dash"),
+        pytest.param(" - ", id="spaced-hyphen"),
+        pytest.param("-", id="hyphen"),
+        pytest.param(" \N{MINUS SIGN} ", id="minus-sign"),
+        pytest.param("\N{NON-BREAKING HYPHEN}", id="non-breaking-hyphen"),
+        pytest.param("  -\n", id="hyphen-at-a-line-break"),
+    ],
+)
+def test_every_dash_and_its_spacing_compare_equal(dash):
+    assert normalize(f"charged{dash}not shared") == "charged-not shared"
+
+
+@pytest.mark.parametrize(
+    ("quoted", "source"),
+    [
+        pytest.param("within 60 days", "within 30 days", id="number"),
+        pytest.param("10 of the cost", "10% of the cost", id="percent-sign"),
+        pytest.param("approved by the director", "approved by the manager", id="word"),
+        pytest.param("the claim is paid", "the claims are paid", id="singular-plural"),
+        pytest.param("net and gross", "net/gross", id="slash"),
+        pytest.param("due date", "due_date", id="identifier"),
+    ],
+)
+def test_differences_in_words_and_symbols_stay_visible(quoted, source):
+    assert normalize(quoted) != normalize(source)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"A claim is approved by the manager \N{EM DASH} not by the employee{APOSTROPHE}s own line manager.",
+        "Solicitação de reembolso: até **30 dias** (corridos).",
+        "_emphasis_, due_date, a__b and `code` | cell",
+        "Stra\N{LATIN SMALL LETTER SHARP S}e and \N{LATIN SMALL LIGATURE FI}nance, "
+        "1\N{MASCULINE ORDINAL INDICATOR} and 2\N{FEMININE ORDINAL INDICATOR}, 5\N{NO-BREAK SPACE}%",
+        " - leading and trailing - ",
+    ],
+)
+def test_normalizing_twice_changes_nothing(text):
+    once = normalize(text)
+    assert normalize(once) == once
+
+
+def test_text_with_nothing_but_marks_becomes_empty():
+    assert normalize("") == ""
+    assert normalize(f" ** {OPEN}{CLOSE} ... ") == ""
+
+
+def test_a_long_run_of_blank_lines_is_read_once():
+    # Tightening hyphens before collapsing whitespace made this step quadratic:
+    # a file padded with blank lines took tens of seconds.
+    started = time.perf_counter()
+    assert normalize("first" + "\n" * 200_000 + "last") == "first last"
+    assert time.perf_counter() - started < 5
+
+
+def test_a_private_use_character_is_a_separator_and_never_a_join():
+    # Private-use characters hold the place of the joins while the text is
+    # normalized. One that arrives in the text itself must not pass for a join.
+    text, joins = normalize_with_joins(f"paid{chr(0xE000)}in{chr(0xE002)}full")
+    assert (text, joins) == ("paid in full", frozenset())

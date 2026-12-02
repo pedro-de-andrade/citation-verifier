@@ -1,0 +1,4 @@
+# Test settings only. Packaging metadata arrives with the installation step.
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

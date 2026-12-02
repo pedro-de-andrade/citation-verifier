@@ -1,0 +1,94 @@
+"""Find the quoted passages of a document and split stitched quotations."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from .normalize import normalize
+
+# Special characters are written by name, never pasted: a curly mark and a
+# straight one are easy to confuse on screen.
+_OPEN = "\N{LEFT DOUBLE QUOTATION MARK}"
+_CLOSE = "\N{RIGHT DOUBLE QUOTATION MARK}"
+
+# A straight pair or a curly pair on one line. Marks pair up in the order they
+# appear, whatever lies between them; length is judged later. Pairing only the
+# long stretches would let a short quoted term shift every pair after it.
+# Curly marks have a direction, so a curly pair never holds another opening
+# mark: one left open stays unpaired instead of swallowing the quotation that
+# follows it.
+_PAIR = re.compile(f'"([^"]*)"|{_OPEN}([^{_OPEN}{_CLOSE}]*){_CLOSE}')
+_MARK = re.compile(f'["{_OPEN}{_CLOSE}]')
+
+# Omission marks that join the fragments of a stitched quotation: three or more
+# dots or the one-character ellipsis, bare or inside brackets. The spaces
+# around a mark are left to normalization.
+_DOTS = r"(?:\.{3,}|\N{HORIZONTAL ELLIPSIS})"
+_OMISSION = re.compile(rf"\[\s*{_DOTS}\s*\]|\(\s*{_DOTS}\s*\)|{_DOTS}")
+
+_CLOSING = ",;:.!?)]}"
+_OPENING = "([{"
+
+UNPAIRED_MARK = "unpaired quotation mark"
+BETWEEN_QUOTATIONS = "text between two quotations"
+
+
+@dataclass(frozen=True)
+class Quote:
+    """A stretch of text between quotation marks, or the trace of marks that did not pair.
+
+    ``artifact`` is empty for a stretch that reads as a quotation. Otherwise it
+    says why the stretch is set aside instead of being judged.
+    """
+
+    line: int
+    text: str
+    artifact: str = ""
+
+
+def extract_quotes(document: str) -> list[Quote]:
+    """Return every quoted stretch of ``document``, line by line."""
+    quotes: list[Quote] = []
+    for number, line in enumerate(document.split("\n"), start=1):
+        cursor = 0
+        stray = None
+        for match in _PAIR.finditer(line):
+            stray = stray or _MARK.search(line, cursor, match.start())
+            cursor = match.end()
+            inner = match.group(1) if match.group(1) is not None else match.group(2)
+            if inner.strip():
+                reason = BETWEEN_QUOTATIONS if _reads_like_a_gap(inner) else ""
+                quotes.append(Quote(number, inner.strip(), reason))
+        stray = stray or _MARK.search(line, cursor)
+        if stray:
+            # A mark with no partner: whatever it was meant to open or close
+            # was not checked, and the report has to say so.
+            quotes.append(Quote(number, line[stray.start():].strip(), UNPAIRED_MARK))
+    return quotes
+
+
+def _reads_like_a_gap(inner: str) -> bool:
+    """True when the text between two marks reads like what separates two quotations.
+
+    Such text starts where a quotation has just closed (a space or closing
+    punctuation) and ends where the next one is about to open (a space or an
+    opening bracket). Both ends must agree before a pair is set aside, because
+    setting aside a real quotation is worse than judging a gap.
+    """
+    first, last = inner[0], inner[-1]
+    after_a_close = first.isspace() or (first in _CLOSING and not inner.startswith(".."))
+    before_an_open = last.isspace() or last in _OPENING
+    return after_a_close and before_an_open
+
+
+def split_fragments(text: str, min_length: int) -> tuple[list[str], int]:
+    """Split a quotation at its omission marks.
+
+    Returns the normalized fragments long enough to be checked, in the order
+    quoted, and the number of fragments left out for being too short.
+    """
+    fragments = [normalize(part) for part in _OMISSION.split(text)]
+    fragments = [fragment for fragment in fragments if fragment]
+    checked = [fragment for fragment in fragments if len(fragment) >= min_length]
+    return checked, len(fragments) - len(checked)

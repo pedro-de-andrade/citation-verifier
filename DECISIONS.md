@@ -1,0 +1,317 @@
+# Decision log
+
+What was chosen, what was set aside, and why — in the order the decisions were made.
+Each entry is short on purpose: enough to defend the choice, not to retell the project.
+
+This tool is a public rewrite of a checker first built inside a private knowledge-base
+project. Lessons carried over from there are marked as such. Nothing measured there is
+presented as a result of this repository.
+
+---
+
+## 1. Sources are declared by whoever runs the check
+
+*2026-12-02*
+
+**Decision.** The sources of a document are the files named on the command line
+(`--source`). A folder stands for every supported file inside it. Files and folders
+whose name starts with a dot are skipped: they are tooling (version control, caches),
+not sources.
+
+**Set aside.** Reading the sources out of the document itself (links, footnotes,
+bibliography).
+
+**Why.** In an audit, the auditor chooses the evidence; the audited document does not.
+Declared sources work with any text and ask for no writing convention. Every way a
+document can point to a source would be one more parsing rule, and one more way to be
+wrong. Reading sources from the document can be added later on top of this, without
+touching the core.
+
+**Known limit.** A quotation is searched in all declared sources. The answer is "this
+passage exists in one of the sources, and in which one", not "it exists in the source
+the sentence attributes it to".
+
+**Safeguard.** A document is never used as its own source, even when it sits in a
+declared folder. Otherwise every quotation would match itself.
+
+## 2. Version 1 reads local files: plain text, Markdown and HTML
+
+*2026-12-02*
+
+**Decision.** Sources are local files. `.html` and `.htm` are converted to text with
+the Python standard library; anything else is read as UTF-8 text.
+
+**Set aside.** Fetching a source from a URL. PDF.
+
+**Why.** HTML is how a source usually exists in practice (a saved page), and converting
+it needs no third-party package. Fetching from the network would break the promise of
+"same input, same result": pages change, sites block automated clients, connections
+fail. PDF extraction needs a third-party library and loses text in ways that would
+surface here as false alarms.
+
+**Known limits.** UTF-8 only. Text that exists only inside an image cannot match.
+
+## 3. A failed quotation is reported by default and blocks only with `--strict`
+
+*2026-12-02*
+
+**Decision.** By default the tool reports and exits with status 0. With `--strict` it
+exits with status 1 when at least one quotation fails. Status 2 means the command could
+not run (bad arguments, unreadable file). Only `fail` blocks; `stitched`, `short` and
+`artifact` never do.
+
+**Set aside.** Always blocking. Never blocking.
+
+**Why.** A failure is a pointer for a reviewer, not a verdict: some alarms are
+formatting differences that normalization does not cover yet. Someone trying the tool
+should not get a broken pipeline for it; a team that wants a gate turns the gate on.
+
+## 4. Internal citations are deferred
+
+*2026-12-02*
+
+**Decision.** Version 1 does not tell "quoted from another document of the same
+collection" apart from "not found in the sources".
+
+**Set aside, for now.** An option to also search given folders and report such matches
+as internal citations.
+
+**Why.** It matters only to someone who keeps a collection of documents that quote each
+other. It adds a state to explain without strengthening the core promise, and it can be
+added later without rework.
+
+## 5. Examples are in English, plus one small Portuguese example
+
+*2026-12-02*
+
+**Decision.** English is the main language of the examples. One small Portuguese
+example sits next to them.
+
+**Set aside.** English only.
+
+**Why.** The audience is international. The Portuguese example proves a real capability
+— matching text with and without accents — and shows the tool is not English-only.
+Portuguese appears only as example and test data; code, comments and documentation stay
+in English.
+
+---
+
+## 6. No AI, no third-party runtime dependency, same input → same output
+
+*2026-12-02*
+
+**Decision.** The check is text comparison built on the Python standard library alone.
+Wherever ordering can reach the output, the code uses ordered structures (lists,
+insertion-ordered dictionaries) and explicit tie-breaks.
+
+**Set aside.** Semantic similarity (embeddings or a language model as the judge).
+
+**Why.** A quotation claims to be literal, and literal is a question a machine can
+answer exactly. A semantic judge would accept paraphrase as quotation, would need a
+model to run, and could change its answer between versions.
+
+**Lesson carried over.** The private predecessor once used an unordered set in its
+closest-passage search and printed different output for the same input on different
+runs. A test here runs the command under different hash seeds and compares the output
+byte for byte.
+
+## 7. Minimum length of 30 characters; false alarms are fixed in normalization
+
+*2026-12-02*
+
+**Decision.** A fragment shorter than 30 characters after normalization is counted as
+`short` and not checked. `--min-length` changes the threshold for experiments.
+
+**Why.** At that length a quoted string is a term or a label, not a citation: finding
+it in the source proves nothing, and not finding it proves nothing either.
+
+**Lesson carried over.** When a false alarm shows up, tune normalization. Never lower
+the threshold to make an alarm go away.
+
+## 8. Normalization: what is ignored and what is not
+
+*2026-12-02*
+
+**Decision.** Both sides of every comparison go through the same normalization.
+
+- *Ignored:* accents, letter case, whitespace, sentence punctuation and brackets, the
+  style of quotation marks and dashes, spaces around hyphens, Markdown emphasis and
+  code marks, table bars, invisible characters, trademark signs (™ ® ℠), and an
+  editorial `(sic)`.
+- *Kept:* digits, underscores inside identifiers, and symbols that carry meaning
+  inside a sentence (`% / & + = # @ $`).
+
+**Why.** These are the differences a faithful quotation may have from its source
+without changing a word.
+
+**Trade-off accepted.** Tolerance has a cost: a change that touches only accents or
+punctuation is not detected. The tool targets changed, dropped and invented words.
+
+**Left out.** Normalization rules that existed only for the conventions of the private
+predecessor. A new rule is added here when an example in this repository shows the
+false alarm it removes.
+
+## 9. Quotation marks pair up in order of appearance, line by line
+
+*2026-12-02*
+
+**Decision.** Straight (`"…"`) and curly (`“…”`) double quotation marks are paired in
+the order they appear on a line, whatever lies between them; length is judged
+afterwards. Curly marks have a direction, so a curly pair never holds another opening
+mark. What does not pair is an `artifact` — counted and listed, not judged: a mark
+with no partner, or a pair whose content reads like the text *between* two quotations.
+
+**Set aside.** Pairing only stretches that are long enough: a short quoted term then
+shifts every pair that follows it on the line.
+
+**Why.** A stretch the tool could not delimit must never look like a stretch it
+checked. Counting it apart keeps the two visibly different.
+
+**Known limits.** A quotation must open and close on the same line. Single quotation
+marks, guillemets and block quotes are not read as quotations. Neither are the
+conventions that open with a low mark (`„…“`) or use the same mark on both sides
+(`”…”`): their marks show up as artifacts.
+
+## 10. A stitched quotation is `ok` only when its fragments sit in one source, in order
+
+*2026-12-02*
+
+**Decision.** A quotation with omission marks (`…`, `...`, `[...]`, `(...)`) is split
+at those marks. Every fragment of 30 characters or more must exist; shorter fragments
+are skipped and counted.
+
+- `ok` — one source holds all the fragments, in the order quoted.
+- `stitched` — every fragment exists, but in different sources or in another order. It
+  does not fail, and it is listed so a reviewer can look.
+
+**Why.** An omission mark promises "the same passage, with something left out".
+Fragments gathered from different places are literal one by one, and still not that
+promise.
+
+## 11. A failure comes with the closest passage and a score
+
+*2026-12-02*
+
+**Decision.** For a fragment that was not found, runs of three words vote for where in
+each source the fragment would begin. The vote only shortlists: the few best-voted
+places are each aligned with the fragment word by word, and the one most similar to it
+is shown. The score is the character-level similarity between the two, from 0 to 1,
+rounded down. When no run of three words from the fragment occurs in any source, there
+is no candidate. When the letters of the fragment are in a source, but only inside
+longer words or numbers (entry 14), that place is the closest passage, and it is shown
+with those words in full.
+
+**Set aside.** Fuzzy-matching the fragment against the whole source (slow on large
+sources, no clear rule between equal candidates).
+
+**Why.** The pair "closest passage + score" is what makes a failure quick to judge: a
+high score next to a nearly identical passage is an altered quotation; no candidate at
+all is the usual signature of an invented one.
+
+**Known limit.** The index of three-word runs is kept in memory and is many times the
+size of the text it covers. It is built only when a quotation fails, and then for every
+source. That suits sources of a few megabytes; a leaner layout waits for a measured
+need.
+
+## 12. A page title is part of the source text
+
+*2026-12-02*
+
+**Decision.** The `<title>` of an HTML source is kept as a line of its text, so quoting
+a title is an ordinary match.
+
+**Set aside.** A separate "matched the title" state.
+
+**Why.** The predecessor stored titles and bodies apart and needed that state. Here a
+source is one file, and its title is inside it.
+
+## 13. MIT license
+
+*2026-12-02*
+
+**Decision.** The repository is published under the MIT license.
+
+**Set aside.** Apache-2.0. Publishing with no license.
+
+**Why.** MIT is one short page and the most common choice for a project of this size:
+anyone may try, reuse and adapt the tool as long as the copyright notice stays.
+Apache-2.0 adds an explicit patent grant and more formality than a small
+text-comparison tool needs. With no license, nobody could legally reuse the code, which
+defeats the point of publishing it.
+
+## 14. A quotation begins and ends between words
+
+*2026-12-02*
+
+**Decision.** A fragment matches only where it begins and ends between words of the
+source. Three things count as one piece that a quotation may not cut:
+
+- a run of letters and digits — `approved claims` is not in `Unapproved claims`, and
+  `exceed 18` is not in `exceed 180`;
+- a number with the marks written inside it — `2,000`, `3.5`, `10:30`, `10/12/2026`,
+  `10-20` (with a hyphen or an en dash);
+- a hyphenated word — `non-refundable`, `twenty-one`.
+
+The text that is compared does not change (entry 8): the rule only refuses a place
+where the match would cut one of these. A quotation refused this way is a `fail`,
+reported next to the whole words it cut.
+
+**Set aside.** Matching the letters wherever they are, as the predecessor did. Whole
+words only, with numbers and hyphenated words left open: on the cases in
+`tests/test_whole_words.py`, that still passes `above 2` against `above 2,000` and
+`refundable` against `non-refundable`. A third-party library that implements Unicode
+word segmentation in full (entry 6).
+
+**Why.** "The letters are somewhere in the source" is weaker than what a reader takes
+`ok` to mean: a cut can invert a sentence or change an amount. The rule follows the
+default word boundaries of the Unicode standard (UAX #29), the definition browsers use
+when a link has to land on a quoted passage: letters and digits hold together, and so
+does a number around its separators. The hyphen is the one deliberate departure. The
+standard leaves it out because a search should find a word inside a compound, and it
+tells implementers to adjust for other uses; a checker has the opposite need.
+
+**Known limits.**
+
+- Leaving whole words out is still possible: `refundable after thirty days` is
+  literally in `not refundable after thirty days`. No text comparison can tell a fair
+  cut from an unfair one. The tool states that the quoted words are in the source, in
+  that order — not that the cut is fair.
+- An apostrophe separates words, so `the manager can` passes against `the manager
+  can't`. Treating it as part of the word would raise false alarms on French and
+  Italian elisions (`l'objectif`), a case the standard itself calls ambiguous.
+- Thousands grouped by a space (`12 500`) cannot be told from two numbers in a row.
+- A hyphen between a digit and a letter does not join — `Step 2-Submit the claim` is a
+  label followed by a sentence — so `10-day` can still be cut.
+- The rule covers the alphabets that have capital letters (Latin, Greek, Cyrillic and
+  others) and the digits of any script. Other writing systems are matched as before:
+  several of them do not separate words with spaces, and telling those apart needs
+  data the standard library does not carry.
+- It is stricter than before in three places a reader may find surprising: a quotation
+  that ends right before a footnote number glued to the last word, `30` quoted from
+  `30kg`, and `1.500` quoted from `1.500,00`. In each of them the report shows the
+  whole piece next to the quotation.
+
+---
+
+## Deferred
+
+Recorded so they are not rediscovered. Each one waits for a measured reason.
+
+- Fetching sources from URLs; PDF sources; encodings other than UTF-8.
+- Reading the list of sources from the document itself.
+- Internal citations (entry 4).
+- Quotations that wrap across lines; single quotation marks, guillemets, marks that
+  open low (`„…“`), block quotes; spaced omission marks (`. . .`).
+- Markdown beyond emphasis and code marks: the address of a link, a footnote mark,
+  strikethrough. In a Markdown source they are read as text, so a quotation that runs
+  across one of them is not found.
+- A word broken by a hyphen at the end of a line, as in text converted from a PDF.
+- A dash or a list bullet left at the edge of a quotation, inside the marks.
+- An option to ignore document lines that match a pattern (command lines, code).
+- The line number of a match inside the source.
+- Marks glued to a word without being part of it, such as a footnote number set right
+  after the last word. An exponent looks the same, so this waits for examples.
+- Apostrophes inside a word (contractions, elisions) and thousands grouped by a space
+  (entry 14).
+- Word boundaries in writing systems without capital letters that do separate words
+  with spaces (Arabic, Hebrew, Devanagari, Hangul).

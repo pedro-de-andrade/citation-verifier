@@ -1,0 +1,210 @@
+"""The command line, end to end, on the examples shipped with the repository."""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from citation_verifier.cli import main
+
+ROOT = Path(__file__).resolve().parent.parent
+QUICKSTART = ["examples/quickstart/summary.md", "--source", "examples/quickstart/policy.md"]
+PORTUGUESE = ["examples/portuguese/summary.md", "--source", "examples/portuguese/policy.html"]
+
+
+@pytest.fixture(autouse=True)
+def from_the_repository_root(monkeypatch):
+    monkeypatch.chdir(ROOT)
+
+
+def run_json(capsys, arguments):
+    status = main([*arguments, "--json"])
+    return status, json.loads(capsys.readouterr().out)
+
+
+def test_quickstart_report(capsys):
+    assert main(QUICKSTART) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines == [
+        "examples/quickstart/summary.md: 6 quoted passages (ok 3, stitched 0, fail 2, short 1, artifact 0)",
+        '  FAIL      line 15: "claims above 5,000 euros also require approval from the finance director"',
+        "            not found: claims above 5 000 euros also require approval from the finance director",
+        "            closest:   claims above 2 000 euros also require approval from the finance director",
+        "                       score 0.98 in examples/quickstart/policy.md",
+        '  FAIL      line 19: "Business class is allowed on any flight when the traveler is a director."',
+        "            not found: business class is allowed on any flight when the traveler is a director",
+        "            closest:   none (no run of three words from it appears in the sources)",
+    ]
+
+
+def test_a_failure_blocks_only_in_strict_mode(capsys):
+    assert main(QUICKSTART) == 0
+    assert main([*QUICKSTART, "--strict"]) == 1
+
+
+def test_strict_mode_passes_a_document_with_nothing_wrong(tmp_path, capsys):
+    document = tmp_path / "note.md"
+    document.write_text('It says "Nobody may approve their own claim." and "ok".\n', encoding="utf-8")
+    assert main([str(document), "--source", "examples/quickstart/policy.md", "--strict"]) == 0
+
+
+def test_quickstart_json_carries_every_quotation(capsys):
+    status, report = run_json(capsys, QUICKSTART)
+    assert status == 0
+    assert report["min_length"] == 30
+    assert report["sources"] == ["examples/quickstart/policy.md"]
+    [document] = report["documents"]
+    assert document["counts"] == {"quotes": 6, "ok": 3, "stitched": 0, "fail": 2, "short": 1, "artifact": 0}
+    assert [quote["status"] for quote in document["quotes"]] == ["ok", "ok", "ok", "fail", "fail", "short"]
+    altered, invented = document["quotes"][3], document["quotes"][4]
+    assert altered["closest"] == {
+        "source": "examples/quickstart/policy.md",
+        "text": "claims above 2 000 euros also require approval from the finance director",
+        "score": 0.98,
+        "inside_word": False,
+    }
+    assert invented["closest"] is None
+
+
+def test_portuguese_example_matches_across_accents_and_html(capsys):
+    status, report = run_json(capsys, PORTUGUESE)
+    [document] = report["documents"]
+    assert [quote["status"] for quote in document["quotes"]] == ["ok", "ok", "fail"]
+    assert document["quotes"][2]["closest"] == {
+        "source": "examples/portuguese/policy.html",
+        "text": "a aprovacao cabe ao gestor do centro de custo que recebera o lancamento",
+        "score": 0.96,
+        "inside_word": False,
+    }
+
+
+def test_summary_prints_one_line_per_document_and_a_total(capsys):
+    assert main(["examples/quickstart/summary.md", "examples/quickstart/summary.md", *QUICKSTART[1:], "--summary"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "examples/quickstart/summary.md: 6 quoted passages (ok 3, stitched 0, fail 2, short 1, artifact 0)",
+        "examples/quickstart/summary.md: 6 quoted passages (ok 3, stitched 0, fail 2, short 1, artifact 0)",
+        "TOTAL 2 documents: 12 quoted passages (ok 6, stitched 0, fail 4, short 2, artifact 0)",
+    ]
+
+
+def test_stitched_and_artifact_lines_are_listed(tmp_path, capsys):
+    document = tmp_path / "note.md"
+    document.write_text(
+        'Out of order: "Nobody may approve their own claim ... Every claim needs an itemized receipt".\n'
+        'Left open: "Approved claims are reimbursed in the next payroll run\n',
+        encoding="utf-8",
+    )
+    assert main([str(document), "--source", "examples/quickstart/policy.md", "--strict"]) == 0
+    out = capsys.readouterr().out
+    assert "(ok 0, stitched 1, fail 0, short 0, artifact 1)" in out
+    assert "fragments found in examples/quickstart/policy.md, but not in the order quoted" in out
+    assert "  ARTIFACT  line 2: unpaired quotation mark:" in out
+
+
+def test_a_stitched_failure_says_how_many_fragments_are_missing(tmp_path, capsys):
+    document = tmp_path / "note.md"
+    document.write_text(
+        'It says "Nobody may approve their own claim ... unless the director signs it twice a year".\n',
+        encoding="utf-8",
+    )
+    assert main([str(document), "--source", "examples/quickstart/policy.md"]) == 0
+    out = capsys.readouterr().out
+    assert "[1 of 2 fragments missing]" in out
+    assert "not found: unless the director signs it twice a year" in out
+
+
+def test_a_quotation_that_cuts_a_word_is_shown_next_to_the_whole_word(tmp_path, capsys):
+    (tmp_path / "rules.md").write_text(
+        "Unapproved claims are returned to the employee within five days.\n", encoding="utf-8"
+    )
+    (tmp_path / "note.md").write_text(
+        'The note says "approved claims are returned to the employee".\n', encoding="utf-8"
+    )
+    arguments = [str(tmp_path / "note.md"), "--source", str(tmp_path / "rules.md")]
+
+    assert main([*arguments, "--strict"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[2] == "            not found: approved claims are returned to the employee"
+    assert lines[3] == "            closest:   unapproved claims are returned to the employee"
+    assert lines[4].endswith("(the quotation begins or ends inside a word or a number)")
+
+    status, report = run_json(capsys, arguments)
+    assert report["documents"][0]["quotes"][0]["closest"]["inside_word"] is True
+
+
+def test_the_minimum_length_is_an_option(capsys):
+    status, report = run_json(capsys, [*QUICKSTART, "--min-length", "9"])
+    assert report["min_length"] == 9
+    assert report["documents"][0]["counts"] == {
+        "quotes": 6, "ok": 4, "stitched": 0, "fail": 2, "short": 0, "artifact": 0,
+    }
+
+
+def test_a_minimum_length_that_is_not_a_whole_number_is_a_usage_error(capsys):
+    for value in ("abc", "0", "2.5"):
+        with pytest.raises(SystemExit) as stopped:
+            main([*QUICKSTART, "--min-length", value])
+        assert stopped.value.code == 2
+        assert "argument --min-length: must be a whole number, 1 or more" in capsys.readouterr().err
+
+
+def test_a_missing_source_stops_the_run_with_status_2(capsys):
+    assert main(["examples/quickstart/summary.md", "--source", "examples/absent.md"]) == 2
+    assert "examples/absent.md: no such file or folder" in capsys.readouterr().err
+
+
+def test_a_document_named_after_the_sources_is_an_error_not_a_silent_misreading(capsys):
+    with pytest.raises(SystemExit) as stopped:
+        main(["--source", "examples/quickstart/policy.md", "examples/quickstart/summary.md"])
+    assert stopped.value.code == 2
+    assert "DOCUMENT [DOCUMENT ...] --source PATH [PATH ...]" in capsys.readouterr().err
+
+
+def test_a_document_is_never_its_own_source(tmp_path, capsys):
+    (tmp_path / "memo.md").write_text(
+        'The memo claims "this sentence exists only in the memo and nowhere else at all".\n',
+        encoding="utf-8",
+    )
+    (tmp_path / "rules.md").write_text("Loans last twenty-one days for every member.\n", encoding="utf-8")
+
+    status, report = run_json(capsys, [str(tmp_path / "memo.md"), "--source", str(tmp_path)])
+
+    assert [quote["status"] for quote in report["documents"][0]["quotes"]] == ["fail"]
+
+
+def test_a_document_with_no_source_but_itself_stops_the_run(tmp_path, capsys):
+    memo = tmp_path / "memo.md"
+    memo.write_text('It says "something long enough to be checked against a source".\n', encoding="utf-8")
+    assert main([str(memo), "--source", str(tmp_path)]) == 2
+    assert "no source left to check it against" in capsys.readouterr().err
+
+
+def test_output_is_identical_under_different_hash_seeds(tmp_path):
+    # Two passages equally close to the quotation: the choice between them
+    # must not depend on anything that changes from one process to the next.
+    (tmp_path / "rules.md").write_text(
+        "Members may borrow up to six items at a time when the desk is open.\n"
+        "Guests may borrow up to six items at a time when a member signs.\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "note.md").write_text(
+        'The note says "visitors may borrow up to seven items at a time".\n', encoding="utf-8"
+    )
+    tie = [str(tmp_path / "note.md"), "--source", str(tmp_path / "rules.md")]
+
+    for arguments in (QUICKSTART, PORTUGUESE, tie):
+        outputs = set()
+        for seed in ("1", "2", "3"):
+            done = subprocess.run(
+                [sys.executable, "-m", "citation_verifier", *arguments, "--json"],
+                cwd=ROOT,
+                env=dict(os.environ, PYTHONHASHSEED=seed),
+                capture_output=True,
+                check=True,
+            )
+            outputs.add(done.stdout)
+        assert len(outputs) == 1
+        assert b'"fail"' in outputs.pop()
