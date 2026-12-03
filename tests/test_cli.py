@@ -271,6 +271,32 @@ def test_a_document_is_never_its_own_source(tmp_path, capsys):
     assert [quote["status"] for quote in report["documents"][0]["quotes"]] == ["fail"]
 
 
+def test_another_document_in_a_folder_of_sources_is_read_as_a_source(tmp_path, capsys):
+    # A known limit. Every supported file of a folder given as a source is
+    # evidence, and that includes another text checked in the same run: two
+    # summaries that carry the same invented sentence pass each other.
+    (tmp_path / "policy.md").write_text(
+        "Every travel claim is approved by the manager of the cost center.\n", encoding="utf-8"
+    )
+    summaries = [tmp_path / "summary-a.md", tmp_path / "summary-b.md"]
+    for summary in summaries:
+        summary.write_text(
+            'The policy says "Managers may sign off their own travel claims when the total is below 400 euros."\n',
+            encoding="utf-8",
+        )
+    documents = [str(summary) for summary in summaries]
+
+    def checked_against(source):
+        status, report = run_json(capsys, [*documents, "--source", str(source), "--strict"])
+        quotes = [document["quotes"][0] for document in report["documents"]]
+        evidence = [[Path(name).name for name in quote.get("found_in", [])] for quote in quotes]
+        return status, [quote["status"] for quote in quotes], evidence
+
+    assert checked_against(tmp_path / "policy.md") == (1, ["fail", "fail"], [[], []])
+    # With the folder as the source, each summary is found in the other one.
+    assert checked_against(tmp_path) == (0, ["ok", "ok"], [["summary-b.md"], ["summary-a.md"]])
+
+
 def test_a_document_with_no_source_but_itself_stops_the_run(tmp_path, capsys):
     memo = tmp_path / "memo.md"
     memo.write_text('It says "something long enough to be checked against a source".\n', encoding="utf-8")

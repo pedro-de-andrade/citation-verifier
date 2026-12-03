@@ -13,6 +13,11 @@ mark next to a number. No rule covers them yet. They are kept here so that
 the README can say what the tool does with them, and so that the day a rule
 changes one of them a test says so.
 
+A second reading of the whole project, made apart from the first, added a
+fourth list. It holds more quotations that pass and should not, and faithful
+quotations that fail because of the way their source is typeset. They are
+kept here for the same two reasons.
+
 The text is written for this file.
 """
 
@@ -192,3 +197,167 @@ def test_one_mark_between_two_digits_is_read_like_another(in_the_source, quoted)
     # A point, a comma and a colon between two digits are compared alike: the
     # price of reading 10,000 and 10.000 as one number, whatever the language.
     assert status_of(quoted, Source.from_text("sheet.md", in_the_source)) == OK
+
+
+@pytest.mark.parametrize(
+    ("in_the_source", "quoted"),
+    [
+        pytest.param(
+            "The quarter closed with a net result of (3,400.00) in the consolidated accounts.",
+            "The quarter closed with a net result of 3,400.00 in the consolidated accounts",
+            id="parentheses-left-out",
+        ),
+        pytest.param(
+            "The quarter closed with a net result of 3,400.00 in the consolidated accounts.",
+            "The quarter closed with a net result of (3,400.00) in the consolidated accounts",
+            id="parentheses-added",
+        ),
+        pytest.param(
+            "The adjustment for the period was (450) euros in the cost center.",
+            "The adjustment for the period was 450 euros in the cost center",
+            id="whole-number",
+        ),
+    ],
+)
+def test_a_negative_amount_written_in_parentheses_is_read_as_the_amount(in_the_source, quoted):
+    # Parentheses are punctuation, and punctuation is not compared. In a
+    # statement of accounts they are the sign: the amount is negative.
+    assert status_of(quoted, Source.from_text("accounts.md", in_the_source)) == OK
+
+
+def test_the_same_amount_with_a_minus_sign_is_compared():
+    accounts = Source.from_text(
+        "accounts.md", "The quarter closed with a net result of -3,400.00 in the consolidated accounts."
+    )
+
+    assert status_of("The quarter closed with a net result of 3,400.00 in the consolidated accounts", accounts) == FAIL
+
+
+@pytest.mark.parametrize(
+    "space",
+    [
+        pytest.param(" ", id="space"),
+        pytest.param("\N{NO-BREAK SPACE}", id="no-break-space"),
+        pytest.param("\N{NARROW NO-BREAK SPACE}", id="narrow-no-break-space"),
+        pytest.param("\N{THIN SPACE}", id="thin-space"),
+    ],
+)
+def test_a_number_grouped_by_a_space_can_be_cut_at_the_space(space):
+    # A space inside a number reads like the space between two numbers, so
+    # nothing holds the groups together. "test_whole_words.py" has the same
+    # cut at a comma, which is refused.
+    payment = Source.from_text(
+        "rules.md", f"A second signature is required for every payment above 25{space}000 euros in the year."
+    )
+
+    assert status_of("A second signature is required for every payment above 25", payment) == OK
+
+
+@pytest.mark.parametrize(
+    ("in_the_source", "quoted"),
+    [
+        pytest.param(
+            "Each sample holds about 10\N{SUPERSCRIPT SIX} cells per millilitre of the culture.",
+            "Each sample holds about 106 cells per millilitre of the culture",
+            id="exponent-read-as-one-more-digit",
+        ),
+        pytest.param(
+            "The transmitter must not exceed 10 mW of radiated power at any time.",
+            "The transmitter must not exceed 10 MW of radiated power at any time",
+            id="unit-that-changes-by-a-capital-letter",
+        ),
+        pytest.param(
+            "The grid is laid out as 2*3 panels on each side of the roof.",
+            "The grid is laid out as 23 panels on each side of the roof",
+            id="asterisk-between-two-digits",
+        ),
+        pytest.param(
+            "Every booking needs a non\N{EN DASH}refundable deposit of fifty euros in advance.",
+            "refundable deposit of fifty euros in advance",
+            id="compound-written-with-a-dash-cut-after-it",
+        ),
+    ],
+)
+def test_a_change_that_the_compared_text_does_not_keep_passes(in_the_source, quoted):
+    # The text that is compared has no raised digits, no capital letters and
+    # no asterisks. And only a hyphen holds a compound together: a dash typed
+    # in its place stands between two words, like a dash between two clauses.
+    assert status_of(quoted, Source.from_text("sheet.md", in_the_source)) == OK
+
+
+DEPOSIT = "The deposit is returned in full\N{EM DASH}unless the room is left damaged by the guest."
+STEPS = (
+    "Before filing:\n"
+    "- Check that the receipt is itemized by the supplier.\n"
+    "- File the claim within ten days of the trip."
+)
+NUMBERED_STEPS = (
+    "Before filing:\n"
+    "1. Check that the receipt is itemized by the supplier.\n"
+    "2. File the claim within ten days of the trip."
+)
+BOTH_STEPS = "Check that the receipt is itemized by the supplier. File the claim within ten days of the trip"
+BLOCK_QUOTE = "> Each member may borrow six items at a time{}and keep them for twenty-one days."
+LOAN = "Each member may borrow six items at a time and keep them for twenty-one days"
+
+
+@pytest.mark.parametrize(
+    ("in_the_source", "quoted"),
+    [
+        pytest.param(
+            DEPOSIT,
+            "The deposit is returned in full, unless the room is left damaged by the guest",
+            id="dash-quoted-as-a-comma",
+        ),
+        pytest.param(
+            DEPOSIT,
+            "The deposit is returned in full unless the room is left damaged by the guest",
+            id="dash-left-out",
+        ),
+        pytest.param(STEPS, BOTH_STEPS, id="two-items-of-a-list-quoted-as-one-passage"),
+        pytest.param(NUMBERED_STEPS, BOTH_STEPS, id="two-numbered-items-quoted-as-one-passage"),
+        pytest.param(
+            r"Rooms marked with \* are closed on the eve of a public holiday.",
+            "Rooms marked with * are closed on the eve of a public holiday",
+            id="backslash-that-markdown-writes-before-a-character",
+        ),
+        pytest.param(
+            "The R&amp;D team reviews every request within five working days.",
+            "The R&D team reviews every request within five working days",
+            id="entity-in-a-markdown-source",
+        ),
+        pytest.param(BLOCK_QUOTE.format("\n> "), LOAN, id="block-quote-mark-in-the-middle-of-a-passage"),
+        pytest.param(
+            "Loans last twenty-one days for every member.<br>Renewals are free of charge.",
+            "Loans last twenty-one days for every member. Renewals are free of charge",
+            id="line-break-tag-in-a-markdown-source",
+        ),
+        pytest.param(
+            "Vehicles must not exceed 10 km/h inside the loading yard.",
+            "Vehicles must not exceed 10km/h inside the loading yard",
+            id="unit-glued-to-its-number",
+        ),
+    ],
+)
+def test_a_faithful_quotation_fails_for_the_way_its_source_is_typeset(in_the_source, quoted):
+    # The words are the words of the source. What differs is something the
+    # compared text keeps: a dash between two words, the marker or the number
+    # of a list item, what Markdown writes for itself, the space before a unit.
+    assert status_of(quoted, Source.from_text("rules.md", in_the_source)) == FAIL
+
+
+@pytest.mark.parametrize(
+    ("in_the_source", "quoted"),
+    [
+        pytest.param(
+            DEPOSIT,
+            "The deposit is returned in full - unless the room is left damaged by the guest",
+            id="dash-quoted-as-a-hyphen-between-spaces",
+        ),
+        pytest.param(STEPS, "Check that the receipt is itemized by the supplier", id="one-item-of-the-list"),
+        pytest.param(NUMBERED_STEPS, "File the claim within ten days of the trip", id="one-numbered-item"),
+        pytest.param(BLOCK_QUOTE.format(" "), LOAN, id="block-quote-on-one-line"),
+    ],
+)
+def test_the_same_sources_pass_when_the_typesetting_is_not_in_the_way(in_the_source, quoted):
+    assert status_of(quoted, Source.from_text("rules.md", in_the_source)) == OK

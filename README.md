@@ -45,11 +45,13 @@ It does:
   curly, that opens and closes on one line of the document.
 - **Look for each one in the sources you name.** Local files of plain text, Markdown or
   HTML, or a folder of them.
-- **Compare words, not typesetting.** Case, accents, punctuation, Markdown emphasis, the
-  address of a link, a footnote mark, the way a number is grouped: none of these makes
-  a faithful quotation fail.
+- **Compare words, not typesetting.** Case, accents, sentence punctuation, the style of
+  a dash or of a quotation mark, Markdown emphasis, the address of a link, a footnote
+  mark, the way a number is grouped: none of these makes a faithful quotation fail. A
+  dash itself is compared, like a hyphen, and [Limits](#limits) says what that costs.
 - **Refuse a cut inside a word or a number.** `approved claims` is not in
-  `Unapproved claims`, and `exceed 18` is not in `exceed 180`.
+  `Unapproved claims`, and `exceed 18` is not in `exceed 180`. A number whose thousands
+  are set apart by a space is the exception ([Limits](#limits)).
 - **Follow omission marks.** A quotation with `...` is checked fragment by fragment, and
   passes only when one source has every fragment, long or short, in the order quoted.
 - **Show a failure next to the closest passage of the sources**, with a score, so that
@@ -148,9 +150,9 @@ How to read it:
   what the answer key says.
 - **Both labellings come from a language model.** A second run of a model, given only
   the labelling guide, the documents and the sources, labelled every quotation again,
-  and reached the verdict of the key on 221 of 224. That is the agreement of two runs
-  of a model, not of two people: no person has labelled the set independently
-  (entry 45).
+  and reached the verdict of the first labelling on 221 of 224. That is the agreement
+  of two runs of a model, not of two people: no person has labelled the set
+  independently (entry 45).
 - **A disputed label counts against the tool.** On the three quotations where the two
   labellings differ, the key takes the verdict under which the tool is wrong. On two
   of them the first ruling had kept the label of the key; those two labels were
@@ -227,14 +229,16 @@ given to another. The tests hold one example of each, and entry 37 says which of
 the tool reports and which it cannot see.
 
 Before the repository was published, the whole of it was read again and probed with
-texts written for that. Three more kinds of quotation pass and should not. No rule
-covers them yet, and the tests hold examples of each (entry 46):
+texts written for that. That reading found three more kinds of quotation that pass
+and should not. No rule covers them yet, and the tests hold examples of each
+(entry 46):
 
 - **A sign next to the number at the edge of a quotation.** A quotation that begins
   right after a minus sign has its words in the source: `5 degrees` is literally in
   `-5 degrees`. So does one that ends right before the sign, as in a ledger that
   prints `1,200.00-`, or before a percent sign. Inside a quotation the sign is
-  compared, and a quotation that adds a minus sign fails.
+  compared, and a quotation that adds a minus sign fails. A sign written as a pair of
+  parentheses is the exception, further down.
 - **One mark between two digits read as another.** `1.5` passes against `1:5`, and
   `1.000 mg` against `1,000 mg`. A point, a comma and a colon between two digits are
   compared alike, which is also what lets `10,000` and `10.000` be one number in any
@@ -248,6 +252,41 @@ the tool prints the closest passage, and finding it takes time that grows with t
 square of the length of the quotation. A failed quotation of a sentence or a paragraph
 is explained at once. One as long as a whole document can take minutes, and it can
 only come from a line of that length between two quotation marks.
+
+Then the whole of it was read once more, by a separate session of the AI assistant
+that had taken no part in writing it. That reading found more. No rule covers these
+either, and the tests hold an example of each (entry 48):
+
+- **Another text in a folder of sources counts as evidence.** A folder given as a
+  source stands for every supported file in it. Of those, only the document being
+  checked is left out: another document checked in the same run, a draft, an older
+  copy are read as sources like the rest. Two summaries that carry the same invented
+  sentence pass each other when the folder that holds them both is the source, and
+  `--strict` exits with code 0. Keep the sources in a folder of their own, or name
+  them one by one. `--json` says in which file each passage was found (`found_in`).
+- **A negative amount written in parentheses.** `(3,400.00)` and `3,400.00` are
+  compared alike, whichever of the two the source has: parentheses are punctuation.
+  On a statement of accounts they are the sign.
+- **A number grouped by a space, cut at the space.** `payment above 25` is literally in
+  `payment above 25 000 euros`. Grouped by a comma or a point, the same number cannot
+  be cut (entry 14).
+- **Smaller ones.** An exponent is read as one more digit: `10⁶` and `106` are compared
+  alike. So are `mW` and `MW`, a unit that changes by a capital letter alone, because
+  case is not compared. An asterisk between two digits is taken for emphasis and
+  dropped, so `2*3` passes as `23`. And a compound typed with a dash where its hyphen
+  belongs, `non–refundable`, can be cut after the dash: only a hyphen holds a word
+  together.
+- **Faithful quotations that fail for the way their source is typeset.** A dash
+  between two words is compared like a hyphen, so a quotation that writes a comma
+  where the source has a dash, or leaves the dash out, fails. Two items of a list
+  quoted as one passage fail: the marker or the number of the second item stands in
+  the middle. So does a passage that takes in the mark of a block quote at the start
+  of a line. Marks of Markdown that no rule covers are compared as text: a backslash
+  before a character (`\*`), an entity (`&amp;`), a `<br>` tag. And a unit glued to
+  its number, `10km/h`, is not found where the source sets it apart, `10 km/h`.
+
+Neither list is closed. Each is what one reading found, not a proof that nothing else
+passes or fails.
 
 Each entry of the decision log lists the known limits of its own rule, and the log
 ends with what is known and not done. One of them is about languages: the rule against
@@ -386,8 +425,10 @@ flit-core, into a temporary folder. What stays installed is the tool alone (entr
 keep the tool in an environment of its own and put the command on the PATH themselves.
 They are the way to go in two cases: where `pip` refuses to install outside a virtual
 environment, as it does on recent Debian and Ubuntu, and where the folder that `pip`
-writes commands to is not on the PATH, which is common on Windows. Wherever the package
-is installed, `python -m citation_verifier` runs the same program under its other name.
+writes commands to is not on the PATH, which is common on Windows. After `pip install`,
+`python -m citation_verifier` runs the same program under its other name. With `pipx`
+and `uv tool` only the command does: the package sits in an environment of its own,
+out of reach of that `python`.
 
 The tool is not on PyPI yet, so `pip install citation-verifier` is not the way to get it
 (entry 39).
@@ -412,7 +453,9 @@ check are in the repository.
 | `--json` | print the full result as JSON |
 
 Files are read as UTF-8. A document is never used as its own source, even when it sits
-in a folder given as a source.
+in a folder given as a source. Every other supported file of that folder is one, and
+that includes another document checked in the same run: keep the sources in a folder
+of their own ([Limits](#limits)).
 
 ### Reading the report
 

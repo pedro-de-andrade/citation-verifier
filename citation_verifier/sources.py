@@ -169,8 +169,9 @@ def read_text(path: Path) -> str:
         raw = path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError:
         raise InputError(
-            f"{name}: not UTF-8 text (plain text, Markdown and HTML are read; "
-            "a PDF or a word-processor file has to be converted to text first)"
+            f"{name}: not UTF-8 text (plain text, Markdown and HTML are read; a text file in "
+            "another encoding has to be saved again as UTF-8, and a PDF or a word-processor "
+            "file has to be converted to text first)"
         ) from None
     except FileNotFoundError:
         # Said as for a missing source (collect_source_paths), not in the words

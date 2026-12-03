@@ -30,6 +30,9 @@ to it, in its text or in a line that begins "Added since".
 - Entries 45 to 47: what a reading of the whole project found before it was
   published: how the repository was written and who labelled the set, behaviours
   that no page described, and behaviours that no test held.
+- Entry 48: what a second reading, made apart from the first, found: another text
+  checked in the same run counts as evidence, more quotations that pass or fail for a
+  reason no page gave, and sentences that said too much.
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -59,6 +62,10 @@ the sentence attributes it to".
 **Safeguard.** A document is never used as its own source, even when it sits in a
 declared folder. Otherwise every quotation would match itself.
 
+**Added since.** Entry 48: the safeguard leaves out the document itself and nothing
+else. Another document checked in the same run, or any other text in a declared
+folder, is read as a source.
+
 ## 2. Version 1 reads local files: plain text, Markdown and HTML
 
 *2026-12-02*
@@ -77,7 +84,9 @@ surface here as false alarms.
 **Known limits.** UTF-8 only. Text that exists only inside an image cannot match.
 
 **Added since.** Entry 46: the file is read as text and nothing is rendered, so text
-that a page hides from its reader is read like the rest.
+that a page hides from its reader is read like the rest. Entry 48: a text file in
+another encoding is refused with the way out, which is to save it again as UTF-8, and
+a test reads pages that are not well formed.
 
 ## 3. A failed quotation is reported by default and blocks only with `--strict`
 
@@ -107,6 +116,10 @@ as internal citations.
 **Why.** It matters only to someone who keeps a collection of documents that quote each
 other. It adds a state to explain without strengthening the core promise, and it can be
 added later without rework.
+
+**Added since.** Entry 48: this holds while the other documents are not among the
+sources. In a declared folder they are sources like the rest, and a quotation found
+only in one of them is `ok`.
 
 ## 5. Examples are in English, plus one small Portuguese example
 
@@ -145,7 +158,8 @@ byte for byte.
 
 **Added since.** Entry 40: the package declares no dependency, and a test reads that.
 The build tool that packs it is fetched for the install and does not stay. Entry 42:
-the same tests run on three systems and five versions of Python.
+a workflow is set to run the same tests on three systems and five versions of Python
+at every push. It had not run when that entry was written.
 
 ## 7. Minimum length of 30 characters; false alarms are fixed in normalization
 
@@ -188,7 +202,10 @@ punctuation is not detected. The tool targets changed, dropped and invented word
 predecessor. A new rule is added here when an example in this repository shows the
 false alarm it removes.
 
-**Added since.** Entries 20 to 30, each from an example in `evaluation/`.
+**Added since.** Entries 20 to 30, each from an example in `evaluation/`. Entry 48:
+two things this list costs where the set has no example. A dash between two words is
+compared, so a quotation that writes a comma in its place fails. A pair of brackets
+is not, so a negative amount written in parentheses is compared as the amount.
 
 ## 9. Quotation marks pair up in order of appearance, line by line
 
@@ -341,7 +358,9 @@ tells implementers to adjust for other uses; a checker has the opposite need.
 32 counts the plain-text case that remains. Entry 24 keeps a word that a source divides
 at the end of a line in one piece. Entry 29 does the same for the groups of a number
 written with no mark between its thousands. Entry 46 records what the rule does not
-hold together: a number and a sign next to it, such as the minus of `-5`.
+hold together: a number and a sign next to it, such as the minus of `-5`. Entry 48
+adds a compound typed with a dash in place of its hyphen, and takes the number
+grouped by a space to the README.
 
 ## 15. The project is called `citation-verifier`
 
@@ -483,7 +502,10 @@ is plain ASCII, with no date, path or version in it: the same set gives the same
 on any machine.
 
 **Added since.** Entry 34: the README shows parts of this report, and a test compares
-them with what the command prints.
+them with what the command prints. Entry 35: the report now carries one date, the day
+a label was changed after adjudication. It is read from
+`evaluation/label_changes.csv`, not from the clock, so the same set still gives the
+same bytes.
 
 ## 20. A Markdown link is read as its text
 
@@ -593,6 +615,9 @@ case. Leaving out every raised number: `10<sup>3</sup>` would read `10`.
   `em` stays, and an exponent after `sec` is left out.
 - Note marks that are not a number (`*`, a dagger, a letter), several numbers in one
   mark (`1,2`), and a note number that is not in `<sup>` are read as text.
+
+**Added since.** Entry 48: an exponent that stays is compared as one more digit of
+the number, so `10` raised to `6` and `106` are compared alike.
 
 ## 24. A hyphen at the end of a line may belong to the word or not
 
@@ -1402,6 +1427,10 @@ also why 3.8 to 3.10 are not promised. The similar tools that were looked at ask
   life. Nothing reminds anybody: the test checks that the three files agree, not that
   they are up to date.
 
+**Added since.** Entry 48: what the change of the HTML parser means for a page that
+is not well formed, read in the source of the older releases, and the test that puts
+the question to every combination.
+
 ## 42. The tests run on every push and pull request, on three systems
 
 *2026-12-03*
@@ -1560,8 +1589,8 @@ counts has to know which of the two it is.
 How the code was written is a fact of the same kind. A tool that checks text written
 by AI will be read by people who ask who wrote the tool. The repository already shows
 part of the answer: its ignore file lists the working files of an AI assistant, and
-its history is a few days long. Said in the README, it is a statement. Left for the
-reader to find, it is an omission.
+its history, up to this entry, is two days long. Said in the README, it is a
+statement. Left for the reader to find, it is an omission.
 
 **Set aside.**
 
@@ -1655,6 +1684,10 @@ for twenty thousand. Nearly all of it went into the comparison that gives the sc
   a step that was made to read its input once. This step is slow by the nature of the
   comparison.
 
+**Added since.** Entry 48: a second reading found more, and one exception to the
+first item. A negative amount written in parentheses is compared as the amount,
+inside a quotation as at its edge.
+
 ## 47. Defects are planted in the code to find what no test holds
 
 *2026-12-03*
@@ -1717,6 +1750,122 @@ the purpose: a tie between two passages, a closing tag that was never opened.
   behaviour that is missing altogether, are not found this way.
 - The counts above cannot be run again from the repository.
 
+## 48. A second reading: another checked text counts as evidence, and what else no page said
+
+*2026-12-03*
+
+**Decision.** After entry 47 the whole project was read once more, by a separate
+session of the AI assistant that had taken no part in writing it. It changed no file,
+formed its findings before it read the notes of the first reading, and probed the
+tool with texts of its own. What it found that the tool does and no page said is
+written down here and in the README, with an example of each in the tests. None of it
+gets a rule now.
+
+- **Another text in a declared folder is a source.** A folder stands for every
+  supported file inside it (entry 1), and the safeguard of that entry leaves out one
+  file: the document being checked. Another document checked in the same run, a
+  draft, an older copy are evidence like the rest. Two summaries that carry the same
+  invented sentence are both `ok` when the folder that holds them is the source, and
+  `--strict` exits with code 0. Entry 4 reads as if a quotation taken from another
+  document of a collection were reported as not found. It is reported as found,
+  whenever that document is among the sources.
+- **A negative amount written in parentheses.** `(3,400.00)` and `3,400.00` are
+  compared alike, whichever of the two the source has: brackets are punctuation
+  (entry 8), and on a statement of accounts they are the sign. Entry 46 says that
+  inside a quotation a sign is compared. That holds for a sign that is a character,
+  not for one written as a pair of brackets.
+- **A number grouped by a space, cut at the space.** `payment above 25` passes against
+  `payment above 25 000 euros`. Entry 14 lists it as a limit; the README did not.
+- **Smaller ones that pass.** An exponent is compared as one more digit, typed as a
+  raised character or set in `<sup>` (entry 23): `10` raised to `6` and `106` are
+  alike. A unit that changes by a capital letter alone, `mW` and `MW`, is one unit
+  once case is ignored. An asterisk between two digits is dropped as emphasis, so
+  `2*3` passes as `23`. A compound typed with a dash in place of its hyphen can be
+  cut after the dash, because a dash never joins two words (entry 14).
+- **Faithful quotations that fail.** The labelling guide calls a quotation faithful
+  when it changes punctuation, a list marker, formatting or spacing. The tool fails
+  some of those. A dash of the source quoted as a comma, or left out: a dash between
+  two words is compared like a hyphen (entry 8). Two items of a list quoted as one
+  passage: the marker or the number of the second item stands in the middle. A
+  passage that runs over a line of a block quote and takes in its mark. What Markdown
+  writes for itself where no rule reads it: a backslash before a character, an
+  entity, a `<br>` tag. A unit glued to a number that the source sets apart.
+
+Sentences that said more than was true were corrected on the way:
+
+- the README counted "punctuation" among the differences that never fail a faithful
+  quotation. It now says sentence punctuation and the style of a dash, and that a
+  dash itself is compared;
+- "three more kinds of quotation pass and should not" read as a closed list;
+- the second labelling "reached the verdict of the key". What the report counts is
+  agreement with the first labelling, and the key has changed since (entry 35);
+- `python -m citation_verifier` was said to run "wherever the package is installed".
+  With `pipx` and `uv tool` only the command is on hand;
+- entry 45 called the history of the repository "a few days long". It was two days
+  long.
+
+Two things changed outside the pages. A file that is not UTF-8 is now refused with
+the way out for a text file in another encoding, which is to save it again as UTF-8.
+And a test gives the HTML reader pages that are not well formed.
+
+**Why.** Each of these changes what a reader may take `ok` or `fail` to mean, and
+none was on a page.
+
+The first is the one a user is most likely to meet. The plain way to check a batch of
+drafts is to keep them in one folder with their sources and to name that folder as
+the source. Every invented sentence that two drafts share then passes, and the report
+gives no sign of it: a passage that is `ok` is only counted. `--json` names the file
+each passage was found in, and that is where it shows.
+
+None gets a rule now, for the reason entry 46 gives: a rule changes what passes, and
+the set has no example to measure it on. The first is more than a rule. Whether the
+documents of one run may serve as sources for each other is a question about what a
+declared source is (entry 1), and a collection whose documents quote each other
+(entry 4) wants the opposite answer.
+
+The reading was made apart from the first because whoever wrote a project reads it
+with the same blind spots. This reader was a model too, so the distance is that of a
+separate session, not of a second person (entry 45).
+
+**Set aside.**
+
+- Leaving the documents of a run out of each other's sources, or printing which files
+  were read as sources. Both change what the command does or prints. They wait on the
+  list at the end, for a decision of their own.
+- A rule for brackets around a number. It would have to tell a negative amount from a
+  number in brackets for any other reason: a year, the number of an item, an aside.
+- A rule for each form of Markdown, and one for the dash. Each is small, and each
+  would be written today and measured on nothing. Reading a dash between two clauses
+  as punctuation would also have to tell it from the hyphen of a compound, which the
+  compared text writes the same way (entry 46).
+- Turning an error of the HTML reader into a message of the tool before the workflow
+  has run once. It is a choice between stopping at such a page with one line and
+  reading on as newer releases do, and nothing has run on the releases in question.
+
+**How it was checked.** `tests/test_outside_the_set.py` keeps an amount in
+parentheses quoted both ways, next to the same amount with a minus sign, which fails;
+the cut at four kinds of space; the four smaller ones; nine faithful quotations that
+fail, and four ways the same sources are quoted and pass. `tests/test_cli.py` keeps
+the two summaries: against the policy alone both fail and `--strict` exits with code
+1, and against their folder both pass, each found in the other.
+`tests/test_sources.py` gives the reader six pages that are not well formed.
+`python -m evaluation` prints the same report: no rule changed.
+
+**Known limits.**
+
+- Like the list of entry 46, this is what one reading found. The reader was a
+  language model, as the writer was (entry 45).
+- None of these has an example in `evaluation/`, so no count says how often a real
+  text meets them.
+- The six pages are read on the version this was written on, 3.14. On 3.11.9 and
+  3.12.10, the releases entry 41 names for the Windows and macOS machines of the
+  workflow, the reader of the standard library stops at three of them with an error
+  of its own, and the tool does not turn it into a message: the user sees a
+  traceback. That was read in the source of the two releases and reproduced here by
+  sending those marks down the path they take there. It was not run on them. The
+  first run of the workflow is expected to fail on that test in those four
+  combinations, and showing it is what that run is for (entry 44).
+
 ---
 
 ## Deferred
@@ -1752,8 +1901,8 @@ now have examples in `evaluation/`: its report counts them under "by probe".
   (entry 14).
 - Word boundaries in writing systems without capital letters that do separate words
   with spaces (Arabic, Hebrew, Devanagari, Hangul).
-- A second batch of the labelled set for the kinds of wrong quotation that entries 37
-  and 46 list, written and labelled by someone who has not seen what the tool says
+- A second batch of the labelled set for the kinds of quotation that entries 37, 46
+  and 48 list, written and labelled by someone who has not seen what the tool says
   about them.
 - A labelling of the set by a person who has seen neither the key nor what the tool
   says (entry 45).
@@ -1764,6 +1913,17 @@ now have examples in `evaluation/`: its report counts them under "by probe".
 - Leaving out the text that an HTML source marks as hidden (entry 46).
 - For a very long quotation that fails, the closest passage without its score, which
   is the slow step (entry 46).
+- Whether the documents checked in one run may serve as sources for each other, and a
+  report that says which files were read as sources (entries 1, 4 and 48).
+- A negative amount written in parentheses (entry 48).
+- An exponent compared as one more digit, a unit that differs by a capital letter
+  alone, an asterisk between two digits (entry 48).
+- A dash of the source quoted as a comma; two items of a list quoted as one passage;
+  the mark of a block quote inside a passage; a backslash, an entity or a `<br>` tag
+  in a Markdown source; a unit glued to its number (entry 48). No example in
+  `evaluation/` yet.
+- What the tool does where the HTML reader of the standard library stops at a page:
+  a message of its own, or reading on as newer releases do (entry 48).
 - Publishing on PyPI under the same name, by trusted publishing from the repository,
   once it is public and the workflow passes (entry 39). With it: what a source archive
   of the package holds (entry 40), and numbered releases, so that an install can name

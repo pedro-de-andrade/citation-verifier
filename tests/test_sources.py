@@ -83,6 +83,27 @@ def test_what_a_page_keeps_outside_its_text_is_not_read(page):
     assert html_to_text(page) == "Loans last 21 days."
 
 
+@pytest.mark.parametrize(
+    "between",
+    [
+        pytest.param("<![if !supportLists]>1.<![endif]>", id="section-a-word-processor-writes"),
+        pytest.param("<![CDATA[not part of the page]]>", id="cdata-section"),
+        pytest.param("<![x]>", id="section-with-a-keyword-nobody-knows"),
+        pytest.param("<![ x]>", id="section-with-no-keyword"),
+        pytest.param("<![x", id="section-that-is-never-closed"),
+        pytest.param("<!x y>", id="declaration-that-is-none"),
+    ],
+)
+def test_a_page_that_is_not_well_formed_is_read_all_the_same(between):
+    # The standard library reads the page, and its releases do not all take
+    # these marks the same way. Whatever becomes of the mark itself, the text
+    # around it is read, and no error comes out of the reader.
+    text = html_to_text(f"<p>Loans last 21 days.</p>{between}<p>Renewals are free.</p>")
+
+    assert text.startswith("Loans last 21 days.")
+    assert text.endswith("Renewals are free.")
+
+
 def test_html_is_converted_by_suffix_and_other_files_are_read_as_they_are(tmp_path):
     page = tmp_path / "rules.HTML"
     page.write_text("<p>Loans last <b>21</b> days.</p>", encoding="utf-8")
@@ -170,8 +191,10 @@ def test_a_raised_tag_left_open_loses_no_text(page, text):
 def test_a_file_that_is_not_utf8_is_refused(tmp_path):
     legacy = tmp_path / "old.txt"
     legacy.write_bytes("solicitação".encode("latin-1"))
-    with pytest.raises(InputError, match="not UTF-8 text"):
+    with pytest.raises(InputError, match="not UTF-8 text") as refused:
         read_text(legacy)
+    # The message says what to do with a text file in another encoding.
+    assert "saved again as UTF-8" in str(refused.value)
 
 
 def test_a_binary_file_is_refused_with_a_hint(tmp_path):
