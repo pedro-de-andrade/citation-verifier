@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Scheduler Administration Guide (sample)</title>
+  <style>code { background: #eee; }</style>
+</head>
+<body>
+  <h1>Scheduler Administration Guide</h1>
+  <p>This sample text was written for this repository. It does not describe any real product.</p>
+
+  <h2 id="roles">Roles</h2>
+  <p>There are three roles. An <em>employee</em> sees only their own schedule. A <em>manager</em> edits the schedule of the teams they manage. An <em>administrator</em> manages sites, roles and settings, and cannot be removed while they are the only administrator of a site.</p>
+  <p>The label &ldquo;read only&rdquo; appears next to the name of an employee whose account is suspended. Never share an administrator account between two people, even for a short time.</p>
+
+  <h2 id="site-settings">Site settings</h2>
+  <table>
+    <tr><th>Setting</th><th>Default</th><th>Meaning</th></tr>
+    <tr><td><code>week_start</code></td><td>Monday</td><td>First day shown in the weekly view</td></tr>
+    <tr><td><code>max_swaps_per_month</code></td><td>4</td><td>Shift swaps an employee may make in a calendar month</td></tr>
+    <tr><td><code>session_minutes</code></td><td>30</td><td>Minutes of inactivity before a user is logged out</td></tr>
+    <tr><td><code>min_rest_hours</code></td><td>11</td><td>Hours of rest required between two shifts</td></tr>
+  </table>
+  <p>A change to a site setting takes effect at the next login of each user. Settings marked as <strong>locked</strong> can be changed only by an administrator of the whole organization.</p>
+
+  <h2 id="backups">Backups</h2>
+  <p>The service makes a full backup every night at 02:00 and keeps it for 35&nbsp;days. A backup can be restored only to the same version that created it. Restoring a backup replaces all schedules created after the backup was made, so warn the managers before you start.</p>
+
+  <h2 id="audit">Audit log</h2>
+  <p>Every change to a schedule is written to the audit log with the user, the time and the previous value. The audit log cannot be edited or deleted, and it is kept for 24&nbsp;months.</p>
+
+  <h2 id="limits">Limits</h2>
+  <dl>
+    <dt>Employees per site</dt><dd>Up to 2,000</dd>
+    <dt>Sites per organization</dt><dd>Up to 150</dd>
+    <dt>Size of an imported file</dt><dd>Up to 10&nbsp;MB</dd>
+  </dl>
+  <p>Imports larger than the limit are rejected in full &mdash; the service never imports part of a file.</p>
+</body>
+</html>

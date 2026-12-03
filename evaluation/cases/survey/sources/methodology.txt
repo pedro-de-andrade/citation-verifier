@@ -1,0 +1,49 @@
+COMMUTING SURVEY 2026 - METHODOLOGY NOTE
+
+Sample text written for this repository. The survey and the
+organization are invented.
+
+1. Who was invited
+
+All employees with a contract of at least three months on 1 February
+2026 were invited by e-mail. Temporary agency staff were not invited,
+because the organization does not hold their e-mail addresses.
+
+2. How the answers were collected
+
+The questionnaire had 18 questions and took about eight minutes to
+complete. Answers were anonymous: the survey tool recorded the site
+and the type of job of each respondent, but not the name or the
+employee number.
+
+Two reminders were sent, on 9 and 16 February. No incentive was
+offered for taking part.
+
+3. Weighting
+
+Office staff answered more often than production staff (81% against
+62%). The results in the report are weighted by site and by type of
+job, so that each group counts in proportion to its real size.
+
+Unweighted results differ from the weighted ones by less than two
+percentage points for every question.
+
+4. Margin of error
+
+For questions answered by all respondents, the margin of error is
+about 2 percentage points at a confidence level of 95%. For
+questions answered only by drivers, it is about 3 points.
+
+Differences smaller than the margin of error should not be reported
+as changes.
+
+5. Comparison with 2023
+
+The 2023 survey used the same wording for 14 of the 18 questions.
+Comparisons are made only for those questions. The 2023 results were
+not weighted, which may account for part of the differences.
+
+6. Data protection
+
+Individual answers are deleted 12 months after the survey closes.
+Results are never published for groups of fewer than ten respondents.

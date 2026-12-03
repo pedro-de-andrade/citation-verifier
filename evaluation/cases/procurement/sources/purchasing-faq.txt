@@ -1,0 +1,36 @@
+PURCHASING: FREQUENTLY ASKED QUESTIONS
+
+Sample text written for this repository. It does not describe any real
+organization.
+
+Q1. Can I buy something myself and ask for the money back?
+Only in an emergency, and only up to 200 euros. Send the receipt to the
+purchasing team within five working days. Purchases made this way more
+than twice in a quarter are reported to your director.
+
+Q2. How long does a purchase order take?
+A complete requisition is turned into a purchase order within two
+working days after the last approval. Requisitions with missing
+information are sent back to the requester and the clock starts again.
+
+Q3. Who chooses the supplier?
+The buyer chooses the supplier. The requester may suggest suppliers but
+does not negotiate prices or sign anything on behalf of the company.
+
+Q4. What if the supplier asks for payment in advance?
+Advance payments are exceptional. They need the approval of the finance
+director, whatever the amount, and are limited to 30% of the order
+value.
+
+Q5. Can I use my corporate card for online purchases?
+Yes, for purchases up to 500 euros per transaction, as long as the
+supplier is not already under contract. Card purchases are reconciled
+every month, and receipts that are missing after 15 days are charged
+to the cardholder's cost center. Card limits are not raised. During
+the last week of the quarter, every card purchase needs the director's
+approval.
+
+Q6. What happens to a requisition nobody approves?
+A requisition that waits more than ten working days for approval is
+cancelled automatically. The requester is told by the system and may
+raise it again.
