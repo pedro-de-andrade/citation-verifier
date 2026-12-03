@@ -293,9 +293,10 @@ tests hold an example of each (entry 48):
 
 Last, the author had the tool run on real documents: those of the private
 knowledge-base project it comes from, which are not in this repository. That run
-changed the tool: a quotation that runs over a line break is read now (entry 52). It
-also found what follows. No rule covers it yet, and the tests hold an example of
-each, written for this repository (entry 51):
+changed the tool twice. A quotation that runs over a line break is read now
+(entry 52), and a pattern such as `*.md` is expanded by the tool where the shell
+leaves it as typed (entry 53). It also found what follows. No rule covers it yet,
+and the tests hold an example of each, written for this repository (entry 51):
 
 - **A string in quotation marks inside code is read as a quotation.** A value in a
   command, `reason = "returned to the employee for a missing receipt"`, quotes no
@@ -471,7 +472,7 @@ check are in the repository.
 
 | Argument | What it does |
 |---|---|
-| `DOCUMENT` | document to check |
+| `DOCUMENT` | document to check; a pattern such as `*.md` stands for the files it matches |
 | `--source PATH`, `-s PATH` | source file, or folder of source files (.txt, .md, .markdown, .html, .htm) |
 | `--strict` | exit with code 1 when a quotation fails (default: report and exit with code 0) |
 | `--min-length N` | a quotation is judged only when one of its fragments has N characters or more after normalization (default: 30); lowering it is not the way to fix a false alarm |
@@ -482,6 +483,22 @@ Files are read as UTF-8. A document is never used as its own source, even when i
 in a folder given as a source. Every other supported file of that folder is one, and
 that includes another document checked in the same run: keep the sources in a folder
 of their own ([Limits](#limits)).
+
+A pattern stands for the paths it matches, sorted, and each one is read as if it had
+been typed: `*` and `?` inside a name, `[...]` for one character of a set, `**` for any
+number of folders. Most shells expand a pattern before the tool starts. PowerShell and
+the command prompt of Windows hand it over as it was typed, so the tool expands it,
+and one command line reads the same files on every system. Among the sources a pattern
+may match folders too. An argument that names a file or a folder is never read as a
+pattern (entry 53).
+
+The report is written as UTF-8, also when it goes to a file or to another program.
+Windows PowerShell 5.1 gets in the way of that: with `>` it reads the report in the
+encoding of the console before it writes the file, and accented letters can arrive
+damaged. Two ways around it: run the whole command through `cmd /c "... > report.txt"`,
+which keeps the file as the tool wrote it, or set the console to UTF-8 first with
+`[Console]::OutputEncoding = [Text.Encoding]::UTF8`, after which the letters are right
+and the file is in the encoding that PowerShell gives it (entry 53).
 
 ### Reading the report
 

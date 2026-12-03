@@ -11,7 +11,7 @@ from typing import Sequence
 
 from . import __version__
 from .extract import MAX_LINES
-from .sources import InputError, Source, collect_source_paths, read_text
+from .sources import InputError, Source, collect_source_paths, expand_patterns, read_text
 from .verify import (
     ARTIFACT,
     BRACKETED,
@@ -85,7 +85,12 @@ def _parser(prog: str = COMMAND) -> argparse.ArgumentParser:
         epilog=_legend(prog),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("documents", nargs="+", metavar="DOCUMENT", help="document to check")
+    parser.add_argument(
+        "documents",
+        nargs="+",
+        metavar="DOCUMENT",
+        help="document to check; a pattern such as *.md stands for the files it matches",
+    )
     parser.add_argument(
         "--source",
         "-s",
@@ -163,7 +168,7 @@ def _run(options: argparse.Namespace) -> tuple[list[str], list[tuple[str, list[R
         for path in collect_source_paths(options.source)
     ]
     reports = []
-    for argument in options.documents:
+    for argument in expand_patterns(options.documents):
         path = Path(argument)
         text = read_text(path)
         # A document is never its own source: every quotation would match itself.

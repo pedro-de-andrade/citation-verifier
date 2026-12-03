@@ -36,8 +36,9 @@ to it, in its text or in a line that begins "Added since".
 - Entry 49: an HTML page that is not well formed is read the same way where an older
   release of Python would stop.
 - Entry 50: the models are named, and what directing the work meant.
-- Entries 51 and 52: what a run on real documents found before publishing: what is
-  declared without a rule (51), and a quotation that runs over a line break (52).
+- Entries 51 to 53: what a run on real documents found before publishing: what is
+  declared without a rule (51), a quotation that runs over a line break (52), and
+  the command line on Windows (53).
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -69,7 +70,8 @@ declared folder. Otherwise every quotation would match itself.
 
 **Added since.** Entry 48: the safeguard leaves out the document itself and nothing
 else. Another document checked in the same run, or any other text in a declared
-folder, is read as a source.
+folder, is read as a source. Entry 53: an argument that is a pattern, such as `*.md`,
+stands for the paths it matches where no shell expanded it.
 
 ## 2. Version 1 reads local files: plain text, Markdown and HTML
 
@@ -1778,7 +1780,8 @@ the purpose: a tie between two passages, a closing tag that was never opened.
 
 **Added since.** Entry 52: a quotation that goes on to the next line is read now. A
 mark with no partner at the head of a line is still listed, and a test still holds
-it.
+it. Entry 53: a report sent to a file by Windows PowerShell 5.1 does not stay UTF-8,
+whatever the tool writes.
 
 ## 48. A second reading: another checked text counts as evidence, and what else no page said
 
@@ -1977,7 +1980,7 @@ those sentences rest on, act by act. The author:
 - asked for the reviews: two before the first commit, the second one not to lean on
   the first, and two before publishing (entries 46 and 48);
 - asked for the tool to be run on real documents before the first push, and decided
-  what to do with each thing the run found (entries 51 and 52);
+  what to do with each thing the run found (entries 51 to 53);
 - asked for each commit.
 
 The sentences of entry 45 that speak for the author were written again in the same
@@ -2225,6 +2228,99 @@ notice all 34. The counts cannot be run again from the repository.
 - A string that runs over a line break inside a block of code is read too
   (entry 51).
 
+## 53. A pattern is expanded by the tool where the shell leaves it as typed
+
+*2026-12-03*
+
+**Decision.** An argument that has `*`, `?` or `[` in it and names no file or folder
+is read as a pattern, among the documents and among the sources. It stands for the
+paths it matches, sorted by path, and each of them is then read as if it had been
+typed:
+
+- `*` and `?` match inside one name, `[...]` one character of a set, and `**` any
+  number of folders. A name that starts with a dot is matched only by a pattern that
+  writes the dot, in keeping with entry 1: hidden names are tooling.
+- Among the sources a pattern may match folders, and each is read as a folder given
+  by name. Among the documents a folder that matches stops the run, as a folder
+  given by name does.
+- A pattern that matches nothing stops the run with one line and exit code 2
+  (entry 3).
+- An argument that names a file or a folder is never read as a pattern, whatever
+  characters it has.
+
+The README also says what Windows PowerShell 5.1 does to a report sent to a file with
+`>`, and gives two ways around it. The tool does not change for that.
+
+**Why.** A shell of Linux or macOS expands `*.md` before the program starts.
+PowerShell and the command prompt of Windows hand it to a program like this one as it
+was typed: "By default, wildcards aren't expanded in command-line arguments", says
+the documentation of the C runtime of Microsoft. The run of entry 51 was made on
+Windows, where `*.md` ended the command in the words of the operating system,
+`Invalid argument`. Whoever had a folder of documents there named them one by one.
+Windows is one of the three systems the tests run on (entry 42).
+
+Each match is read as if it had been typed so that one command line means the same
+on every system: the tool does what the shell would have done, and nothing more. For
+the same reason a folder among the matches of a document pattern is not skipped. A
+shell would have passed it on, and a checker that skips quietly leaves its reader
+unsure of what was checked.
+
+The report is written as UTF-8 on every system (entry 47). Windows PowerShell 5.1
+does not pass the bytes on. With `>` it decodes what a program writes by the encoding
+of the console, and writes the file again in an encoding of its own. A console in
+another code page, which is what Windows starts one with, damages every accented
+letter on the way. Nothing the tool writes to its output can prevent that: the damage
+is done after the tool has finished its part.
+
+**Set aside.**
+
+- An option that writes the report to a file, `--output FILE`. No shell would then
+  stand between the tool and the file, and it is the one complete answer. It is also
+  one more option to describe and to test, for one shell that has a way around in one
+  line. It waits on the list at the end.
+- Expanding only on Windows. Two of the three systems would then never run the code,
+  and a pattern written in quotation marks would still fail there.
+- Skipping what is not a file among the matches of a document pattern, or keeping
+  only the supported kinds of file. Both make a pattern mean something a shell does
+  not, and both skip quietly.
+- Leaving it to the user. PowerShell can expand a pattern itself, with
+  `(Get-ChildItem *.md)` in the place of the argument. It works, and nobody guesses it
+  from an error that says `Invalid argument`.
+
+**How it was checked.** `tests/test_cli.py` gives the command a pattern unexpanded,
+on every system: two documents by `*.md` in sorted order, `?`, a set, `**`, a hidden
+name; a folder among the matches, which stops the run among the documents and is read
+as a folder among the sources; a pattern that matches nothing, in one line with exit
+code 2. `tests/test_sources.py` holds the same for the sources, a file with brackets
+in its name that is taken as it is, and the first limit below. `python -m evaluation`
+prints the same report: no verdict depends on this. Of ten defects planted in the
+new lines, as in entry 47, the tests noticed eight. A test was added for the order of
+the matches where the system lists them in another order, and an existing one now
+holds a pattern made by a question mark alone. With those, the tests notice all ten.
+
+The redirect was run on the machine this was written on, in Windows PowerShell 5.1,
+with the Portuguese example. With the console in code page 850, `>` wrote the accents
+damaged. Through `cmd /c` the file held what the tool wrote, as UTF-8. With the
+console set to UTF-8 the letters were right, in a file that PowerShell wrote as
+UTF-16. The documentation of PowerShell says that from version 7.4 on it passes the
+bytes of a program on when its output is sent to a file. That was read, not run.
+
+**Known limits.**
+
+- Once an argument is a pattern, all of it is: brackets in the name of a folder are
+  read as a set. `drafts [old]/*.md` matches nothing, and the way around is to write
+  the opening bracket as a set of its own, `drafts [[]old]/*.md`.
+- Where a shell expands the pattern first, the tool gets the list of the shell: its
+  order, and its reading of `**`, which some shells take for `*`.
+- A pattern among the documents that also matches a source makes that source a
+  document of the run. With one source, the run stops there: that file has no source
+  left but itself (entry 1). Documents and sources in folders of their own avoid it,
+  as they avoid the case of entry 48.
+- Names are matched the way the system compares them: without regard to case on
+  Windows, with it on Linux.
+- The ways around the redirect were run on one machine. With the second one the file
+  is not UTF-8, and a program that reads the JSON from it has to be told.
+
 ---
 
 ## Deferred
@@ -2261,6 +2357,9 @@ now have examples in `evaluation/`: its report counts them under "by probe".
   document that match a pattern. No example in `evaluation/` yet.
 - A title shortened inside a word with an omission mark, and a label glued to its
   code by a hyphen (entries 14 and 51). No example in `evaluation/` yet.
+- An option that writes the report to a file, `--output FILE`, so that no shell
+  stands between the tool and the file (entry 53).
+- A pattern next to brackets in the name of a folder (entry 53).
 - The line number of a match inside the source.
 - A note number glued to a word where nothing says it is raised: in plain text, or in
   HTML outside `<sup>` (entry 23). A product code looks the same.

@@ -9,6 +9,7 @@ from citation_verifier.sources import (
     InputError,
     Source,
     collect_source_paths,
+    expand_patterns,
     html_to_text,
     read_text,
 )
@@ -299,6 +300,60 @@ def test_a_missing_source_and_an_empty_folder_are_refused(tmp_path):
         collect_source_paths([str(tmp_path / "absent")])
     with pytest.raises(InputError, match="no source file in this folder"):
         collect_source_paths([str(tmp_path)])
+
+
+def in_a_folder_of_rules(tmp_path, monkeypatch, names):
+    """Write one small file under each name and go to the folder that holds them."""
+    for name in names:
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("Loans last twenty-one days.\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+
+def test_a_pattern_among_the_sources_stands_for_the_files_and_the_folders_it_matches(tmp_path, monkeypatch):
+    names = ("rules-2025/a.md", "rules-2025/notes.csv", "rules-2026/b.txt", "annex.md", "other/c.md")
+    in_a_folder_of_rules(tmp_path, monkeypatch, names)
+
+    assert collect_source_paths(["*.md"]) == [Path("annex.md")]
+    # A folder that matches is read as a folder given by name: its supported files.
+    assert collect_source_paths(["rules-*"]) == [Path("rules-2025/a.md"), Path("rules-2026/b.txt")]
+    # A file that matches is taken as it is, like a file given by name.
+    assert collect_source_paths(["rules-2025/*"]) == [Path("rules-2025/a.md"), Path("rules-2025/notes.csv")]
+    assert collect_source_paths(["**/*.md"]) == [Path("annex.md"), Path("other/c.md"), Path("rules-2025/a.md")]
+    with pytest.raises(InputError, match=r"^rules-\*/\*\.html: no file or folder matches this pattern$"):
+        collect_source_paths(["rules-*/*.html"])
+
+
+def test_what_a_pattern_matches_comes_sorted_whatever_order_the_system_lists_it_in(monkeypatch):
+    listed = ["notes/b.md", "notes/older/d.md", "notes/a.md"]
+    monkeypatch.setattr(sources.glob, "glob", lambda pattern, recursive: listed)
+
+    assert expand_patterns(["notes/**/*.md"]) == ["notes/a.md", "notes/b.md", "notes/older/d.md"]
+
+
+def test_a_name_that_exists_is_never_read_as_a_pattern(tmp_path, monkeypatch):
+    in_a_folder_of_rules(tmp_path, monkeypatch, ("notes[1].md", "notes1.md", "notes2.md"))
+
+    # Read as a pattern, "notes[1].md" would stand for "notes1.md".
+    assert expand_patterns(["notes[1].md", "annex.md"]) == ["notes[1].md", "annex.md"]
+    assert expand_patterns(["notes[12].md"]) == ["notes1.md", "notes2.md"]
+    # One of the three characters is enough to make a pattern.
+    assert expand_patterns(["notes?.md"]) == ["notes1.md", "notes2.md"]
+    assert expand_patterns(["notes1*"]) == ["notes1.md"]
+    with pytest.raises(InputError, match=r"^notes\[3\]\.md: no file matches this pattern$"):
+        expand_patterns(["notes[3].md"])
+
+
+def test_brackets_in_the_name_of_a_folder_are_a_set_once_the_argument_is_a_pattern(tmp_path, monkeypatch):
+    # A known limit. The folder exists, but the argument as a whole names no
+    # file, so all of it is read as a pattern, the brackets too.
+    in_a_folder_of_rules(tmp_path, monkeypatch, ("drafts [old]/a.md",))
+
+    with pytest.raises(InputError, match="no file matches this pattern"):
+        expand_patterns(["drafts [old]/*.md"])
+    # The way around is to write the opening bracket as a set of its own.
+    assert expand_patterns(["drafts [[]old]/*.md"]) == ["drafts [old]/a.md"]
 
 
 def test_a_source_keeps_normalized_text_and_indexes_runs_of_three_words():

@@ -245,6 +245,59 @@ def test_a_missing_document_stops_the_run_in_the_same_words(capsys):
     assert capsys.readouterr().err.splitlines() == [f"{COMMAND}: error: examples/absent.md: no such file"]
 
 
+def notes_and_a_policy(tmp_path, monkeypatch):
+    """Make a folder of notes to check, go to the folder above it, and return a source for them."""
+    notes = tmp_path / "notes"
+    (notes / "older").mkdir(parents=True)
+    for name in ("b.md", "a.md", "c.txt", ".draft.md", "older/d.md"):
+        (notes / name).write_text('It says "Nobody may approve their own claim." and no more.\n', encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    return str(ROOT / "examples" / "quickstart" / "policy.md")
+
+
+def test_a_pattern_stands_for_the_files_it_matches(tmp_path, capsys, monkeypatch):
+    # The shells of Windows hand "*.md" to the tool as it was typed, so the
+    # tool expands it: here it is given unexpanded on every system.
+    policy = notes_and_a_policy(tmp_path, monkeypatch)
+
+    def documents_of(pattern):
+        assert main([pattern, "--source", policy, "--summary"]) == 0
+        return [line.split(":")[0] for line in capsys.readouterr().out.splitlines()]
+
+    # Sorted by path, whatever order the system lists the folder in.
+    assert documents_of("notes/*.md") == ["notes/a.md", "notes/b.md", "TOTAL 2 documents"]
+    assert documents_of("notes/?.*") == ["notes/a.md", "notes/b.md", "notes/c.txt", "TOTAL 3 documents"]
+    assert documents_of("notes/[bc].*") == ["notes/b.md", "notes/c.txt", "TOTAL 2 documents"]
+    assert documents_of("notes/**/*.md") == ["notes/a.md", "notes/b.md", "notes/older/d.md", "TOTAL 3 documents"]
+    # A name that starts with a dot is matched only by a pattern that writes the dot.
+    assert documents_of("notes/.*.md") == ["notes/.draft.md"]
+
+
+def test_what_a_pattern_matches_is_read_as_if_it_had_been_typed(tmp_path, capsys, monkeypatch):
+    policy = notes_and_a_policy(tmp_path, monkeypatch)
+
+    # A folder among the matches is not skipped quietly: a document is a file,
+    # and the run stops as it does where a shell expanded the pattern.
+    assert main(["notes/*", "--source", policy]) == 2
+    assert capsys.readouterr().err.splitlines() == [f"{COMMAND}: error: notes/older: is a folder, not a file"]
+
+    # Among the sources a folder is read as a folder: every supported file under it.
+    status, report = run_json(capsys, ["notes/a.md", "--source", "no*"])
+    assert status == 0
+    assert report["sources"] == ["notes/a.md", "notes/b.md", "notes/c.txt", "notes/older/d.md"]
+
+
+def test_a_pattern_that_matches_nothing_stops_the_run_with_one_line(tmp_path, capsys, monkeypatch):
+    policy = notes_and_a_policy(tmp_path, monkeypatch)
+
+    assert main(["notes/*.rst", "--source", policy]) == 2
+    assert capsys.readouterr().err.splitlines() == [f"{COMMAND}: error: notes/*.rst: no file matches this pattern"]
+    assert main(["notes/a.md", "--source", "rules/*.md"]) == 2
+    assert capsys.readouterr().err.splitlines() == [
+        f"{COMMAND}: error: rules/*.md: no file or folder matches this pattern"
+    ]
+
+
 def test_a_page_the_html_reader_gives_up_on_stops_the_run_with_one_line(tmp_path, capsys, monkeypatch):
     page = tmp_path / "rules.html"
     page.write_text("<p>Loans last 21 days.</p>", encoding="utf-8")

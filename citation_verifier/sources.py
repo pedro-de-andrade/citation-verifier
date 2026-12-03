@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import glob
 import os
 import re
 import unicodedata
@@ -19,6 +20,10 @@ SOURCE_SUFFIXES = frozenset({".txt", ".md", ".markdown"}) | HTML_SUFFIXES
 
 # Words per run in the index used to locate the closest passage.
 GRAM_SIZE = 3
+
+# What makes an argument of the command line a pattern, when it names nothing
+# that exists.
+_PATTERN_MARKS = frozenset("*?[")
 
 _WHITESPACE = re.compile(r"\s+")
 _HYPHEN = re.compile("-")
@@ -204,14 +209,42 @@ def read_text(path: Path) -> str:
         raise InputError(f"{name}: not HTML that this version of Python can read ({reason})") from None
 
 
+def expand_patterns(arguments: Iterable[str], what: str = "file") -> list[str]:
+    """Replace each pattern among the arguments by the paths it matches.
+
+    Most shells expand ``*.md`` before the tool starts. The ones of Windows do
+    not: there the pattern arrives as it was typed. So the tool expands it,
+    and the same command line reads the same files on every system: ``*`` and
+    ``?`` inside a name, ``[...]`` for one character of a set, ``**`` for any
+    number of folders. Names that start with a dot are matched only by a
+    pattern that writes the dot. The paths come sorted and written with
+    forward slashes, the way the report names a file, and each one is then
+    read as if it had been typed.
+
+    An argument that names a file or a folder is never read as a pattern,
+    whatever characters it has.
+    """
+    expanded: list[str] = []
+    for argument in arguments:
+        if not _PATTERN_MARKS.intersection(argument) or os.path.lexists(argument):
+            expanded.append(argument)
+            continue
+        matched = sorted(Path(found).as_posix() for found in glob.glob(argument, recursive=True))
+        if not matched:
+            raise InputError(f"{argument}: no {what} matches this pattern")
+        expanded.extend(matched)
+    return expanded
+
+
 def collect_source_paths(arguments: Iterable[str]) -> list[Path]:
     """Turn the ``--source`` arguments into a list of files, in a stable order.
 
     A file is taken as it is. A folder stands for every supported file under
-    it, sorted by path so the order is the same on every operating system.
+    it, sorted by path so the order is the same on every operating system. A
+    pattern stands for the files and the folders it matches.
     """
     paths: list[Path] = []
-    for argument in arguments:
+    for argument in expand_patterns(arguments, "file or folder"):
         path = Path(argument)
         if path.is_dir():
             inside = _source_files_under(path)
