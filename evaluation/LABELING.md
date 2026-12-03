@@ -90,6 +90,12 @@ What belongs to the format of the source, not to its wording:
    the decision and the reason, also when the label stays as it was.
 4. After that, a label changes only with a line in `label_changes.csv` that says when
    and why.
+5. A verdict on which the two labellings differed stays disputed, whatever step 3
+   decided: that decision is made by whoever wrote the first labelling. When the two
+   verdicts would count the tool differently, the key takes the one under which the
+   tool is wrong, with a line in `label_changes.csv`. This is the one step that looks
+   at what the tool said. It can lower a count of the tool and never raise one
+   (entry 35 of `DECISIONS.md`).
 
 The test for omissions, under "What makes a quotation `altered`", was added after the
 second labelling: the two labellings differed only on quotations with a marked

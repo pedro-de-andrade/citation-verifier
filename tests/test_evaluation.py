@@ -5,12 +5,13 @@ import json
 import os
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
 from citation_verifier.cli import main as tool
-from evaluation.measure import Rates, SetError, main, measure
+from evaluation.measure import Judged, Rates, SetError, main, measure
 
 ROOT = Path(__file__).resolve().parent.parent
 SHIPPED = ROOT / "evaluation"
@@ -307,6 +308,43 @@ def test_the_shipped_key_covers_everything_the_tool_judged():
     with (SHIPPED / "answer_key.csv").open(encoding="utf-8", newline="") as handle:
         assert len(measurement.judged) == sum(1 for _ in csv.DictReader(handle))
     assert measurement.outside == ()
+
+
+def disputed_and_counted_for_the_tool(folder):
+    """The quotations the two labellings disputed that the key still counts as judged right.
+
+    Such a quotation may count for the tool only when it would under both
+    verdicts: a disputed label is read against the tool.
+    """
+    with (folder / "adjudication.csv").open(encoding="utf-8", newline="") as handle:
+        disputed = {record["id"]: (record["first"], record["second"]) for record in csv.DictReader(handle)}
+    found = []
+    for item in measure(folder).judged:
+        if item.row.id in disputed and item.as_the_key:
+            under_each = [
+                Judged(replace(item.row, verdict=verdict), item.outcome).as_the_key
+                for verdict in disputed[item.row.id]
+            ]
+            if not all(under_each):
+                found.append(item.row.id)
+    return disputed, found
+
+
+def test_a_verdict_the_two_labellings_dispute_never_counts_for_the_tool():
+    disputed, counted_for_the_tool = disputed_and_counted_for_the_tool(SHIPPED)
+    assert len(disputed) == 3
+    assert counted_for_the_tool == []
+
+
+def test_a_disputed_verdict_kept_in_favour_of_the_tool_is_found(tmp_path):
+    # The tool passes this quotation. One labelling calls it faithful, the
+    # other altered, and the key keeps the verdict under which the tool is right.
+    folder = make_set(tmp_path, f'It says "{LOANS}"\n', [(1, LOANS, "faithful")])
+    write_csv(folder / "second_review.csv", ["id", "verdict"], [["q1", "altered"]])
+    write_csv(folder / "adjudication.csv", ["id", "first", "second", "decided", "reason"],
+              [["q1", "faithful", "altered", "faithful", "nothing is left out"]])
+
+    assert disputed_and_counted_for_the_tool(folder) == ({"q1": ("faithful", "altered")}, ["q1"])
 
 
 def test_the_tool_counts_the_same_when_it_is_run_from_its_command_line(capsys, monkeypatch):

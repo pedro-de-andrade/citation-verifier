@@ -21,6 +21,7 @@ to it, in its text or in a line that begins "Added since".
 - Entries 31 to 33: why no quotation passes for being close enough, what still fails,
   and the `bracketed` status.
 - Entry 34: how the README is kept equal to what the commands print.
+- Entry 35: how a verdict that the two labellings dispute is counted.
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -377,6 +378,9 @@ would have to be publishable, and somebody would still have to write the key.
   halves knowing the difficulties. It shows only that a rule written for one sentence
   also holds for another.
 
+**Added since.** Entry 35: a verdict that the two labellings dispute is read against
+the tool, whatever the adjudication decided. Two labels changed that way.
+
 ## 17. What the key calls faithful: the same words, however they are typeset
 
 *2026-12-02*
@@ -400,6 +404,9 @@ the key, so a reader who disagrees can count again.
 - A marked omission is fair while what stays is still true according to the source.
   This test was added after the second labelling: the two labellings differed only on
   quotations with a marked omission.
+
+**Added since.** Entry 35: the two quotations that this test had kept `faithful`
+against the second labelling are `altered` in the key now.
 
 ## 18. Three rates, each on the base least favourable to the tool
 
@@ -434,7 +441,8 @@ checks a document against every source it is given and cannot know which one the
 document names.
 
 **Added since.** Entry 33: a faithful quotation reported as `bracketed` passes, so it
-is no false alarm. The report counts it apart, right under that rate.
+is no false alarm. The report counts it apart, right under that rate. Entry 35: a
+label that the two labellings dispute gets its least flattering reading too.
 
 ## 19. The report of the measurement is pinned in the repository
 
@@ -832,6 +840,10 @@ a reader sees is the count that is left.
 `evaluation/report.txt` saved again in it: `git log -p evaluation/report.txt` shows
 the counts moving, one rule at a time.
 
+**Added since.** Entry 35 changed two labels, and the bases with them: 4 false alarms
+in 92 faithful quotations judged, and 72 of 98 wrong quotations detected. They are the
+same four and the same 72.
+
 ## 33. A quotation that passes without its bracketed words is `bracketed`, not `ok`
 
 *2026-12-03*
@@ -944,6 +956,71 @@ commands a reader types.
   and the test fails until the README names it.
 - What the README says without a count, such as what the tool does not read, is
   covered by the tests of the tool and by the labelled set, not by this test.
+
+## 35. A verdict the two labellings dispute is read against the tool
+
+*2026-12-03*
+
+**Decision.** Where the two labellings differ, `evaluation/adjudication.csv` still
+records both verdicts, a decision and its reason (entry 16). That decision is made by
+the author of the set, who wrote the first labelling, so it does not close a dispute
+that it settles for the first labelling. When the two verdicts would count the tool
+differently, the key takes the one under which the tool is wrong, and
+`evaluation/label_changes.csv` records the change. A test reads `adjudication.csv` and
+fails when a disputed quotation counts as judged right, unless it would under both
+verdicts.
+
+Two labels changed from `faithful` to `altered`: `release-support-21` (held-out half)
+and `month-end-pt-closing-14` (tuning half). Each is a quotation with a marked
+omission, which the tool reports as `ok`. In the first the omission takes away "After
+that date,". In the second it takes away a second requirement and a time limit.
+
+**Why.** The two labellings differed on three quotations, all of one kind: a marked
+omission that the second labelling read as hiding a condition. The author of the set
+followed the second labelling once and kept the first labelling twice, by a test for
+omissions that was written after the dispute was known (entry 17). Both of those
+rulings also made the tool right. A reader cannot tell a careful ruling from a
+convenient one, and should not have to. Entry 18 reads each rate on the base least
+favourable to the tool. This entry reads a disputed label the same way.
+
+Standards for systematic reviews ask for two people working independently and for a
+way of resolving their disagreements that is defined in advance (Cochrane, MECIR
+standard C46). Here the test that settled the disagreements was written after they
+were known, by one of the two sides.
+
+**Measured.** `python -m evaluation`, before and after: detection 72 of 96 → 72 of 98
+(tuning 37 of 49 → 37 of 50, held-out 35 of 47 → 35 of 48). False alarms 4 of 94 →
+4 of 92. Judged as the key 173 → 171 of 224. The tool says what it said before: two
+quotations that it passes are counted among the wrong ones now.
+
+**Set aside.**
+
+- Leaving the two labels as decided, with the note of entry 17. The dispute would stay
+  visible, and the first count a reader meets would be the one that favours the tool.
+- A new ruling by the author of the set. It is the author's own labelling that is
+  disputed.
+- A third labelling by another language model. Entry 16 already lists as a limit that
+  the second labelling is not a second person, and a third pass would add one more
+  reading of the same kind.
+- Printing every rate twice, once for each reading. The report would carry two sets of
+  counts for two quotations, and the favourable one would still come first.
+
+**Trade-off accepted.** For a disputed quotation the key no longer says what one
+reader concluded. It says what the less favourable of two readers concluded. And this
+is the one rule of the set that looks at what the tool said, which the labelling guide
+otherwise keeps away from a reviewer. It can lower a count of the tool and never raise
+one.
+
+**Known limits.**
+
+- The counts of the first run (commit `3d5d41b`, shown in the README) were made with
+  the labels of that day. Their bases are 96 wrong quotations and 94 faithful ones
+  that the tool judged. Today's are 98 and 92.
+- The labelling guide lets a marked omission leave out "one more requirement", and
+  `month-end-pt-closing-14` can be read that way. The key calls it `altered` all the
+  same: the reading is disputed, and that is enough.
+- If a later rule changes what the tool says about a disputed quotation, the test
+  fails until that label is read again.
 
 ---
 

@@ -84,26 +84,35 @@ Minimum length: 30 characters (the default of the tool)
 ...
 RATES
   detection: wrong quotations (altered or fabricated) reported as fail
-    72 of 96 (75.0%) of all wrong quotations
-    72 of 85 (84.7%) of the wrong quotations the tool judged
+    72 of 98 (73.5%) of all wrong quotations
+    72 of 87 (82.8%) of the wrong quotations the tool judged
   false alarms: faithful quotations reported as fail or stitched
-    4 of 94 (4.3%) of the faithful quotations the tool judged
-    4 of 111 (3.6%) of all faithful quotations
+    4 of 92 (4.3%) of the faithful quotations the tool judged
+    4 of 109 (3.7%) of all faithful quotations
   bracketed: faithful quotations that pass once their bracketed words are set aside
-    2 of 94 (2.1%) of the faithful quotations the tool judged
+    2 of 92 (2.2%) of the faithful quotations the tool judged
     no false alarm, since they pass; the tool still lists each one for a reviewer
   not judged: quotations left as short, artifact or unseen
     31 of 224 (13.8%) of all quotations: short 14, artifact 8, unseen 9
-    11 of 96 (11.5%) of the wrong quotations, 17 of 111 (15.3%) of the faithful ones
+    11 of 98 (11.2%) of the wrong quotations, 17 of 109 (15.6%) of the faithful ones
 
 BY PART
   the same rates, on the bases least favourable to the tool
                            tuning           held-out
-  detection      37 of 49 (75.5%)   35 of 47 (74.5%)
-  false alarms     2 of 46 (4.3%)     2 of 48 (4.2%)
-  bracketed        1 of 46 (2.2%)     1 of 48 (2.1%)
+  detection      37 of 50 (74.0%)   35 of 48 (72.9%)
+  false alarms     2 of 45 (4.4%)     2 of 47 (4.3%)
+  bracketed        1 of 45 (2.2%)     1 of 47 (2.1%)
   not judged    17 of 114 (14.9%)  14 of 110 (12.7%)
-  as the key    87 of 114 (76.3%)  86 of 110 (78.2%)
+  as the key    86 of 114 (75.4%)  85 of 110 (77.3%)
+...
+SECOND LABELLING
+  same verdict as the first labelling: 221 of 224 (98.7%)
+  where they differed, first / second -> decided:
+    faithful / altered -> altered   1
+    faithful / altered -> faithful  2
+
+LABELS CHANGED AFTER ADJUDICATION
+  2026-12-03 2
 ```
 
 How to read it:
@@ -127,6 +136,12 @@ How to read it:
   shows only that a rule written for one sentence also holds for another. The last
   line, `as the key`, counts the quotations on which the tool said what the answer key
   says.
+- **A disputed label counts against the tool.** A language model that was given only
+  the labelling guide, the documents and the sources labelled every quotation again,
+  and reached the verdict of the key on 221 of 224. On the other three the key takes
+  the verdict under which the tool is wrong. On two of them the author of the set had
+  first kept the label of the key; those two labels were changed after the first run,
+  and the report says so in its last lines (entry 35).
 
 The first run on this set looked different:
 
@@ -148,13 +163,17 @@ BY PART
   false alarms   14 of 46 (30.4%)   13 of 48 (27.1%)
 ```
 
-Rule by rule, false alarms went from 27 of 94 to 4 of 94, and detection from 73 of 96
-to 72 of 96. On the held-out documents alone, false alarms went from 13 of 48 to
-2 of 48. Each rule takes away one difference that an example of the set shows: the
+Rule by rule, false alarms went from 27 of 94 to 4 of 92, and detection from 73 of 96
+to 72 of 98. On the held-out documents alone, false alarms went from 13 of 48 to
+2 of 47. Each rule takes away one difference that an example of the set shows: the
 address of a link, a footnote mark, a word divided at the end of a line. Each one
 landed in its own commit, with the report saved again, and
 `git log -p evaluation/report.txt` shows the counts moving one rule at a time. The one
 detection lost had been made by accident (entry 26 of the decision log).
+
+The bases moved as well. The two disputed labels were changed after that first run:
+two quotations that the tool passes left the faithful ones and joined the wrong ones
+(entry 35).
 
 [evaluation/README.md](evaluation/README.md) explains the files of the set, the columns
 of the key, the second labelling that checked it and the outcomes. Entries 16 to 19 of
@@ -204,7 +223,7 @@ python -m evaluation
 BY PROBE
   what a quotation was built to test; "-" for none
   probe                                    rows  as the key  the tool said
-  -                                         136         136  ok 60, stitched 8, fail 68
+  -                                         136         134  ok 60, stitched 8, fail 68
   accent changes the word                     2           0  ok 2
   accents left out                            2           2  ok 2
   attributed to another source                2           0  ok 2
