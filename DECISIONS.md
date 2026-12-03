@@ -680,6 +680,36 @@ Portuguese counterparts.
 - Without the added words the quotation must still be 30 characters long (entry 7).
   When it is not, it stays a `fail`.
 
+## 29. A number with no mark between its thousands is compared in groups of three
+
+*2026-12-03*
+
+**Decision.** A run of four digits or more is compared in groups of three counted
+from the right, the form a number written with marks already takes: `10000`,
+`10,000`, `10.000` and `10 000` are the same text. The places between the groups join
+one number (entry 14), so a quotation may not begin or end there.
+
+**Why.** The source says `1,240 employees`, the quotation says `1240 employees`, and
+it failed (`survey-findings-02`, tuning half). The labelling guide calls a number
+written in another format faithful.
+
+**Measured.** `python -m evaluation`, before and after: false alarms 7 → 5 of 94
+(tuning 4 → 3 of 46, held-out 3 → 2 of 48). Detection stayed at 72 of 96.
+
+**Set aside.** Taking the marks out of a number that has them, so that `10,000`
+becomes `10000`. That changes the text of every number written with marks: `10 000`
+would stop matching `10,000`, which it matches today, and a number could no longer be
+kept whole by the rule of entry 14. Grouping the digits adds a way of matching and
+takes none away.
+
+**Known limits.**
+
+- Every mark between two digits is compared alike (entry 8), so a decimal point is not
+  told from a thousands mark: `2.500` and `2500` are the same text, in any language.
+- `1 240` written as two numbers is the same text as `1240` (entry 14).
+- The report prints a passage the way it is compared: a year in a failed quotation
+  shows as `2 023`.
+
 ---
 
 ## Deferred

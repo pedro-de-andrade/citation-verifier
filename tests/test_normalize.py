@@ -91,6 +91,45 @@ def test_formatting_differences_disappear(variant, plain):
 
 
 @pytest.mark.parametrize(
+    "written",
+    [
+        pytest.param("above 10000 euros", id="no-mark"),
+        pytest.param("above 10,000 euros", id="comma"),
+        pytest.param("above 10.000 euros", id="point"),
+        pytest.param("above 10 000 euros", id="space"),
+        pytest.param("above 10\N{NO-BREAK SPACE}000 euros", id="no-break-space"),
+        pytest.param("above 10\N{NARROW NO-BREAK SPACE}000 euros", id="narrow-no-break-space"),
+    ],
+)
+def test_a_number_compares_equal_however_its_thousands_are_set_apart(written):
+    assert normalize(written) == "above 10 000 euros"
+
+
+@pytest.mark.parametrize(
+    ("written", "compared"),
+    [
+        pytest.param("1240 answers", "1 240 answers", id="four-digits"),
+        pytest.param("a budget of 1234567", "a budget of 1 234 567", id="seven-digits"),
+        pytest.param("in 2024", "in 2 024", id="year"),
+        pytest.param("up to 999 items", "up to 999 items", id="three-digits-stay"),
+        pytest.param("code AB12345", "code ab12 345", id="digits-after-letters"),
+        pytest.param("pi is 3.14159", "pi is 3 14 159", id="digits-after-a-decimal-point"),
+        pytest.param("on 10/12/2026", "on 10/12/2 026", id="year-in-a-date"),
+    ],
+)
+def test_a_long_run_of_digits_is_compared_in_groups_of_three(written, compared):
+    text, joins = normalize_with_joins(written)
+    assert text == compared
+    # Each space put inside the number is a join, so a quotation may not cut there.
+    between_digits = [
+        index
+        for index in range(1, len(text) - 1)
+        if text[index] == " " and text[index - 1].isdigit() and text[index + 1].isdigit()
+    ]
+    assert set(between_digits) <= joins
+
+
+@pytest.mark.parametrize(
     "dash",
     [
         pytest.param(" \N{EM DASH} ", id="spaced-em-dash"),
@@ -130,6 +169,10 @@ def test_every_dash_and_its_spacing_compare_equal(dash):
         pytest.param("[T]hen the item is reserved", "when the item is reserved", id="another-letter-in-brackets"),
         pytest.param("option [a] applies", "option applies", id="letter-in-brackets-on-its-own"),
         pytest.param("[Th]e item is reserved", "the item is reserved", id="two-letters-in-brackets"),
+        pytest.param("above 10000 euros", "above 1000 euros", id="digit-dropped"),
+        pytest.param("above 10000 euros", "above 100,00 euros", id="other-grouping-of-the-same-digits"),
+        pytest.param("a total of 12,34", "a total of 1234", id="two-decimals-are-not-thousands"),
+        pytest.param("ticket 1234 5678", "ticket 12345678", id="two-numbers-are-not-one"),
     ],
 )
 def test_differences_in_words_and_symbols_stay_visible(quoted, source):

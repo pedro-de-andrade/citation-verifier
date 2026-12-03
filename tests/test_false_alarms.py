@@ -75,6 +75,12 @@ def judge(name, source_text, quoted):
             "[W]hen the item is reserved by another member it is not renewed.",
             id="capital-letter-changed-in-brackets",
         ),
+        pytest.param(
+            "rules.md",
+            "The library lent 12,480 items last year, and 3,150 of them were films.",
+            "The library lent 12480 items last year, and 3150 of them were films.",
+            id="thousands-written-without-a-mark",
+        ),
     ],
 )
 def test_a_faithful_quotation_passes(name, source_text, quoted):
@@ -133,6 +139,18 @@ def test_a_faithful_quotation_passes(name, source_text, quoted):
             "A loan is renewed at the desk, and when the item is reserved by another member it is not renewed.",
             "[T]hen the item is reserved by another member it is not renewed.",
             id="letter-in-brackets-that-makes-another-word",
+        ),
+        pytest.param(
+            "rules.md",
+            "The library lent 12,480 items last year, and 3,150 of them were films.",
+            "The library lent 1248 items last year, and 3150 of them were films.",
+            id="digit-dropped-from-a-number",
+        ),
+        pytest.param(
+            "rules.md",
+            "Over the whole of last year the library lent 12480 items to its members.",
+            "Over the whole of last year the library lent 12",
+            id="number-cut-where-its-thousands-begin",
         ),
     ],
 )

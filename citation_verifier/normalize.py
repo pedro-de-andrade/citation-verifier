@@ -78,6 +78,11 @@ _NUMBER_MARK = re.compile(r"(?<=\d)[.,:](?=\d)")
 # both spellings of "10-20" are one piece. Anywhere else a dash separates.
 _RANGE_DASHES = "\N{FIGURE DASH}\N{EN DASH}"
 _RANGE_DASH = re.compile(rf"(?<=\d)[{_RANGE_DASHES}](?=\d)")
+# A number written with no mark between its thousands, "10000", is compared in
+# groups of three digits counted from the right: the form that "10,000",
+# "10.000" and "10 000" already take. A run of up to three digits has nothing
+# to group.
+_UNGROUPED_DIGITS = re.compile(r"\d{4,}")
 _NUMBER_SLASH = re.compile(r"(?<=\d)/(?=\d)")
 _WORD_HYPHEN = re.compile(r"(?<=\d)-(?=\d)|(?<=[^\W\d_])-(?=[^\W\d_])")
 _HELD_SPACE, _HELD_SLASH, _HELD_HYPHEN = chr(0xE000), chr(0xE001), chr(0xE002)
@@ -130,6 +135,14 @@ def _fold(char: str) -> str:
     if category == "Co":
         return " "  # private use: no agreed meaning, and the place holders stay ours
     return char
+
+
+def _in_threes(match: re.Match[str]) -> str:
+    """Return a run of digits in groups of three from the right, held together as one number."""
+    digits = match.group()
+    head = len(digits) % 3 or 3
+    groups = [digits[:head], *(digits[start:start + 3] for start in range(head, len(digits), 3))]
+    return _HELD_SPACE.join(groups)
 
 
 def _without_edge_dashes(text: str) -> str:
@@ -193,6 +206,7 @@ def _normalize(text: str) -> tuple[str, frozenset[int], frozenset[int]]:
     text = _SIC.sub(" ", text)
     text = _LINE_HYPHEN.sub(_HELD_LINE_HYPHEN, text)
     text = _NUMBER_MARK.sub(_HELD_SPACE, text)
+    text = _UNGROUPED_DIGITS.sub(_in_threes, text)
     text = _NUMBER_SLASH.sub(_HELD_SLASH, text)
     text = _WORD_HYPHEN.sub(_HELD_HYPHEN, text)
     text = text.translate(_SEPARATORS)

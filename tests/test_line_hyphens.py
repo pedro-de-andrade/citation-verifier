@@ -186,6 +186,6 @@ def test_many_line_ends_do_not_slow_the_search_down():
     source = Source.from_text("log.txt", "\n".join(lines))
     started = time.perf_counter()
     for number in range(0, 20_000, 100):
-        assert source.find(f"bay {number} is checked by a fork-lift driver every morning") >= 0
-    assert source.find("bay 20000 is checked by a fork-lift driver every morning") == -1
+        assert source.find(normalize(f"bay {number} is checked by a fork-lift driver every morning")) >= 0
+    assert source.find(normalize("bay 20000 is checked by a fork-lift driver every morning")) == -1
     assert time.perf_counter() - started < 5
