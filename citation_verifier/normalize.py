@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from itertools import accumulate
 
 _MINUS_SIGN = "\N{MINUS SIGN}"
 
@@ -78,6 +79,15 @@ _HELD_SPACE, _HELD_SLASH, _HELD_HYPHEN = chr(0xE000), chr(0xE001), chr(0xE002)
 _HELD = re.compile(f"[{_HELD_SPACE}{_HELD_SLASH}{_HELD_HYPHEN}]")
 _RELEASE = str.maketrans({_HELD_SPACE: " ", _HELD_SLASH: "/", _HELD_HYPHEN: "-"})
 
+# A hyphen that ends a line, with letters right before it and the rest of the
+# word on the next line: "fork-" and "lift", but also "high-" and "visibility".
+# Text converted from a PDF divides words this way, and nothing in it says
+# whether the hyphen belongs to the word. It is left out of the text, and its
+# place is remembered so that a quotation may write it or not (see
+# ``Source.find_span``). One more private-use character holds the place.
+_LINE_HYPHEN = re.compile(r"(?<=[^\W\d_])-[ \t]*\r?\n[ \t]*(?=[^\W\d_])")
+_HELD_LINE_HYPHEN = chr(0xE003)
+
 # Sentence punctuation, brackets, straight and low quotation marks and table
 # bars separate words without being words. Symbols that carry meaning inside a
 # sentence (% / & + = # @ $) are deliberately absent from this list.
@@ -114,7 +124,7 @@ def _fold(char: str) -> str:
 
 def normalize(text: str) -> str:
     """Return ``text`` in the form in which passages are compared."""
-    return normalize_with_joins(text)[0]
+    return _normalize(text)[0]
 
 
 def normalize_with_joins(text: str) -> tuple[str, frozenset[int]]:
@@ -123,6 +133,20 @@ def normalize_with_joins(text: str) -> tuple[str, frozenset[int]]:
     The second value holds the positions, in the returned text, of the marks
     that stood between two digits or inside a hyphenated word.
     """
+    return _normalize(text)[:2]
+
+
+def normalize_source(text: str) -> tuple[str, frozenset[int], frozenset[int]]:
+    """Return the normalized text, its joins, and where a line ended in a hyphen.
+
+    The third value holds the positions, in the returned text, where a word
+    was divided by a hyphen at the end of a line. The text itself holds the
+    word in one piece, without that hyphen.
+    """
+    return _normalize(text)
+
+
+def _normalize(text: str) -> tuple[str, frozenset[int], frozenset[int]]:
     # What Markdown adds around the words goes first, while its brackets are
     # still brackets. A note mark before a link, so it is never taken for the
     # text of one.
@@ -139,6 +163,7 @@ def normalize_with_joins(text: str) -> tuple[str, frozenset[int]]:
     # Emphasis goes first: "sic" is often set in italics inside its brackets.
     text = _MARKUP.sub("", text)
     text = _SIC.sub(" ", text)
+    text = _LINE_HYPHEN.sub(_HELD_LINE_HYPHEN, text)
     text = _NUMBER_MARK.sub(_HELD_SPACE, text)
     text = _NUMBER_SLASH.sub(_HELD_SLASH, text)
     text = _WORD_HYPHEN.sub(_HELD_HYPHEN, text)
@@ -148,5 +173,10 @@ def normalize_with_joins(text: str) -> tuple[str, frozenset[int]]:
     text = _WHITESPACE.sub(" ", text).strip()
     # "a - b" and "a-b" are the same text set by different hands.
     text = _AROUND_HYPHEN.sub("-", text).casefold()
+    # The hyphens that ended a line leave the text here, once nothing else
+    # changes its length: each one is remembered by where the text closes up.
+    pieces = text.split(_HELD_LINE_HYPHEN)
+    line_hyphens = frozenset(accumulate(len(piece) for piece in pieces[:-1]))
+    text = "".join(pieces)
     joins = frozenset(match.start() for match in _HELD.finditer(text))
-    return text.translate(_RELEASE), joins
+    return text.translate(_RELEASE), joins, line_hyphens

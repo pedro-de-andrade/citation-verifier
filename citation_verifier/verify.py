@@ -107,10 +107,10 @@ def _holds_in_order(source: Source, fragments: Sequence[str]) -> bool:
     """True when ``source`` contains every fragment, each one after the previous."""
     position = 0
     for fragment in fragments:
-        found = source.find(fragment, position)
-        if found < 0:
+        span = source.find_span(fragment, position)
+        if span is None:
             return False
-        position = found + len(fragment)
+        position = span[1]
     return True
 
 

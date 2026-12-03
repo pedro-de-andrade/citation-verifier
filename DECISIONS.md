@@ -522,6 +522,47 @@ case. Leaving out every raised number: `10<sup>3</sup>` would read `10`.
 - Note marks that are not a number (`*`, a dagger, a letter), several numbers in one
   mark (`1,2`), and a note number that is not in `<sup>` are read as text.
 
+## 24. A hyphen at the end of a line may belong to the word or not
+
+*2026-12-02*
+
+**Decision.** A hyphen that ends a line of a source, with letters right before it and
+the rest of the word on the next line, is left out of the compared text, and its place
+is kept. A quotation is found whether it writes a hyphen at that place or not: `fork-`
+followed by `lift` is found by `forklift` and by `fork-lift`. Each such place is read
+on its own. The word stays one piece, so a quotation may not begin or end there
+(entry 14).
+
+**Why.** Text converted from a PDF divides words to fit the line, and nothing in the
+file says which hyphens were added: `fork-` and `lift` are one word divided, `high-`
+and `visibility` are a compound broken at its own hyphen. The source was read as
+`fork-lift`, and the quotation that says `forklift` failed (`warehouse-summary-05`,
+tuning half). The rule also closes a gap: until now a quotation could end at `fork`.
+
+**Measured.** `python -m evaluation`, before and after: false alarms 16 → 13 of 94
+(tuning 9 → 7 of 46, held-out 7 → 6 of 48). Detection stayed at 73 of 96.
+
+**Set aside.**
+
+- Removing that hyphen always: `high-visibility`, which passed, would fail
+  (`warehouse-onboarding-01`).
+- Reading the whole source twice, once with every such hyphen and once without: a
+  quotation that runs across a divided word and a broken compound is in neither
+  reading. `tests/test_line_hyphens.py` keeps that case.
+- A list of words to decide each case: one list for each language, and a dependency
+  (entry 6).
+
+**How it was checked.** A test writes out every reading of a random text, hyphen by
+hyphen, searches each one as plain text, and compares the answers with the search.
+
+**Known limits.**
+
+- Both spellings pass at every such place, so `highvisibility` is accepted against
+  `high-` and `visibility`. No word changes.
+- The word has to go on in the next line. Divided across an empty line or a page
+  footer, it stays in two pieces.
+- Letters on both sides only: `10-` followed by `day` is read as before.
+
 ---
 
 ## Deferred
@@ -538,7 +579,8 @@ now have examples in `evaluation/`: its report counts them under "by probe".
   as the address, with the address in angle brackets. No example in `evaluation/` yet.
 - Struck text in an HTML source (`<del>`, `<s>`), and in Markdown across a line break
   (entry 22). No example in `evaluation/` yet.
-- A word broken by a hyphen at the end of a line, as in text converted from a PDF.
+- A word divided at the end of a line where entry 24 does not join it: across an empty
+  line or a page footer, or by a soft hyphen. No example in `evaluation/` yet.
 - A dash or a list bullet left at the edge of a quotation, inside the marks.
 - An option to ignore document lines that match a pattern (command lines, code).
 - The line number of a match inside the source.

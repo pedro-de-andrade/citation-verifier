@@ -5,13 +5,14 @@ from __future__ import annotations
 import os
 import re
 import unicodedata
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from functools import cached_property
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Iterable
 
-from .normalize import normalize_with_joins
+from .normalize import normalize_source
 
 HTML_SUFFIXES = frozenset({".html", ".htm"})
 SOURCE_SUFFIXES = frozenset({".txt", ".md", ".markdown"}) | HTML_SUFFIXES
@@ -20,6 +21,7 @@ SOURCE_SUFFIXES = frozenset({".txt", ".md", ".markdown"}) | HTML_SUFFIXES
 GRAM_SIZE = 3
 
 _WHITESPACE = re.compile(r"\s+")
+_HYPHEN = re.compile("-")
 
 # What a word is made of where words are set apart by spaces: the letters of
 # the alphabets that have capitals, and digits. Writing systems without
@@ -222,24 +224,92 @@ class Source:
     text: str
     # Positions in ``text`` of the marks that join one number or one word.
     joins: frozenset[int] = frozenset()
+    # Positions in ``text`` where a word was divided by a hyphen at the end of
+    # a line. The text holds the word in one piece, without that hyphen.
+    line_hyphens: frozenset[int] = frozenset()
 
     @classmethod
     def from_text(cls, name: str, raw_text: str) -> Source:
-        return cls(name, *normalize_with_joins(raw_text))
+        return cls(name, *normalize_source(raw_text))
 
     def find(self, fragment: str, start: int = 0) -> int:
-        """Return where ``fragment`` is in the text, at or after ``start``, or -1.
+        """Return where ``fragment`` begins in the text, at or after ``start``, or -1."""
+        span = self.find_span(fragment, start)
+        return -1 if span is None else span[0]
+
+    def find_span(self, fragment: str, start: int = 0) -> tuple[int, int] | None:
+        """Return where ``fragment`` begins and ends in the text, at or after ``start``.
 
         Only a place where it begins and ends between words counts: "approved
         claims" is not in "unapproved claims", "exceed 18" is not in "exceed
         180", and "above 2" is not in "above 2,000".
+
+        Where a word was divided at the end of a line, a hyphen of the fragment
+        may stand in that place or not: "fork-lift" and "forklift" are both
+        found in "fork-" followed by "lift" on the next line. The end is then
+        not always ``len(fragment)`` after the beginning. None when the
+        fragment is not there.
         """
+        if self.line_hyphens and "-" in fragment.strip("-"):
+            return self._find_across_line_hyphens(fragment, start)
         position = self.text.find(fragment, start)
         while position >= 0 and (
             self._inside_word(position) or self._inside_word(position + len(fragment))
         ):
             position = self.text.find(fragment, position + 1)
+        return None if position < 0 else (position, position + len(fragment))
+
+    def _find_across_line_hyphens(self, fragment: str, start: int) -> tuple[int, int] | None:
+        """``find_span`` for a fragment with a hyphen, in a text that lost some at line ends.
+
+        The candidates are the places where the fragment is found once hyphens
+        are left out of both sides. Each one is then read against the text as
+        it is, character by character.
+        """
+        bare, hyphens, shifts = self._without_hyphens
+        wanted = fragment.replace("-", "")
+        leading = len(fragment) - len(fragment.lstrip("-"))
+        # Offsets in ``bare`` count the characters that are not hyphens.
+        at = bare.find(wanted, start - bisect_left(hyphens, start))
+        while at >= 0:
+            begin = at + bisect_right(shifts, at) - leading
+            if begin >= start:
+                end = self._end_of(fragment, begin)
+                if end >= 0 and not self._inside_word(begin) and not self._inside_word(end):
+                    return begin, end
+            at = bare.find(wanted, at + 1)
+        return None
+
+    def _end_of(self, fragment: str, begin: int) -> int:
+        """Return where ``fragment`` ends when it is read from ``begin``, or -1.
+
+        A hyphen of the fragment matches a hyphen of the text, or nothing at
+        all where a line of the source ended in one: one hyphen for each such
+        place, not a run of them.
+        """
+        text, position, skipped = self.text, begin, -1
+        for char in fragment:
+            if position < len(text) and text[position] == char:
+                position += 1
+            elif char == "-" and position in self.line_hyphens and position != skipped:
+                skipped = position
+            else:
+                return -1
         return position
+
+    @cached_property
+    def _without_hyphens(self) -> tuple[str, list[int], list[int]]:
+        """The text with every hyphen left out, and what maps a place in it back.
+
+        The second value holds where the hyphens are in ``text``. The third
+        holds, for each of them, how many other characters come before it:
+        counting those at or below an offset of the bare text tells how many
+        hyphens come before the same place in ``text``. Built only when a
+        fragment with a hyphen meets a source with hyphens at its line ends.
+        """
+        hyphens = [match.start() for match in _HYPHEN.finditer(self.text)]
+        shifts = [position - count for count, position in enumerate(hyphens)]
+        return self.text.replace("-", ""), hyphens, shifts
 
     def whole_words_around(self, fragment: str) -> str | None:
         """Return the first stretch that holds ``fragment``, widened to whole words.
