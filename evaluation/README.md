@@ -78,5 +78,6 @@ and anything but `fail` or `stitched` for text that is not a citation. A misattr
 quotation never counts: the tool cannot know which source a document names.
 
 [DECISIONS.md](../DECISIONS.md), entries 16 to 19, records why the set is built this
-way and what it cannot show. Entry 33 records why `bracketed` is counted apart, and
-entry 35 how a verdict that the two labellings dispute is counted.
+way and what it cannot show. Entry 33 records why `bracketed` is counted apart,
+entry 35 how a verdict that the two labellings dispute is counted, and entry 37 what
+the second labelling said the set does not cover.

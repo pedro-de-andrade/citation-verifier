@@ -23,6 +23,7 @@ to it, in its text or in a line that begins "Added since".
 - Entry 34: how the README is kept equal to what the commands print.
 - Entry 35: how a verdict that the two labellings dispute is counted.
 - Entry 36: a short fragment next to a long one is looked for too.
+- Entry 37: what the second labelling said the set does not cover.
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -1100,6 +1101,60 @@ WICG, a community group of the W3C).
 - The rule was written knowing both quotations, one in each half. What it adds on the
   held-out half was not found blind (entry 16).
 
+## 37. What the second labelling said the set does not cover
+
+*2026-12-03*
+
+**Decision.** The second labelling (entry 16) came back with more than verdicts: a
+list of seven kinds of wrong quotation that the set has no example of. The set stays
+as it is. Each kind has one example in the tests, written for them, and the list is
+kept here in two groups.
+
+The tool reports these as `fail`:
+
+- text that the source shows struck out, quoted as if it were current (entry 22);
+- a unit changed with its number kept (`40 kg` quoted as `40 lb`), and a date with
+  its day and month swapped, or written out;
+- a translation presented as a quotation.
+
+These pass. The quoted words are in the source, and what is wrong lies outside them:
+
+- a footnote quoted as if it were the main text;
+- a faithful quotation inside a sentence that says the opposite of the source;
+- the words of one person given to another person of the same source;
+- a faithful quotation next to the wrong section or page number.
+
+`tests/test_outside_the_set.py` holds the examples, and `tests/test_false_alarms.py`
+the one for struck text.
+
+**Why.** The key of the set was closed before the tool ran on it (entry 16). An
+example added now would be written by someone who already knows what the tool says
+about it, and its count would describe the tool, not test it. A test is the place for
+a behaviour that is known: it says what the tool does, and fails on the day that
+changes.
+
+The second group is not a list of defects. The tool states that the quoted words are
+in a source, in that order. It does not state who said them, in what part of the
+source, or what the sentence around them makes of them, and the README says so under
+"It does not".
+
+**Set aside.**
+
+- Adding the examples to the set, for the reason above.
+- Leaving the list in working notes. The second labelling is part of how the key was
+  checked, and what it found missing belongs next to what it found.
+
+**Known limits.**
+
+- A date written out fails also when it is the same date. The key calls a numeral
+  written out `altered` (entry 17), and `03/04/2026` does not say which of its numbers
+  is the day.
+- A translated quotation fails however faithful it is. Nothing in the tool reads two
+  languages.
+- Seeing the second group would take another kind of check: reading the sentence
+  around the quotation, or saying where in the source the words stand. The second one
+  is in the list below, as the line number of a match.
+
 ---
 
 ## Deferred
@@ -1135,3 +1190,6 @@ now have examples in `evaluation/`: its report counts them under "by probe".
   (entry 14).
 - Word boundaries in writing systems without capital letters that do separate words
   with spaces (Arabic, Hebrew, Devanagari, Hangul).
+- A second batch of the labelled set for the kinds of wrong quotation that entry 37
+  lists, written and labelled by someone who has not seen what the tool says about
+  them.

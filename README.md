@@ -61,6 +61,11 @@ It does not:
 - **Check anything outside quotation marks.** A paraphrase is not a quotation.
 - **Know which source the document names.** A quotation is looked for in every source
   it is given.
+- **Know who said it, or where in the source it stands.** Words that the source gives
+  to one person pass when the document gives them to another. So do a footnote quoted
+  as the main text, and a faithful quotation next to the wrong section number.
+- **Match a quotation with a source in another language.** A translated quotation
+  fails, however faithful: the comparison is word for word.
 - **Use a model, a similarity threshold or the network.** The reasons are
   [further down](#why-no-ai-and-why-no-threshold).
 - **Read a PDF, a word-processor file or a URL.** Those have to be saved as text first.
@@ -207,11 +212,17 @@ the set was built to test, and the report counts each one.
   the wrong source passes. And whether the text between the marks is a citation at
   all: an example sentence in quotation marks fails.
 
-These are the limits the labelled set counts. Each entry of the decision log lists the
-known limits of its own rule, and the log ends with what is known and not done. One of
-them is about languages: the rule against cutting a word covers the alphabets that
-have capital letters (Latin, Greek, Cyrillic and others) and the digits of any script.
-In other writing systems a quotation may still begin or end inside a word (entry 14).
+These are the limits the labelled set counts. The set does not cover everything: the
+second labelling came back with a list of kinds of wrong quotation that it has no
+example of, such as a unit changed with its number kept, or the words of one person
+given to another. The tests hold one example of each, and entry 37 says which of them
+the tool reports and which it cannot see.
+
+Each entry of the decision log lists the known limits of its own rule, and the log
+ends with what is known and not done. One of them is about languages: the rule against
+cutting a word covers the alphabets that have capital letters (Latin, Greek, Cyrillic
+and others) and the digits of any script. In other writing systems a quotation may
+still begin or end inside a word (entry 14).
 
 <details>
 <summary>Every probe of the set, with what the tool said</summary>
