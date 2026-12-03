@@ -63,6 +63,11 @@ OPEN, CLOSE = "\N{LEFT DOUBLE QUOTATION MARK}", "\N{RIGHT DOUBLE QUOTATION MARK}
             "floor plan and notes",
             id="image-and-address-with-brackets",
         ),
+        pytest.param(
+            "held for five days[^1] and then released.[^desk]\n\n[^1]: Counted from the notice.",
+            "held for five days and then released counted from the notice",
+            id="footnote-marks",
+        ),
     ],
 )
 def test_formatting_differences_disappear(variant, plain):
@@ -98,6 +103,7 @@ def test_every_dash_and_its_spacing_compare_equal(dash):
         pytest.param("clause 4[b](ii) applies", "clause 4[b](iii) applies", id="brackets-that-are-not-a-link"),
         pytest.param("handlers[event](payload)", "handlers[event](request)", id="index-and-call"),
         pytest.param("the [annex](page 12) applies", "the [annex](page 14) applies", id="round-brackets-with-a-space"),
+        pytest.param("as decision [12] says", "as decision [13] says", id="number-in-brackets-without-a-caret"),
     ],
 )
 def test_differences_in_words_and_symbols_stay_visible(quoted, source):

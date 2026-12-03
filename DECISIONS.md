@@ -443,6 +443,28 @@ dependency (entry 6), for one construct.
   like a link, such as `rates[i](2.5)`, loses its round brackets on both sides, and a
   change inside them is not seen.
 
+## 21. A footnote mark in Markdown is not a word of the sentence
+
+*2026-12-02*
+
+**Decision.** A footnote mark, `[^1]` or `[^label]`, is dropped wherever it stands.
+So is the mark that opens the note, `[^1]:`. The text of the note stays: it is text of
+the source and may be quoted.
+
+**Why.** The mark points to a note. Whoever quotes the sentence leaves it out, and the
+labelling guide calls that faithful. In the tuning half, `60 days[^1] from its date`
+failed the quotation that says `60 days from its date` (`procurement-brief-07`).
+
+**Measured.** `python -m evaluation`, before and after: false alarms 23 → 21 of 94
+(tuning 12 → 11 of 46, held-out 11 → 10 of 48). Detection stayed at 73 of 96.
+
+**Set aside.** Dropping only a mark with a number in it. The syntax takes any label
+without a space, and the example of the held-out half uses a word (`[^trial]`).
+
+**Known limit.** A character class of a regular expression that excludes characters,
+`[^abc]`, is written the same way. It is dropped on both sides, and a change inside it
+is not seen.
+
 ---
 
 ## Deferred
@@ -455,9 +477,9 @@ now have examples in `evaluation/`: its report counts them under "by probe".
 - Internal citations (entry 4).
 - Quotations that wrap across lines; single quotation marks, guillemets, marks that
   open low (`„…“`), block quotes; spaced omission marks (`. . .`).
-- Markdown beyond emphasis, code marks and links (entry 20): a footnote mark,
-  strikethrough. In a Markdown source they are read as text, so a quotation that runs
-  across one of them is not found.
+- Markdown beyond emphasis, code marks, links and footnote marks (entries 20 and 21):
+  strikethrough. In a Markdown source it is read as text, so a quotation that runs
+  across it is not found.
 - Links that entry 20 does not read: reference-style (`[text][ref]`), with a bare word
   as the address, with the address in angle brackets. No example in `evaluation/` yet.
 - A word broken by a hyphen at the end of a line, as in text converted from a PDF.

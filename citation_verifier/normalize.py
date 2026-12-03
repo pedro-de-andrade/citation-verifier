@@ -42,6 +42,11 @@ _LINK = re.compile(
     r"\((?=[^()\s]*[/.#:])(?:[^()\s]|\([^()\s]*\))*(?:[ \t]+\"[^\"\n]*\")?\)"
 )
 
+# A Markdown footnote mark, "[^1]" or "[^label]", points to a note and is not a
+# word of the sentence it stands in. The same mark followed by a colon opens the
+# note; the text of the note stays, since it is text of the source.
+_FOOTNOTE_MARK = re.compile(r"\[\^[^\]\s]+\]:?")
+
 # Trademark signs are set next to a name by the publisher and dropped by whoever
 # quotes it. Decomposed, the first two would become the letters "TM" and "SM".
 _TRADEMARKS = str.maketrans(
@@ -113,7 +118,9 @@ def normalize_with_joins(text: str) -> tuple[str, frozenset[int]]:
     that stood between two digits or inside a hyphenated word.
     """
     # What Markdown adds around the words goes first, while its brackets are
-    # still brackets.
+    # still brackets. A note mark before a link, so it is never taken for the
+    # text of one.
+    text = _FOOTNOTE_MARK.sub(" ", text)
     text = _LINK.sub(r"\1", text)
     # Compatibility decomposition splits accented letters into letter + mark and
     # unfolds ligatures, non-breaking spaces and the one-character ellipsis.

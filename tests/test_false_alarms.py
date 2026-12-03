@@ -29,6 +29,13 @@ def judge(name, source_text, quoted):
             "The member fills in the renewal form before the loan ends.",
             id="link-address",
         ),
+        pytest.param(
+            "rules.md",
+            "A reserved item is held at the desk for five days[^1] from the day the member is told.\n\n"
+            "[^1]: Days on which the library is closed are not counted.",
+            "A reserved item is held at the desk for five days from the day the member is told.",
+            id="footnote-mark",
+        ),
     ],
 )
 def test_a_faithful_quotation_passes(name, source_text, quoted):
@@ -43,6 +50,12 @@ def test_a_faithful_quotation_passes(name, source_text, quoted):
             "Late fees are waived under clause 4[b](ii) of the lending rules for members under sixteen.",
             "Late fees are waived under clause 4[b](iii) of the lending rules",
             id="brackets-that-are-not-a-link",
+        ),
+        pytest.param(
+            "rules.md",
+            "The fee is waived for a request that cites decision [12] of the library board.",
+            "The fee is waived for a request that cites decision [13] of the library board.",
+            id="number-in-brackets-without-a-caret",
         ),
     ],
 )
