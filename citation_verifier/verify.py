@@ -49,7 +49,7 @@ MEANINGS = {
         "a fragment is in no source, or only by cutting a word or a number; listed "
         "with the closest passage"
     ),
-    SHORT: "nothing in it is long enough to check; counted, not judged",
+    SHORT: "none of its fragments reaches the minimum length; counted, not judged",
     ARTIFACT: "quotation marks that did not pair; listed, not judged",
 }
 
@@ -65,7 +65,6 @@ class Result:
     # What each pair of square brackets held, when the quotation was judged without them.
     set_aside: tuple[str, ...] = ()
     fragments_checked: int = 0
-    fragments_skipped: int = 0
     fragments_missing: int = 0
     not_found: str = ""
     closest: Closest | None = None
@@ -76,7 +75,6 @@ class Result:
         data: dict = {"line": self.line, "text": self.text, "status": self.status}
         if self.status in (OK, BRACKETED, STITCHED, FAIL):
             data["fragments_checked"] = self.fragments_checked
-            data["fragments_skipped"] = self.fragments_skipped
         if self.status in (OK, BRACKETED, STITCHED):
             data["found_in"] = list(self.found_in)
         if self.status == BRACKETED:
@@ -121,10 +119,10 @@ def _check(quote: Quote, sources: Sequence[Source], min_length: int) -> Result:
 
 def _judge(quote: Quote, sources: Sequence[Source], min_length: int) -> Result:
     """Judge a quotation by the words between its marks, all of them."""
-    fragments, skipped = split_fragments(quote.text, min_length)
+    fragments = split_fragments(quote.text, min_length)
     if not fragments:
         return Result(quote.line, quote.text, SHORT)
-    counted = {"fragments_checked": len(fragments), "fragments_skipped": skipped}
+    counted = {"fragments_checked": len(fragments)}
 
     for source in sources:
         if _spans_in_order(source, fragments) is not None:
@@ -169,7 +167,7 @@ def _judge_without_added_words(
     words = [_WORD.findall(normalize(inside)) for inside in added]
     if not words or not all(_may_be_set_aside(inside) for inside in words):
         return None
-    fragments, skipped = split_fragments(bare, min_length)
+    fragments = split_fragments(bare, min_length)
     if not fragments:
         return None
     for source in sources:
@@ -182,7 +180,6 @@ def _judge_without_added_words(
                 found_in=(source.name,),
                 set_aside=tuple(added),
                 fragments_checked=len(fragments),
-                fragments_skipped=skipped,
             )
     return None
 

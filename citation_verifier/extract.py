@@ -95,16 +95,20 @@ def _reads_like_a_gap(inner: str) -> bool:
     return after_a_close and before_an_open
 
 
-def split_fragments(text: str, min_length: int) -> tuple[list[str], int]:
+def split_fragments(text: str, min_length: int) -> list[str]:
     """Split a quotation at its omission marks.
 
-    Returns the normalized fragments long enough to be checked, in the order
-    quoted, and the number of fragments left out for being too short.
+    Returns the normalized fragments in the order quoted, or nothing when none
+    of them has ``min_length`` characters: such a quotation is too short to
+    judge. Once one fragment is long enough, every fragment is returned, the
+    short ones too. A short string on its own may be a term or a label; a short
+    piece of a quotation is part of what the quotation claims.
     """
     fragments = [normalize(part) for part in _OMISSION.split(text)]
     fragments = [fragment for fragment in fragments if fragment]
-    checked = [fragment for fragment in fragments if len(fragment) >= min_length]
-    return checked, len(fragments) - len(checked)
+    if any(len(fragment) >= min_length for fragment in fragments):
+        return fragments
+    return []
 
 
 def split_added_words(text: str) -> tuple[str, list[str]]:

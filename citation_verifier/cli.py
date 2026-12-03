@@ -99,8 +99,9 @@ def _parser() -> argparse.ArgumentParser:
         default=DEFAULT_MIN_LENGTH,
         metavar="N",
         help=(
-            "shortest fragment that is checked, in characters after normalization "
-            f"(default: {DEFAULT_MIN_LENGTH}); lowering it is not the way to fix a false alarm"
+            "a quotation is judged only when one of its fragments has N characters or more "
+            f"after normalization (default: {DEFAULT_MIN_LENGTH}); lowering it is not the way "
+            "to fix a false alarm"
         ),
     )
     output = parser.add_mutually_exclusive_group()

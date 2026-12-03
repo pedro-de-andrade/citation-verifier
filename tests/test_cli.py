@@ -142,7 +142,6 @@ def test_a_quotation_that_passes_without_its_bracketed_words_is_counted_and_list
         "text": "the nightly [hotel] rate must not exceed 180 euros, taxes included",
         "status": "bracketed",
         "fragments_checked": 1,
-        "fragments_skipped": 0,
         "found_in": ["examples/quickstart/policy.md"],
         "set_aside": ["hotel"],
     }

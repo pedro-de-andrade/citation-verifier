@@ -104,13 +104,10 @@ def test_every_omission_mark_splits_a_quotation(mark):
         f"claims are reimbursed in the next payroll run {mark} "
         "at the exchange rate on the date of the receipt"
     )
-    assert split_fragments(text, 30) == (
-        [
-            "claims are reimbursed in the next payroll run",
-            "at the exchange rate on the date of the receipt",
-        ],
-        0,
-    )
+    assert split_fragments(text, 30) == [
+        "claims are reimbursed in the next payroll run",
+        "at the exchange rate on the date of the receipt",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -124,7 +121,7 @@ def test_every_omission_mark_splits_a_quotation(mark):
 )
 def test_dots_that_are_not_an_omission_mark_do_not_split(between):
     text = f"claims are reimbursed in the next payroll run {between} at the rate on the receipt"
-    assert len(split_fragments(text, 30)[0]) == 1
+    assert len(split_fragments(text, 30)) == 1
 
 
 def test_a_quotation_that_opens_with_spaced_dots_is_not_taken_for_a_gap():
@@ -132,22 +129,28 @@ def test_a_quotation_that_opens_with_spaced_dots_is_not_taken_for_a_gap():
     assert extract_quotes(line) == [Quote(1, ". . . and is not accepted on its own (")]
 
 
-def test_short_fragments_are_left_out_and_counted():
+def test_a_short_fragment_is_kept_next_to_one_that_is_long_enough():
     text = "Nobody may approve ... their own claim, and claims above the limit need the director"
-    assert split_fragments(text, 30) == (
-        ["their own claim and claims above the limit need the director"],
-        1,
-    )
+    assert split_fragments(text, 30) == [
+        "nobody may approve",
+        "their own claim and claims above the limit need the director",
+    ]
 
 
 def test_a_quotation_made_only_of_short_fragments_has_nothing_to_check():
-    assert split_fragments("too short ... also short", 30) == ([], 2)
+    assert split_fragments("too short ... also short", 30) == []
+
+
+def test_fragments_are_not_added_up_to_reach_the_minimum_length():
+    text = "the approval of the manager ... and of the director"
+    assert len(text) >= 30
+    assert split_fragments(text, 30) == []
 
 
 def test_length_is_measured_after_normalization():
     text = "**Paid** -- (yes); [approved]!!!"
     assert len(text) >= 30
-    assert split_fragments(text, 30) == ([], 1)
+    assert split_fragments(text, 30) == []
 
 
 def test_a_long_run_of_spaces_inside_a_quotation_is_read_once():
@@ -155,5 +158,5 @@ def test_a_long_run_of_spaces_inside_a_quotation_is_read_once():
     # a long run of spaces quadratic.
     text = "start of a quotation that is long enough" + " " * 200_000 + "end"
     started = time.perf_counter()
-    assert split_fragments(text, 30) == (["start of a quotation that is long enough end"], 0)
+    assert split_fragments(text, 30) == ["start of a quotation that is long enough end"]
     assert time.perf_counter() - started < 5

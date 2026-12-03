@@ -22,6 +22,7 @@ to it, in its text or in a line that begins "Added since".
   and the `bracketed` status.
 - Entry 34: how the README is kept equal to what the commands print.
 - Entry 35: how a verdict that the two labellings dispute is counted.
+- Entry 36: a short fragment next to a long one is looked for too.
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -146,10 +147,9 @@ it in the source proves nothing, and not finding it proves nothing either.
 the threshold to make an alarm go away.
 
 **Added since.** Entry 10: a quotation is split at its omission marks, and each part
-is a fragment. A quotation is `short` when none of its fragments has 30 characters. A
-fragment that is too short next to one that is long enough is skipped, and the
-quotation is judged on the rest: the JSON counts it (`fragments_skipped`), and the
-text report does not show it.
+is a fragment. A quotation is `short` when none of its fragments has 30 characters.
+Entry 36: once one fragment has them, every fragment is looked for, the short ones
+too. Until then a short fragment next to a long one was skipped.
 
 ## 8. Normalization: what is ignored and what is not
 
@@ -212,6 +212,9 @@ must exist; shorter fragments are skipped and counted.
 **Why.** An omission mark promises "the same passage, with something left out".
 Fragments gathered from different places are literal one by one, and still not that
 promise.
+
+**Added since.** Entry 36: a fragment shorter than 30 characters is no longer skipped
+when the quotation has one that is long enough. It must exist like the others.
 
 ## 11. A failure comes with the closest passage and a score
 
@@ -842,7 +845,7 @@ the counts moving, one rule at a time.
 
 **Added since.** Entry 35 changed two labels, and the bases with them: 4 false alarms
 in 92 faithful quotations judged, and 72 of 98 wrong quotations detected. They are the
-same four and the same 72.
+same four and the same 72. Entry 36 added two detections: 74 of 98.
 
 ## 33. A quotation that passes without its bracketed words is `bracketed`, not `ok`
 
@@ -1022,6 +1025,81 @@ one.
 - If a later rule changes what the tool says about a disputed quotation, the test
   fails until that label is read again.
 
+## 36. Once a quotation is long enough to judge, every fragment of it has to be found
+
+*2026-12-03*
+
+**Decision.** A quotation is judged when one of its fragments has 30 characters or
+more (entry 7). Until now only the fragments of that length were looked for, and a
+shorter one next to them was skipped. Now every fragment of such a quotation is looked
+for, in the order quoted, whatever its length. A quotation with no fragment of 30
+characters is `short`, as before. The JSON no longer has `fragments_skipped`: nothing
+is skipped.
+
+```
+python -m citation_verifier evaluation/cases/warehouse/summary.md --source evaluation/cases/warehouse/sources
+```
+
+```
+  FAIL      line 27: "Pallets are stacked no higher than three levels ... except on Fridays"  [1 of 2 fragments missing]
+            not found: except on fridays
+            closest:   none (no run of three words from it appears in the sources)
+```
+
+**Why.** The limit of 30 characters is about a quoted string that stands alone. It
+may be a term or a label, and then "not finding it proves nothing" (entry 7). A short
+fragment of a longer quotation is no term: it is part of what the quotation says the
+source says. Finding it still proves little. Not finding it in any source proves that
+the quotation holds words the sources do not have.
+
+The set had three quotations with a skipped fragment. The key calls all three altered,
+and the tool passed all three. In two of them the short fragment is invented:
+`... except on Fridays` (`warehouse-summary-13`, tuning half) and
+`... and a larger sample` (`survey-newsletter-16`, held-out half).
+
+There is a standard that works the same way. A link to a passage of a web page may
+give its first and its last words (`#:~:text=start,end`). The specification sets no
+shortest length for either, and when the last words are not found after the first
+ones there is no match at all (URL Fragment Text Directives, a draft published by the
+WICG, a community group of the W3C).
+
+**Measured.** `python -m evaluation`, before and after: detection 72 of 98 → 74 of 98
+(tuning 37 of 50 → 38 of 50, held-out 35 of 48 → 36 of 48). False alarms stay at
+4 of 92. Judged as the key 171 → 173 of 224. Two quotations changed, both from `ok` to
+`fail`.
+
+**Set aside.**
+
+- A second, lower limit for a fragment next to a long one, such as 10 characters. On
+  the set it counts the same. It would let `... 60 days` pass where the source says
+  30, and the set gives no measured reason for any particular number.
+- A status of its own for a quotation that passes with a fragment nobody looked for,
+  in the way of `bracketed` (entry 33). That status exists because the tool has
+  nothing to compare an added word with. A short fragment it can look for.
+- Showing the skipped fragment in the report and leaving the status as it was. The
+  quotation would still pass.
+
+**Known limits.**
+
+- A short fragment is found by chance more easily than a long one. It passes when a
+  source has those words anywhere after the fragment that comes before it.
+- Words of whoever quotes now fail the quotation when they stand inside the marks next
+  to an omission mark: `... etc.`, or a pronoun put in front, as in
+  `They ... are booked through the travel desk`. The labelling guide calls a word
+  added without a mark `altered`, so the tool says what the key would say. The remedy
+  is to move the word out of the marks.
+- A word in square brackets that stands alone next to an omission mark is looked for
+  like any other fragment: `[They] ... are booked` fails when no source has the word,
+  as the same brackets do without an omission mark (entry 28). When a source has the
+  word only after the passage, the quotation is `stitched`, also where entry 28 would
+  have let it pass as `bracketed`.
+- An omission mark that hides a "not" or a condition still passes
+  (`release-support-03`): every fragment of that quotation is in the source.
+- The set has no faithful quotation with a short fragment, so it cannot count a false
+  alarm of this rule. The tests hold four faithful shapes, and they pass.
+- The rule was written knowing both quotations, one in each half. What it adds on the
+  held-out half was not found blind (entry 16).
+
 ---
 
 ## Deferred
@@ -1037,8 +1115,6 @@ now have examples in `evaluation/`: its report counts them under "by probe".
 - A quotation inside another quotation; a pair made of one straight and one curly
   mark; a lone straight mark before a quotation on its line, such as an inch sign
   (entry 9).
-- A fragment too short to check next to an omission mark: it is skipped, the JSON
-  counts it and the text report does not show it (entries 7 and 10).
 - A page header or footer that interrupts a sentence, and zero cents left out of an
   amount (entry 32).
 - Links that entry 20 does not read: reference-style (`[text][ref]`), with a bare word

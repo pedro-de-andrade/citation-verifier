@@ -48,7 +48,7 @@ It does:
 - **Refuse a cut inside a word or a number.** `approved claims` is not in
   `Unapproved claims`, and `exceed 18` is not in `exceed 180`.
 - **Follow omission marks.** A quotation with `...` is checked fragment by fragment, and
-  passes only when one source has the fragments in the order quoted.
+  passes only when one source has every fragment, long or short, in the order quoted.
 - **Show a failure next to the closest passage of the sources**, with a score, so that
   a reviewer sees at a glance whether a word was changed or the sentence was invented.
 - **Report by default, and block on request.** With `--strict` the command exits with
@@ -84,8 +84,8 @@ Minimum length: 30 characters (the default of the tool)
 ...
 RATES
   detection: wrong quotations (altered or fabricated) reported as fail
-    72 of 98 (73.5%) of all wrong quotations
-    72 of 87 (82.8%) of the wrong quotations the tool judged
+    74 of 98 (75.5%) of all wrong quotations
+    74 of 87 (85.1%) of the wrong quotations the tool judged
   false alarms: faithful quotations reported as fail or stitched
     4 of 92 (4.3%) of the faithful quotations the tool judged
     4 of 109 (3.7%) of all faithful quotations
@@ -99,11 +99,11 @@ RATES
 BY PART
   the same rates, on the bases least favourable to the tool
                            tuning           held-out
-  detection      37 of 50 (74.0%)   35 of 48 (72.9%)
+  detection      38 of 50 (76.0%)   36 of 48 (75.0%)
   false alarms     2 of 45 (4.4%)     2 of 47 (4.3%)
   bracketed        1 of 45 (2.2%)     1 of 47 (2.1%)
   not judged    17 of 114 (14.9%)  14 of 110 (12.7%)
-  as the key    86 of 114 (75.4%)  85 of 110 (77.3%)
+  as the key    87 of 114 (76.3%)  86 of 110 (78.2%)
 ...
 SECOND LABELLING
   same verdict as the first labelling: 221 of 224 (98.7%)
@@ -164,12 +164,14 @@ BY PART
 ```
 
 Rule by rule, false alarms went from 27 of 94 to 4 of 92, and detection from 73 of 96
-to 72 of 98. On the held-out documents alone, false alarms went from 13 of 48 to
+to 74 of 98. On the held-out documents alone, false alarms went from 13 of 48 to
 2 of 47. Each rule takes away one difference that an example of the set shows: the
 address of a link, a footnote mark, a word divided at the end of a line. Each one
 landed in its own commit, with the report saved again, and
-`git log -p evaluation/report.txt` shows the counts moving one rule at a time. The one
-detection lost had been made by accident (entry 26 of the decision log).
+`git log -p evaluation/report.txt` shows the counts moving one rule at a time.
+Detection moved twice on the way. One detection that had been made by accident was
+lost (entry 26 of the decision log). Two came when the tool began to look for every
+fragment of a quotation, the short ones too (entry 36).
 
 The bases moved as well. The two disputed labels were changed after that first run:
 two quotations that the tool passes left the faithful ones and joined the wrong ones
@@ -195,10 +197,9 @@ the set was built to test, and the report counts each one.
 - **What passes and should not.** A quotation that leaves whole words out at its edge:
   `visitor may operate a pallet truck` is literally in
   `No visitor may operate a pallet truck`. A cut at an apostrophe, where `can` is quoted
-  from `can't`. An omission mark that hides a "not" or a condition. A short fragment
-  next to an omission mark, which is skipped: the JSON counts it and the report does
-  not show it. Two sentences joined by dropping the full stop between them. An accent
-  that turns one word into another.
+  from `can't`. An omission mark that hides a "not" or a condition. Two sentences
+  joined by dropping the full stop between them. An accent that turns one word into
+  another.
 - **The false alarms that remain.** A note number glued to a word in plain text, a page
   header or footer in the middle of a sentence, and zero cents left out of an amount
   (entry 32).
@@ -245,7 +246,7 @@ BY PROBE
   quotation wraps across lines                6           1  ok 1, artifact 5
   quoted text that is not a citation          4           0  fail 4
   sentences fused by punctuation              2           0  ok 2
-  short piece next to an omission mark        2           0  ok 2
+  short piece next to an omission mark        2           2  fail 2
   shorter than 30 characters                 14           3  short 14
   single quotation marks                      3           0  unseen 3
   spaced omission marks                       2           1  ok 2
@@ -268,11 +269,12 @@ Five steps, and nothing in them depends on chance or on a model.
    quotation into fragments (entry 10).
 3. **Normalize.** Each fragment and every source go through the same normalization:
    lower case, no accents, no sentence punctuation, no Markdown marks, long numbers in
-   groups of three digits. An HTML source is turned into text first. A fragment left
-   with fewer than 30 characters is skipped, and a quotation with no fragment long
-   enough is `short` (entries 2, 7 and 8; entries 20 to 30 add one rule each, from an
-   example of the labelled set).
-4. **Search.** A fragment has to be in a source exactly as normalized, and it has to
+   groups of three digits. An HTML source is turned into text first. A quotation in
+   which no fragment is left with 30 characters or more is `short`, and goes no
+   further (entries 2, 7 and 8; entries 20 to 30 add one rule each, from an example of
+   the labelled set).
+4. **Search.** Every fragment is searched, a short one next to a long one too
+   (entry 36). A fragment has to be in a source exactly as normalized, and it has to
    begin and end between words. A number with its separators and a hyphenated word
    count as one piece (entry 14). All the fragments in one source, in the order quoted:
    `ok`. All of them found, but in different sources or in another order: `stitched`.
@@ -312,6 +314,7 @@ python -m citation_verifier evaluation/cases/warehouse/summary.md --source evalu
             not found: pedestrians usually have priority over vehicles
             closest:   pedestrians always have priority over vehicles
                        score 0.92 in evaluation/cases/warehouse/sources/safety-manual.txt
+...
   FAIL      line 33: "The safety data sheet of every product stored on site is available at the entrance of the chemica..."
             not found: the safety data sheet of every product stored on site is available at the entrance of the chemical store and in the supervisor s office
             closest:   the safety data sheet of every product stored on site is available at the entrance of the chemical store and warehouse safety manual-page 2 of 3 in the supervisor s office
@@ -338,7 +341,7 @@ python -m citation_verifier DOCUMENT [DOCUMENT ...] --source PATH [PATH ...]
 | `DOCUMENT` | document to check |
 | `--source PATH`, `-s PATH` | source file, or folder of source files (.txt, .md, .markdown, .html, .htm) |
 | `--strict` | exit with code 1 when a quotation fails (default: report and exit with code 0) |
-| `--min-length N` | shortest fragment that is checked, in characters after normalization (default: 30); lowering it is not the way to fix a false alarm |
+| `--min-length N` | a quotation is judged only when one of its fragments has N characters or more after normalization (default: 30); lowering it is not the way to fix a false alarm |
 | `--summary` | print one line per document |
 | `--json` | print the full result as JSON |
 
@@ -356,7 +359,7 @@ it list what a reviewer has to look at: `ok` and `short` are only counted.
 | `bracketed` | ok only without the words it adds in square brackets, which the source uses near the passage; listed for a reviewer |
 | `stitched` | every fragment is in the sources, but in different sources or in another order; listed for a reviewer |
 | `fail` | a fragment is in no source, or only by cutting a word or a number; listed with the closest passage |
-| `short` | nothing in it is long enough to check; counted, not judged |
+| `short` | none of its fragments reaches the minimum length; counted, not judged |
 | `artifact` | quotation marks that did not pair; listed, not judged |
 
 A quotation is checked in fragments: it is split at its omission marks (...). Only
@@ -389,9 +392,9 @@ The command exits with one of three codes:
 | `1` | only with `--strict`: at least one quotation is `fail` |
 | `2` | the command could not run: bad arguments, or a file that cannot be read |
 
-`--json` prints every quotation, the `ok` and the `short` ones too, each with what the
-text report leaves out: the source it was found in, the words set aside (`set_aside`)
-and the fragments skipped for being too short (`fragments_skipped`).
+`--json` prints every quotation, the `ok` and the `short` ones too. For a quotation
+that passes it adds what the text report does not print: the source it was found in
+(`found_in`) and how many fragments were looked for (`fragments_checked`).
 
 ## Where it comes from
 

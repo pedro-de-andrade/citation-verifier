@@ -1,5 +1,7 @@
 """The status each kind of quotation receives."""
 
+import pytest
+
 from citation_verifier import Source, check_document
 from citation_verifier.extract import UNPAIRED_MARK
 from citation_verifier.verify import ARTIFACT, BRACKETED, FAIL, OK, SHORT, STITCHED, count_statuses
@@ -101,9 +103,70 @@ def test_the_minimum_length_can_be_changed_for_experiments():
     assert judge('"up to six items"', min_length=10).status == OK
 
 
-def test_a_short_fragment_is_skipped_and_counted_while_the_long_one_is_checked():
+def test_a_quotation_with_no_fragment_long_enough_is_short_whatever_it_adds_up_to():
+    assert judge('"Lost items are charged ... listed in the catalogue"').status == SHORT
+
+
+def test_a_short_fragment_next_to_a_long_one_is_looked_for_too():
     result = judge('"Lost items ... are charged at the replacement price listed in the catalogue"')
-    assert (result.status, result.fragments_checked, result.fragments_skipped) == (OK, 1, 1)
+    assert (result.status, result.fragments_checked) == (OK, 2)
+
+
+def test_a_short_fragment_that_no_source_has_fails_the_quotation():
+    result = judge('"Lost items are charged at the replacement price listed in the catalogue ... plus a fee"')
+    assert result.status == FAIL
+    assert (result.fragments_checked, result.fragments_missing) == (2, 1)
+    assert (result.not_found, result.closest) == ("plus a fee", None)
+
+
+def test_a_short_fragment_taken_from_before_the_passage_is_stitched():
+    result = judge('"Late returns pause the card until the item is back ... up to six items"')
+    assert (result.status, result.found_in) == (STITCHED, ("rules.md",))
+
+
+@pytest.mark.parametrize(
+    ("quoted", "status"),
+    [
+        pytest.param("Members may borrow up to six items at a time ... twenty-one days", OK, id="at-the-end"),
+        pytest.param(
+            "Late returns ... until the item is back. Lost items are charged at the replacement price",
+            OK,
+            id="at-the-start",
+        ),
+        pytest.param(
+            "Members may borrow up to six items at a time ... a loan ... reserved the item",
+            OK,
+            id="in-the-middle-and-at-the-end",
+        ),
+        pytest.param(
+            "Members may borrow up to six items at a time ... TWENTY-ONE days!",
+            OK,
+            id="another-case-and-punctuation",
+        ),
+        pytest.param(
+            "Members may borrow up to six items at a time ... thirty-one days",
+            FAIL,
+            id="number-changed-in-the-short-fragment",
+        ),
+        pytest.param(
+            "Late returns pause the card until the item is back ... placement price",
+            FAIL,
+            id="short-fragment-cut-inside-a-word",
+        ),
+        pytest.param(
+            "Late returns pause the card until the item is back ... etc.",
+            FAIL,
+            id="a-word-of-whoever-quotes-inside-the-marks",
+        ),
+        pytest.param(
+            "They ... are charged at the replacement price listed in the catalogue",
+            FAIL,
+            id="a-pronoun-of-whoever-quotes-inside-the-marks",
+        ),
+    ],
+)
+def test_every_fragment_of_a_quotation_long_enough_to_judge_has_to_be_found(quoted, status):
+    assert judge(f'"{quoted}"').status == status
 
 
 def test_marks_that_do_not_pair_are_counted_apart_and_not_judged():

@@ -61,7 +61,7 @@ the statuses of the tool, in the words of its help text
 | `bracketed` | ok only without the words it adds in square brackets, which the source uses near the passage; listed for a reviewer |
 | `stitched` | every fragment is in the sources, but in different sources or in another order; listed for a reviewer |
 | `fail` | a fragment is in no source, or only by cutting a word or a number; listed with the closest passage |
-| `short` | nothing in it is long enough to check; counted, not judged |
+| `short` | none of its fragments reaches the minimum length; counted, not judged |
 | `artifact` | quotation marks that did not pair; listed, not judged |
 | `unseen` | not read as one quotation; nothing reported |
 
