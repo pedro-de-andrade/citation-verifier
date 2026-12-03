@@ -42,6 +42,13 @@ def judge(name, source_text, quoted):
             "A loan may be renewed twice, unless the item is reserved.",
             id="struck-text",
         ),
+        pytest.param(
+            "rules.html",
+            "<p>A member who loses an item pays the price listed in the catalogue<sup>1</sup> before "
+            "borrowing again.</p><p><sup>1</sup> The price on the day of the loss.</p>",
+            "A member who loses an item pays the price listed in the catalogue before borrowing again.",
+            id="raised-note-number",
+        ),
     ],
 )
 def test_a_faithful_quotation_passes(name, source_text, quoted):
@@ -68,6 +75,12 @@ def test_a_faithful_quotation_passes(name, source_text, quoted):
             "A loan may be renewed twice, ~~or three times with a note from the desk,~~ unless the item is reserved.",
             "A loan may be renewed twice, or three times with a note from the desk",
             id="struck-text-quoted-as-current",
+        ),
+        pytest.param(
+            "rules.html",
+            "<p>Each reading room keeps a free area of 25 m<sup>2</sup> for every ten seats.</p>",
+            "Each reading room keeps a free area of 25 m for every ten seats.",
+            id="raised-number-that-is-an-exponent",
         ),
     ],
 )

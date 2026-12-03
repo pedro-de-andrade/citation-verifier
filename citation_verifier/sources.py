@@ -35,6 +35,20 @@ _BLOCK_TAGS = frozenset(
     "ol optgroup option p pre search section summary table tbody tfoot thead title tr ul".split()
 )
 
+# Raised text, "<sup>", that is the number of a note: a whole number of up to
+# three digits, bare or in square brackets.
+_NOTE_NUMBER = re.compile(r"\d{1,3}")
+_NOTE_NUMBER_IN_BRACKETS = re.compile(r"\[\s*\d{1,3}\s*\]")
+_LETTERS_AT_THE_END = re.compile(r"[^\W\d_]+\Z")
+# A bare raised number right after fewer letters than this is an exponent on a
+# unit or a variable: "m2", "km2", "x2".
+_SHORTEST_WORD_BEFORE_A_NOTE = 3
+# Raised text longer than this is not a note number and is given back at once,
+# so a tag that was never closed holds back a few characters at most.
+_LONGEST_NOTE_MARK = 8
+# How much of the text before raised text is kept to tell what it follows.
+_TAIL = 16
+
 
 class InputError(Exception):
     """A file named on the command line cannot be used."""
@@ -47,6 +61,14 @@ class _TextExtractor(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
         self._skipping = 0
+        # The text of a "<sup>" that is still open; None outside one.
+        self._raised: list[str] | None = None
+        # The end of the text collected since the last block or cell began.
+        self._before = ""
+
+    def close(self) -> None:
+        super().close()
+        self._give_back_raised()
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
         if tag in _SKIPPED_TAGS:
@@ -54,20 +76,71 @@ class _TextExtractor(HTMLParser):
         elif tag in _CELL_TAGS:
             # Where the cell starts, not where it ends: its end tag is optional,
             # and a table written without it must not fuse neighbouring cells.
-            self.parts.append(" | ")
+            self._break(" | ")
         elif tag in _BLOCK_TAGS:
-            self.parts.append("\n")
+            self._break("\n")
+        elif tag == "sup" and not self._skipping:
+            self._give_back_raised()
+            self._raised = []
 
     def handle_endtag(self, tag: str) -> None:
         if tag in _SKIPPED_TAGS:
             self._skipping = max(0, self._skipping - 1)
         elif tag in _BLOCK_TAGS:
-            self.parts.append("\n")
+            self._break("\n")
+        elif tag == "sup" and self._raised is not None:
+            raised, self._raised = "".join(self._raised), None
+            if not _is_note_number(raised.strip(), self._before):
+                self._add(raised)
 
     def handle_data(self, data: str) -> None:
-        if not self._skipping:
-            # A line break typed inside a paragraph is spacing, not a new block.
-            self.parts.append(_WHITESPACE.sub(" ", data))
+        if self._skipping:
+            return
+        # A line break typed inside a paragraph is spacing, not a new block.
+        text = _WHITESPACE.sub(" ", data)
+        if self._raised is None:
+            self._add(text)
+        else:
+            self._raised.append(text)
+            if sum(map(len, self._raised)) > _LONGEST_NOTE_MARK:
+                self._give_back_raised()
+
+    def _add(self, text: str) -> None:
+        self.parts.append(text)
+        self._before = (self._before + text)[-_TAIL:]
+
+    def _break(self, mark: str) -> None:
+        """End the block or the cell being read: raised text left open ends with it."""
+        self._give_back_raised()
+        self.parts.append(mark)
+        self._before = ""
+
+    def _give_back_raised(self) -> None:
+        """Put raised text that was being held back into the page text, as it is."""
+        if self._raised is not None:
+            raised, self._raised = "".join(self._raised), None
+            self._add(raised)
+
+
+def _is_note_number(raised: str, before: str) -> bool:
+    """True when raised text is the number of a note, not part of what the page says.
+
+    A number in square brackets always is. A bare number is one after a word,
+    after punctuation, or where a block begins. After a digit, or after one or
+    two letters, it is read as an exponent and stays in the text: "10" raised
+    to "3", "m2", "km2", "x2".
+    """
+    if _NOTE_NUMBER_IN_BRACKETS.fullmatch(raised):
+        return True
+    if not _NOTE_NUMBER.fullmatch(raised):
+        return False
+    before = before.rstrip()
+    if not before:
+        return True
+    if before[-1].isdigit():
+        return False
+    letters = _LETTERS_AT_THE_END.search(before)
+    return letters is None or len(letters.group()) >= _SHORTEST_WORD_BEFORE_A_NOTE
 
 
 def html_to_text(markup: str) -> str:
@@ -75,7 +148,8 @@ def html_to_text(markup: str) -> str:
 
     Inline tags add nothing, so a word split by ``<b>`` stays one word. Block
     tags break the line, so the last word of a paragraph never fuses with the
-    first word of the next.
+    first word of the next. A raised note number is left out: the tag is what
+    tells it from the digits of the sentence.
     """
     extractor = _TextExtractor()
     extractor.feed(markup)

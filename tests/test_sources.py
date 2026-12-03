@@ -66,6 +66,64 @@ def test_a_paragraph_wrapped_in_the_file_stays_one_block():
     assert html_to_text(page) == "Loans last twenty-one days.\nSecond\nline"
 
 
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        pytest.param("<p>before the decision<sup>1</sup> is taken</p>", "before the decision is taken", id="after-a-word"),
+        pytest.param("<p>the end of the shift<sup>[2]</sup> and</p>", "the end of the shift and", id="in-brackets"),
+        pytest.param(
+            '<p>until it is signed.<sup><a href="#note-3">3</a></sup> Then</p>',
+            "until it is signed. Then",
+            id="after-a-full-stop-and-inside-a-link",
+        ),
+        pytest.param("<p><sup>1</sup> Kept with the file.</p>", "Kept with the file.", id="where-the-note-begins"),
+        pytest.param("<p>a fee of 12 euros<sup>[4]</sup></p>", "a fee of 12 euros", id="where-the-block-ends"),
+    ],
+)
+def test_a_raised_note_number_is_left_out(page, text):
+    assert html_to_text(page) == text
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        pytest.param("<p>an area of 25 m<sup>2</sup> per desk</p>", "an area of 25 m2 per desk", id="unit"),
+        pytest.param("<p>about 10<sup>3</sup> boxes</p>", "about 103 boxes", id="power-of-ten"),
+        pytest.param("<p>E = mc<sup>2</sup></p>", "E = mc2", id="formula"),
+        pytest.param("<p>on the 1<sup>st</sup> of May</p>", "on the 1st of May", id="ordinal"),
+        pytest.param("<p>charged at 1.5<sup>1</sup> euros</p>", "charged at 1.51 euros", id="after-a-digit"),
+        pytest.param("<p>ordered in 2019<sup>2024</sup></p>", "ordered in 20192024", id="four-digits"),
+    ],
+)
+def test_raised_text_that_may_belong_to_the_sentence_stays(page, text):
+    assert html_to_text(page) == text
+
+
+@pytest.mark.parametrize(
+    ("page", "text"),
+    [
+        pytest.param(
+            "<p>Renewals are free<sup>1 and late returns pause the card.</p><p>Loans last 21 days.</p>",
+            "Renewals are free1 and late returns pause the card.\nLoans last 21 days.",
+            id="words-after-the-number",
+        ),
+        pytest.param(
+            "<p>Renewals are free<sup>1</p><p>Loans last 21 days.</p>",
+            "Renewals are free1\nLoans last 21 days.",
+            id="the-block-ends-first",
+        ),
+        pytest.param("<p>Renewals are free<sup>1", "Renewals are free1", id="the-page-ends-first"),
+        pytest.param(
+            "<table><tr><td>Book<sup>1<td>21 days</table>",
+            "| Book1 | 21 days",
+            id="the-cell-ends-first",
+        ),
+    ],
+)
+def test_a_raised_tag_left_open_loses_no_text(page, text):
+    assert html_to_text(page) == text
+
+
 def test_a_file_that_is_not_utf8_is_refused(tmp_path):
     legacy = tmp_path / "old.txt"
     legacy.write_bytes("solicitação".encode("latin-1"))

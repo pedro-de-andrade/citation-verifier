@@ -492,6 +492,36 @@ struck words would pass as if the source still said them.
 - Struck text that runs over a line break, the form with one tilde, and struck text in
   an HTML source (`<del>`, `<s>`) are still read as text.
 
+## 23. A raised number in HTML is read as a note mark, unless it may be an exponent
+
+*2026-12-02*
+
+**Decision.** When an HTML source is read, the content of `<sup>` is left out if it
+is a whole number of up to three digits, bare or in square brackets. A bare number
+stays when it comes right after a digit or after one or two letters: there it is read
+as an exponent (`10` raised to `3`, `m2`, `km2`, `x2`). Any other raised text stays.
+
+**Why.** A note number set right after a word reads as part of it once the tags are
+gone: `escrito<sup>1</sup>` became `escrito1`, and the quotation without the number
+failed (`month-end-pt-closing-08`, tuning half). In HTML the tag says the number is
+raised. Plain text does not, which is why the same difference there stays a limit.
+
+**Measured.** `python -m evaluation`, before and after: false alarms 19 → 16 of 94
+(tuning 10 → 9 of 46, held-out 9 → 7 of 48). Detection stayed at 73 of 96.
+
+**Set aside.** Leaving out every `<sup>`: `25 m<sup>2</sup>` would read `25 m`, and a
+quotation that drops the exponent would pass; `tests/test_false_alarms.py` keeps that
+case. Leaving out every raised number: `10<sup>3</sup>` would read `10`.
+
+**Known limits.**
+
+- After a digit a raised number stays, so a note number set right after an amount is
+  still read as one more digit of it.
+- The line between a word and a unit is three letters: a note number after `do` or
+  `em` stays, and an exponent after `sec` is left out.
+- Note marks that are not a number (`*`, a dagger, a letter), several numbers in one
+  mark (`1,2`), and a note number that is not in `<sup>` are read as text.
+
 ---
 
 ## Deferred
@@ -512,8 +542,8 @@ now have examples in `evaluation/`: its report counts them under "by probe".
 - A dash or a list bullet left at the edge of a quotation, inside the marks.
 - An option to ignore document lines that match a pattern (command lines, code).
 - The line number of a match inside the source.
-- Marks glued to a word without being part of it, such as a footnote number set right
-  after the last word. An exponent looks the same, so this waits for examples.
+- A note number glued to a word where nothing says it is raised: in plain text, or in
+  HTML outside `<sup>` (entry 23). A product code looks the same.
 - Apostrophes inside a word (contractions, elisions) and thousands grouped by a space
   (entry 14).
 - Word boundaries in writing systems without capital letters that do separate words
