@@ -1,4 +1,4 @@
-"""Check that every quoted passage in a document exists in its declared sources."""
+"""Check that every quoted passage in a document exists, word for word, in its sources."""
 
 __version__ = "0.1.0"
 

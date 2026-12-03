@@ -24,13 +24,34 @@ MIN_ADDED_WORD = 4
 
 _WORD = re.compile(r"[^\W\d_]+")
 
-OK = "ok"  # every fragment found in one source, in the order quoted
-BRACKETED = "bracketed"  # the same, but only with the words added in square brackets set aside
-STITCHED = "stitched"  # every fragment found, but scattered: other sources or another order
-FAIL = "fail"  # at least one fragment found nowhere, or only by cutting a word or a number
-SHORT = "short"  # nothing long enough to check; counted, not judged
-ARTIFACT = "artifact"  # quotation marks that did not pair; counted, not judged
+OK = "ok"
+BRACKETED = "bracketed"
+STITCHED = "stitched"
+FAIL = "fail"
+SHORT = "short"
+ARTIFACT = "artifact"
 STATUSES = (OK, BRACKETED, STITCHED, FAIL, SHORT, ARTIFACT)
+
+# What each status means, in the words shown to whoever uses the tool. The help
+# text prints them, and the README files repeat them: a test compares the three.
+# A fragment is a quotation, or each part of one that is split at omission marks.
+MEANINGS = {
+    OK: "every fragment is in one source, in the order quoted",
+    BRACKETED: (
+        "ok only without the words it adds in square brackets, which the source uses "
+        "near the passage; listed for a reviewer"
+    ),
+    STITCHED: (
+        "every fragment is in the sources, but in different sources or in another "
+        "order; listed for a reviewer"
+    ),
+    FAIL: (
+        "a fragment is in no source, or only by cutting a word or a number; listed "
+        "with the closest passage"
+    ),
+    SHORT: "nothing in it is long enough to check; counted, not judged",
+    ARTIFACT: "quotation marks that did not pair; listed, not judged",
+}
 
 
 @dataclass(frozen=True)

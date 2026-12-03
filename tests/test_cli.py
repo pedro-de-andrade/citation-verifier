@@ -197,7 +197,7 @@ def test_a_minimum_length_that_is_not_a_whole_number_is_a_usage_error(capsys):
         assert "argument --min-length: must be a whole number, 1 or more" in capsys.readouterr().err
 
 
-def test_a_missing_source_stops_the_run_with_status_2(capsys):
+def test_a_missing_source_stops_the_run_with_exit_code_2(capsys):
     assert main(["examples/quickstart/summary.md", "--source", "examples/absent.md"]) == 2
     assert "examples/absent.md: no such file or folder" in capsys.readouterr().err
 

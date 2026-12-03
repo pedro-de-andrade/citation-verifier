@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import textwrap
 from pathlib import Path
 from typing import Sequence
 
@@ -15,6 +16,7 @@ from .verify import (
     BRACKETED,
     DEFAULT_MIN_LENGTH,
     FAIL,
+    MEANINGS,
     STATUSES,
     STITCHED,
     Result,
@@ -25,6 +27,20 @@ from .verify import (
 EXIT_OK = 0
 EXIT_FAILED = 1  # only with --strict
 EXIT_USAGE = 2
+
+_PROG = "python -m citation_verifier"
+_DESCRIPTION = (
+    "Check that every quoted passage in a document exists, word for word, in the "
+    "sources it is checked against. Plain text comparison: the same input always "
+    "gives the same result."
+)
+_AFTER_THE_LEGEND = (
+    "A quotation is checked in fragments: it is split at its omission marks (...). "
+    "Only fail makes --strict exit with code 1."
+)
+# The description and the legend are laid out here, not by the terminal, so
+# that the legend keeps its columns.
+_HELP_WIDTH = 79
 
 _QUOTE_WIDTH = 100
 _INDENT = " " * 12
@@ -51,19 +67,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="python -m citation_verifier",
+        prog=_PROG,
         # Written out so that documents come first: everything after --source
         # is read as a source.
         usage=(
             "%(prog)s DOCUMENT [DOCUMENT ...] --source PATH [PATH ...]\n"
             "       [--strict] [--min-length N] [--summary | --json]"
         ),
-        description=(
-            "Check that every quoted passage in a document exists in the sources it is "
-            "checked against. Plain text comparison: the same input always gives the "
-            "same result."
-        ),
-        epilog="example: %(prog)s report.md --source policy.md pages/",
+        description=textwrap.fill(_DESCRIPTION, _HELP_WIDTH),
+        epilog=_legend(),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("documents", nargs="+", metavar="DOCUMENT", help="document to check")
     parser.add_argument(
@@ -78,7 +91,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--strict",
         action="store_true",
-        help="exit with status 1 when a quotation fails (default: report and exit with 0)",
+        help="exit with code 1 when a quotation fails (default: report and exit with code 0)",
     )
     parser.add_argument(
         "--min-length",
@@ -86,7 +99,7 @@ def _parser() -> argparse.ArgumentParser:
         default=DEFAULT_MIN_LENGTH,
         metavar="N",
         help=(
-            "characters, after normalization, a fragment needs to be checked "
+            "shortest fragment that is checked, in characters after normalization "
             f"(default: {DEFAULT_MIN_LENGTH}); lowering it is not the way to fix a false alarm"
         ),
     )
@@ -95,6 +108,23 @@ def _parser() -> argparse.ArgumentParser:
     output.add_argument("--json", action="store_true", help="print the full result as JSON")
     parser.add_argument("--version", action="version", version=f"citation-verifier {__version__}")
     return parser
+
+
+def _legend() -> str:
+    """Return what the help text says after the options: the six statuses and an example."""
+    lines = ["statuses, as the report counts them:"]
+    for status in STATUSES:
+        lines.append(
+            textwrap.fill(
+                MEANINGS[status],
+                _HELP_WIDTH,
+                initial_indent=f"  {status:<11}",
+                subsequent_indent=" " * 13,
+            )
+        )
+    lines += ["", textwrap.fill(_AFTER_THE_LEGEND, _HELP_WIDTH)]
+    lines += ["", f"example: {_PROG} report.md --source policy.md pages/"]
+    return "\n".join(lines)
 
 
 def _positive_int(value: str) -> int:
