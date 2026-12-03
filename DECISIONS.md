@@ -35,6 +35,7 @@ to it, in its text or in a line that begins "Added since".
   reason no page gave, and sentences that said too much.
 - Entry 49: an HTML page that is not well formed is read the same way where an older
   release of Python would stop.
+- Entry 50: the models are named, and what directing the work meant.
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -365,7 +366,8 @@ at the end of a line in one piece. Entry 29 does the same for the groups of a nu
 written with no mark between its thousands. Entry 46 records what the rule does not
 hold together: a number and a sign next to it, such as the minus of `-5`. Entry 48
 adds a compound typed with a dash in place of its hyphen, and takes the number
-grouped by a space to the README.
+grouped by a space to the README. Entry 50 says how this rule was reached: the author
+asked for the question to be researched before choosing.
 
 ## 15. The project is called `citation-verifier`
 
@@ -968,6 +970,9 @@ documents. A fair clarification costs the reviewer one line.
 whose words the source has in that very place: the quotation was read without any of
 them.
 
+**Added since.** Entry 50 says how this decision was reached: the first alternative
+set aside above had already been approved, and the author stopped it.
+
 ## 34. The README shows what the commands print, and a test compares the two
 
 *2026-12-03*
@@ -1096,7 +1101,7 @@ one.
 
 **Added since.** Entry 45: "the author of the set" is a language model at work in a
 session directed by the author of the repository. The dispute this entry settles is
-between two runs of a model.
+between two models (entry 50).
 
 ## 36. Once a quotation is long enough to judge, every fragment of it has to be found
 
@@ -1574,28 +1579,29 @@ the account (entry 42).
 
 **Decision.** The README says that the repository was written with an AI coding
 assistant, in working sessions directed by its author: the code, the tests, the
-sample texts, the pages and this log. The author set the scope, took the decisions
-recorded here and asked for each commit.
+sample texts, the pages and this log. The author set the scope, chose among the
+alternatives that the assistant put forward with a recommendation, and asked for each
+commit.
 
 The pages about the measurement say the same of the labelled set. Its documents, its
 sources and its key were written in one of those sessions: "the author of the set",
 in entries 16 and 35, is a language model at work in it. The second labelling was
-made by a separate run of a model, which was given only the guide, the documents, the
-sources and the list of quotations. The quotations on which the two labellings agree
-are the agreement of two runs of a model. No person has labelled the set
-independently.
+made by a second model, in a run of its own, which was given only the guide, the
+documents, the sources and the list of quotations. The quotations on which the two
+labellings agree are the agreement of two models. The author has not labelled the
+set, and no other person has.
 
 **Why.** Entry 16 said that the second labelling "was made by a language model, not by
 a second person". Next to that sentence the author of the set reads as a person, and
-the agreement as a person checked by a model. It is less than that. Two runs of a
-model can share a blind spot that a person does not have, and a reader who weighs the
-counts has to know which of the two it is.
+the agreement as a person checked by a model. It is less than that. Two models can
+share a blind spot that a person does not have, and a reader who weighs the counts
+has to know which of the two it is.
 
-How the code was written is a fact of the same kind. A tool that checks text written
-by AI will be read by people who ask who wrote the tool. The repository already shows
-part of the answer: its ignore file lists the working files of an AI assistant, and
-its history, up to this entry, is two days long. Said in the README, it is a
-statement. Left for the reader to find, it is an omission.
+How the code was written is a fact of the same kind, and the author decided to state
+it. A tool that checks text written by AI will be read by people who ask who wrote
+the tool. They would find part of the answer in the repository anyway: its ignore
+file lists the working files of an AI assistant, and its history, up to this entry,
+is two days long. The author would rather tell them than have them find it.
 
 **Set aside.**
 
@@ -1611,7 +1617,14 @@ statement. Left for the reader to find, it is an omission.
 - Both labellings come from language models. Their agreement shows that the labelling
   guide can be applied the same way twice. It does not show that a person would apply
   it that way.
-- No test can check this entry. It is a statement of the author of the repository.
+- No test can check this entry. It is the author's own account of the work: the
+  author read it before it was published, and answers for it.
+
+**Added since.** Entry 50: the README names the two models after all, and says what
+directing the work meant by what the author did. The sentences of this entry that
+speak for the author were written again then. "Two runs of a model" became "two
+models": the second labelling was made by another model, not by another run of the
+same one.
 
 ## 46. What a reading of the whole project found: three kinds of quotation that pass, and a slow one
 
@@ -1759,10 +1772,11 @@ the purpose: a tie between two passages, a closing tag that was never opened.
 
 *2026-12-03*
 
-**Decision.** After entry 47 the whole project was read once more, by a separate
-session of the AI assistant that had taken no part in writing it. It changed no file,
-formed its findings before it read the notes of the first reading, and probed the
-tool with texts of its own. What it found that the tool does and no page said is
+**Decision.** After entry 47 the author asked for the whole project to be read once
+more, by a reader that had not seen the work being done: a new session of the same
+AI assistant, with no part in writing the repository. It changed no file, formed its
+findings before it read the notes of the first reading, and probed the tool with
+texts of its own. What it found that the tool does and no page said is
 written down here and in the README, with an example of each in the tests. None of it
 gets a rule now.
 
@@ -1918,6 +1932,84 @@ prints the same report.
   later release may rename them. The step would then never be called, which is
   already the case on 3.14.
 - The one line gives the reason in the words of the standard library.
+
+## 50. The models are named, and the README says what directing the work meant
+
+*2026-12-03*
+
+**Decision.** The README names the model the repository was written with, Claude
+Fable 5.2, and the model that made the second labelling, Claude Opus 5.5. Next to the
+names it says in two sentences what the author's part was. This entry holds what
+those sentences rest on, act by act. The author:
+
+- set the scope (entries 1 to 5), and settled what the first commit and the first
+  push waited for: the license (entry 13), the name (entry 15) and how the origin of
+  the tool is told;
+- held the work to three rules: every count in the README is printed by a command a
+  reader can run (entry 34), every decision is written here with what was set aside,
+  and nothing is committed before the author asks for it;
+- chose among alternatives that came with a recommendation. Most recommendations were
+  taken as they came. Some were sent back:
+  - where a quotation may begin and end (entry 14) was put to the author as a
+    decision. Before choosing, the author asked how similar projects treat it and
+    whether a settled answer exists;
+  - twelve rules were recommended against the false alarms of the first measurement.
+    The author asked whether each was the best answer for its kind of false alarm.
+    Five stayed as they were, six changed form and one was dropped (entries 20 to
+    30);
+  - a quotation that passes without its bracketed words was going to keep the status
+    `ok`, with a note on its line of the report. The author had approved that, and
+    then stopped it: the report then gave a line to three statuses only, and `ok` was
+    not one of them. The proposal was looked at again and did not hold. Of three
+    alternatives the author chose a status of its own (entry 33);
+- asked for the reviews: two before the first commit, the second one not to lean on
+  the first, and two before publishing (entries 46 and 48);
+- asked for each commit.
+
+The sentences of entry 45 that speak for the author were written again in the same
+pass, and the author read them before they were published.
+
+**Why.** Entry 45 set the names aside because a name "would go stale with the next
+version". It does not. It says which model was used, on the date of the entry, and a
+reader needs it to weigh two things. The review of entry 48 was made by the model
+that wrote the repository, in a new session. The second labelling was made by
+another model. Entry 45 called the two labellings "two runs of a model", which was
+less exact than what happened, and that sentence is corrected.
+
+"Directed by its author" told a reader little: directing can mean approving whatever
+comes. The first wording of entry 45, "took the decisions recorded here", said too
+much: most entries reached the author as a recommendation. What can be said exactly
+is what the author did, and where each act left a mark in the tool.
+
+**Set aside.**
+
+- A looser wording for the writing, such as "with the help of". It leaves open who
+  wrote, and the first question it invites is which part of the code is the author's.
+- An adverb for the directing, such as "carefully". An adverb cannot be checked, and
+  an entry can be read.
+- Telling only of the recommendations that were sent back. Most were taken as they
+  came, and a page that left that out would say more than what happened.
+- Naming the model in every sentence that mentions the assistant. Once on each page
+  is enough.
+- Telling all of the list above in the README. A first draft did, in three
+  paragraphs. The author found it too long next to the two sentences it replaced, so
+  the README says it in two and the list stays here.
+
+**How it was checked.** The records of the working sessions are kept outside the
+repository. Read for this entry, they show that the sessions that wrote the code, the
+tests, the texts and the pages, and the session that reviewed them, ran Claude Fable
+5.2, and that the one task that made the second labelling ran Claude Opus 5.5. The
+requests of the author named above are in the same records, each with its date, and
+so is the count of the twelve rules.
+
+**Known limits.**
+
+- A reader cannot check this entry: those records are not published. Like entry 45,
+  it is the author's account, and the author answers for it.
+- Both models come from the same maker. Two models can share a blind spot, and so can
+  two sessions of one (entries 45 and 48).
+- The names date the statement. They say what was used in December 2026, not what a
+  later change to the repository will be written with.
 
 ---
 

@@ -148,11 +148,12 @@ How to read it:
   difficulties: it shows only that a rule written for one sentence also holds for
   another. The last line, `as the key`, counts the quotations on which the tool said
   what the answer key says.
-- **Both labellings come from a language model.** A second run of a model, given only
-  the labelling guide, the documents and the sources, labelled every quotation again,
-  and reached the verdict of the first labelling on 221 of 224. That is the agreement
-  of two runs of a model, not of two people: no person has labelled the set
-  independently (entry 45).
+- **Both labellings come from a language model.** A second model, Claude Opus 5.5,
+  given only the labelling guide, the documents and the sources, labelled every
+  quotation again, and reached the verdict of the first labelling on 221 of 224. That
+  is the agreement of two models, not of two people. The author has not labelled the
+  set, and no other person has: that labelling is on the list of what is not done, at
+  the end of the decision log (entries 45 and 50).
 - **A disputed label counts against the tool.** On the three quotations where the two
   labellings differ, the key takes the verdict under which the tool is wrong. On two
   of them the first ruling had kept the label of the key; those two labels were
@@ -228,10 +229,10 @@ example of, such as a unit changed with its number kept, or the words of one per
 given to another. The tests hold one example of each, and entry 37 says which of them
 the tool reports and which it cannot see.
 
-Before the repository was published, the whole of it was read again and probed with
-texts written for that. That reading found three more kinds of quotation that pass
-and should not. No rule covers them yet, and the tests hold examples of each
-(entry 46):
+Before publishing, the author asked for a review of the whole project. It was read
+again and probed with texts written for that. That reading found three more kinds of
+quotation that pass and should not. No rule covers them yet, and the tests hold
+examples of each (entry 46):
 
 - **A sign next to the number at the edge of a quotation.** A quotation that begins
   right after a minus sign has its words in the source: `5 degrees` is literally in
@@ -253,9 +254,10 @@ square of the length of the quotation. A failed quotation of a sentence or a par
 is explained at once. One as long as a whole document can take minutes, and it can
 only come from a line of that length between two quotation marks.
 
-Then the whole of it was read once more, by a separate session of the AI assistant
-that had taken no part in writing it. That reading found more. No rule covers these
-either, and the tests hold an example of each (entry 48):
+Then the author asked for one more review, by a reader that had not seen the work
+being done: a new session of the same assistant (Claude Fable 5.2), with no part in
+writing the repository. That reading found more. No rule covers these either, and the
+tests hold an example of each (entry 48):
 
 - **Another text in a folder of sources counts as evidence.** A folder given as a
   source stands for every supported file in it. Of those, only the document being
@@ -513,11 +515,15 @@ quotations that the sources did not have. Nothing of that project is here: the c
 was written again, and every document, source and count in this repository was made
 for it.
 
-The repository was written with an AI coding assistant, in working sessions directed
-by its author: the code, the tests, the sample texts, this page and the decision log.
-The author set the scope, took the decisions that the log records and asked for each
-commit. The tool itself runs without any model. The labelled set was written the same
-way, and [Measured](#measured) says what that means for its counts (entry 45).
+The code, the tests, the sample texts, this page and the decision log were written
+with an AI coding assistant (Claude Fable 5.2), in working sessions directed by the
+author, who answers for what is in them. The author set the scope and the rules of
+the work, chose among the alternatives that came with a recommendation and sent some
+of them back, and asked for each commit and each review (entry 50).
+
+The tool itself runs without any model. The labelled set was written like the rest of
+the repository, and [Measured](#measured) says what that means for its counts
+(entries 45 and 50).
 
 ## The repository
 

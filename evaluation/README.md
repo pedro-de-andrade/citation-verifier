@@ -20,9 +20,9 @@ and how to read them. This page explains the files behind them.
 
 Everything under `cases/` is sample text written for this repository. Some of the
 quotations are wrong on purpose. The documents, the sources and the answer key were
-written by a language model, in a working session directed by the author of the
-repository, and the second labelling was made by another run of a model. No person
-has labelled the set independently.
+written by a language model, Claude Fable 5.2, in a working session directed by the
+author of the repository, and the second labelling was made by another model, Claude
+Opus 5.5. The author has not labelled the set, and no other person has.
 
 ## Files
 
