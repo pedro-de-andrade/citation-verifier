@@ -287,8 +287,26 @@ tests hold an example of each (entry 48):
   before a character (`\*`), an entity (`&amp;`), a `<br>` tag. And a unit glued to
   its number, `10km/h`, is not found where the source sets it apart, `10 km/h`.
 
-Neither list is closed. Each is what one reading found, not a proof that nothing else
-passes or fails.
+Last, the author had the tool run on real documents: those of the private
+knowledge-base project it comes from, which are not in this repository. It found what
+follows. No rule covers it yet, and the tests hold an example of each, written for
+this repository (entry 51):
+
+- **A string in quotation marks inside code is read as a quotation.** A value in a
+  command, `reason = "returned to the employee for a missing receipt"`, quotes no
+  source. Long enough to be judged, it is reported as `fail`, whether the code is a
+  span in a sentence or a block of its own. No rule skips code yet: a citation can be
+  set as code too, and skipped it would pass unread.
+- **A title shortened inside a word.** A long title cut the way a screen cuts it,
+  `Refunds for cancelled reservations of the rea...`, fails against a title that goes
+  on with `reading room`. The omission mark says the text was cut, but a fragment may
+  not end inside a word. Cut between two words, the same title passes.
+- **A label glued to its code by a hyphen.** `RF-Refunds are paid to the card` is read
+  like `non-refundable`, as one word, so a quotation that begins at `Refunds` fails.
+  With spaces around the hyphen it passes.
+
+None of these lists is closed. Each is what one reading or one run found, not a proof
+that nothing else passes or fails.
 
 Each entry of the decision log lists the known limits of its own rule, and the log
 ends with what is known and not done. One of them is about languages: the rule against
@@ -519,7 +537,8 @@ The code, the tests, the sample texts, this page and the decision log were writt
 with an AI coding assistant (Claude Fable 5.2), in working sessions directed by the
 author, who answers for what is in them. The author set the scope and the rules of
 the work, chose among the alternatives that came with a recommendation and sent some
-of them back, and asked for each commit and each review (entry 50).
+of them back, and asked for each commit, each review and the run on real documents
+(entry 50).
 
 The tool itself runs without any model. The labelled set was written like the rest of
 the repository, and [Measured](#measured) says what that means for its counts

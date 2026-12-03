@@ -36,6 +36,8 @@ to it, in its text or in a line that begins "Added since".
 - Entry 49: an HTML page that is not well formed is read the same way where an older
   release of Python would stop.
 - Entry 50: the models are named, and what directing the work meant.
+- Entry 51: a run on real documents before publishing: what it confirmed, and what is
+  declared without a rule.
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -367,7 +369,9 @@ written with no mark between its thousands. Entry 46 records what the rule does 
 hold together: a number and a sign next to it, such as the minus of `-5`. Entry 48
 adds a compound typed with a dash in place of its hyphen, and takes the number
 grouped by a space to the README. Entry 50 says how this rule was reached: the author
-asked for the question to be researched before choosing.
+asked for the question to be researched before choosing. Entry 51 adds two false
+alarms of the rule, found on real documents: a title shortened inside a word, and a
+label glued to its code by a hyphen.
 
 ## 15. The project is called `citation-verifier`
 
@@ -1964,6 +1968,8 @@ those sentences rest on, act by act. The author:
     alternatives the author chose a status of its own (entry 33);
 - asked for the reviews: two before the first commit, the second one not to lean on
   the first, and two before publishing (entries 46 and 48);
+- asked for the tool to be run on real documents before the first push, and decided
+  what to do with each thing the run found (entry 51);
 - asked for each commit.
 
 The sentences of entry 45 that speak for the author were written again in the same
@@ -2000,7 +2006,9 @@ repository. Read for this entry, they show that the sessions that wrote the code
 tests, the texts and the pages, and the session that reviewed them, ran Claude Fable
 5.2, and that the one task that made the second labelling ran Claude Opus 5.5. The
 requests of the author named above are in the same records, each with its date, and
-so is the count of the twelve rules.
+so is the count of the twelve rules. One request is not: the run on real documents
+was asked for in a session of the project the tool comes from, and what is on record
+here is the report of that session.
 
 **Known limits.**
 
@@ -2010,6 +2018,92 @@ so is the count of the twelve rules.
   two sessions of one (entries 45 and 48).
 - The names date the statement. They say what was used in December 2026, not what a
   later change to the repository will be written with.
+
+## 51. A run on real documents: what it confirmed, and what is declared without a rule
+
+*2026-12-03*
+
+**Decision.** Before the first push the author asked for the tool to be run on real
+documents: 178 texts of the private knowledge-base project it comes from, written by
+AI agents, checked against the pages they quote. The run was made in a session of
+that project, on a copy of this repository, and its report came here with six
+findings. Each one was reproduced here, on texts written for that, before anything
+was decided. Nothing of those documents is in this repository, and no finding is
+kept in their words.
+
+Four findings are answered in entries of their own. A quotation that runs over a line
+break was not read, and the words between two quotations set in emphasis were read as
+a third one: entry 52 changes both. On Windows a pattern such as `*.md` reached the
+tool as it was typed, and a report sent to a file by Windows PowerShell 5.1 lost its
+accents: entry 53 changes the first and gives the way around the second.
+
+The other two findings get no rule. They are three behaviours, written in the README
+under "Limits", with an example of each in the tests:
+
+- **A string in quotation marks inside code is read as a quotation.** A value in a
+  command or in a query quotes no source. Long enough to be judged, it is a `fail`,
+  whether the code is a span in a sentence or a block of its own.
+- **A title shortened inside a word fails.** A long title cut the way a screen cuts
+  it, `... of the rea...`, ends inside a word. Entry 14 refuses that, whatever
+  follows the cut.
+- **A label glued to its code by a hyphen is one word.** `RF-Refunds` is held together
+  like `non-refundable` (entry 14), so a quotation that begins at `Refunds` fails.
+
+**Why.** The labelled set was written for this project, by the model that wrote the
+tool (entry 45). Real documents are what the set cannot be: texts that nobody wrote
+with the tool in mind. They were at hand in one place only, the project the tool
+comes from, and they cannot be published. So the run is told here as context, and
+what it found is kept as examples written for this repository.
+
+Code gets no rule yet, though one is at hand. Markdown marks its code, so the
+quotation marks inside a fenced block or a code span could be left unread. Vale, a
+linter for prose, skips both by default. But a citation is sometimes set as code, and
+skipped it would pass unread, faithful or invented. And a code span inside a
+quotation has to stay part of it. The set has no example of any of the three, so the
+rule would be written today and measured on nothing, which is the reason entry 46
+gives for the kinds it lists.
+
+The two false alarms are entry 14 doing what it says. A fragment that may end inside
+a word when an omission mark follows would let `must not exceed 18...` pass against
+`must not exceed 180 euros`. And nothing in `RF-Refunds` tells a code and its label
+from the two halves of a compound.
+
+**Set aside.**
+
+- A rule that skips code, written now. It waits on the list at the end, with what it
+  has to keep reading.
+- Letting a fragment end inside a word before an omission mark, or reading the hyphen
+  between a code and its label as a space (above).
+- The counts of the run in the README. No command of this repository prints them
+  (entry 34).
+
+**How it was checked.** `tests/test_outside_the_set.py` keeps a value in a command
+that is read and fails in a code span, in a fenced block and in an indented one, and
+a short one that is only counted; a citation set as code, faithful and invented, and
+a code span inside a quotation; the title cut inside a word, with either omission
+mark, next to the same title cut between two words; and the label quoted without its
+code, with it, and from a line with spaces around the hyphen. No rule changed for
+these three, so the report of `python -m evaluation` does not move for them.
+
+**Context from the run.** Measured on the private documents by the session that ran
+it, not by a command of this repository, and not a result of it. All 178 runs ended
+without an error. Of the quotations that the predecessor accepts, the tool accepted
+more than 99 in 100, and none of those it refuses. Most of what it did not accept
+was quotations that are not literal, which the predecessor let through, or
+conventions of that project that this tool leaves out on purpose (entry 8). The rest
+were the two false alarms above. About one `fail` line in six was a string inside a
+code span. The same pages, read as HTML and as text already cleaned by another
+converter, gave the same verdicts.
+
+**Known limits.**
+
+- One collection of documents, from one project. What it did not hold, it could not
+  show: it had almost no fenced block, and the example of one in the tests was
+  written from the rule, not from a case.
+- The run was made by a language model, in a session of another project. Its counts
+  were not made again here, since the documents are not in this repository. What was
+  made again here is each behaviour, on new texts.
+- None of the three behaviours has an example in `evaluation/`.
 
 ---
 
@@ -2038,7 +2132,13 @@ now have examples in `evaluation/`: its report counts them under "by probe".
   after a space (entry 30). No example in `evaluation/` yet.
 - A list bullet that is not a dash (`•`) left at the edge of a quotation, inside the
   marks (entry 25). No example in `evaluation/` yet.
-- An option to ignore document lines that match a pattern (command lines, code).
+- Quotation marks inside code (entry 51). The rule at hand: not to read the marks
+  inside a fenced block or a code span, as a linter for prose does, while a code span
+  inside a quotation stays part of it. What it has to answer first: a citation set as
+  code would no longer be read. The other way is an option to ignore the lines of a
+  document that match a pattern. No example in `evaluation/` yet.
+- A title shortened inside a word with an omission mark, and a label glued to its
+  code by a hyphen (entries 14 and 51). No example in `evaluation/` yet.
 - The line number of a match inside the source.
 - A note number glued to a word where nothing says it is raised: in plain text, or in
   HTML outside `<sup>` (entry 23). A product code looks the same.
@@ -2046,8 +2146,8 @@ now have examples in `evaluation/`: its report counts them under "by probe".
   (entry 14).
 - Word boundaries in writing systems without capital letters that do separate words
   with spaces (Arabic, Hebrew, Devanagari, Hangul).
-- A second batch of the labelled set for the kinds of quotation that entries 37, 46
-  and 48 list, written and labelled by someone who has not seen what the tool says
+- A second batch of the labelled set for the kinds of quotation that entries 37, 46,
+  48 and 51 list, written and labelled by someone who has not seen what the tool says
   about them.
 - A labelling of the set by a person who has seen neither the key nor what the tool
   says (entry 45).

@@ -18,13 +18,18 @@ fourth list. It holds more quotations that pass and should not, and faithful
 quotations that fail because of the way their source is typeset. They are
 kept here for the same two reasons.
 
+A run on real documents, made before the project was published, added a
+fifth list. It holds what the tool reads and is not a quotation, a string in
+quotation marks inside code, and two false alarms of the rule that a
+quotation may not cut a word. No rule covers them yet either.
+
 The text is written for this file.
 """
 
 import pytest
 
 from citation_verifier import Source, check_document
-from citation_verifier.verify import FAIL, OK
+from citation_verifier.verify import FAIL, OK, SHORT
 
 MANUAL = Source.from_text(
     "manual.md",
@@ -361,3 +366,115 @@ def test_a_faithful_quotation_fails_for_the_way_its_source_is_typeset(in_the_sou
 )
 def test_the_same_sources_pass_when_the_typesetting_is_not_in_the_way(in_the_source, quoted):
     assert status_of(quoted, Source.from_text("rules.md", in_the_source)) == OK
+
+
+GUIDE = Source.from_text(
+    "guide.md",
+    """
+# Front desk guide
+
+Refunds for cancelled reservations of the reading room are paid within ten days.
+
+RF-Refunds are paid to the card that was used for the purchase.
+
+RF - Refund requests are answered by the front desk within two working days.
+
+Set the field `status` to closed before the claim is archived for the year.
+
+A claim is returned to the employee when the receipt is missing or cannot be read.
+""",
+)
+A_VALUE_IN_A_COMMAND = 'reason = "returned to the employee for a missing receipt"'
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        pytest.param(f"Filter the queue with `{A_VALUE_IN_A_COMMAND}` first.", id="code-span"),
+        pytest.param(
+            f"Filter the queue first:\n\n```sql\nSELECT * FROM claims WHERE {A_VALUE_IN_A_COMMAND};\n```\n",
+            id="fenced-block",
+        ),
+        pytest.param(
+            f"Filter the queue first:\n\n    SELECT * FROM claims WHERE {A_VALUE_IN_A_COMMAND};\n",
+            id="indented-block",
+        ),
+    ],
+)
+def test_a_string_in_quotation_marks_inside_code_is_read_as_a_quotation(document):
+    # It quotes no source: it is a value in a command. The tool reads every
+    # stretch between double quotation marks, and one this long fails.
+    [result] = check_document(document, [GUIDE])
+    assert (result.status, result.text) == (FAIL, "returned to the employee for a missing receipt")
+
+
+def test_a_short_string_inside_code_is_counted_and_not_judged():
+    [result] = check_document('Filter the queue with `status = "closed"` first.', [GUIDE])
+    assert result.status == SHORT
+
+
+@pytest.mark.parametrize(
+    ("document", "status"),
+    [
+        pytest.param(
+            'The guide says `"A claim is returned to the employee when the receipt is missing"`.',
+            OK,
+            id="citation-written-as-code",
+        ),
+        pytest.param(
+            'The guide says `"A claim is returned to the manager when the receipt is missing"`.',
+            FAIL,
+            id="invented-citation-written-as-code",
+        ),
+        pytest.param(
+            'The guide says "Set the field `status` to closed before the claim is archived for the year."',
+            OK,
+            id="code-span-inside-a-quotation",
+        ),
+    ],
+)
+def test_what_a_rule_that_skips_code_would_have_to_keep_reading(document, status):
+    # Why no rule skips code yet. A citation may be set as code, and the
+    # second one is invented: skipped, it would pass unread. And a code span
+    # inside a quotation is part of the quotation.
+    [result] = check_document(document, [GUIDE])
+    assert result.status == status
+
+
+@pytest.mark.parametrize(
+    ("quoted", "status"),
+    [
+        pytest.param("Refunds for cancelled reservations of the rea...", FAIL, id="cut-inside-a-word"),
+        pytest.param(
+            "Refunds for cancelled reservations of the rea\N{HORIZONTAL ELLIPSIS}",
+            FAIL,
+            id="cut-inside-a-word-with-the-one-character-mark",
+        ),
+        pytest.param("Refunds for cancelled reservations of the rea ...", FAIL, id="space-before-the-mark"),
+        pytest.param("Refunds for cancelled reservations of the...", OK, id="cut-between-two-words"),
+    ],
+)
+def test_a_title_shortened_inside_a_word_fails(quoted, status):
+    # The way a screen shortens a long title. The omission mark says that the
+    # text was cut, but the cut falls inside "reading", and a fragment may not
+    # end inside a word, whatever follows it.
+    assert status_of(quoted, GUIDE) == status
+
+
+@pytest.mark.parametrize(
+    ("quoted", "status"),
+    [
+        pytest.param("Refunds are paid to the card that was used for the purchase", FAIL, id="without-its-code"),
+        pytest.param("RF-Refunds are paid to the card that was used for the purchase", OK, id="with-its-code"),
+        pytest.param(
+            "Refund requests are answered by the front desk within two working days",
+            OK,
+            id="spaces-around-the-hyphen",
+        ),
+    ],
+)
+def test_a_label_glued_to_its_code_by_a_hyphen_is_one_word(quoted, status):
+    # "RF-Refunds" is read like "non-refundable": one word, and a quotation
+    # may not begin in the middle of it. With spaces around the hyphen the
+    # code and the label are two words.
+    assert status_of(quoted, GUIDE) == status
