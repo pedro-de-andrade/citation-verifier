@@ -308,11 +308,117 @@ decided and is what the code already used. What sets the tool apart from others 
 similar names — it checks quoted passages word for word, without a model — belongs in
 the first line of the README, not in the name.
 
+## 16. The tool is measured on a labelled set, and the key is closed before it runs
+
+*2026-12-02*
+
+**Decision.** `evaluation/` holds sample documents with their sources, an answer key
+with one row per quotation, and a command, `python -m evaluation`, that runs the tool
+on the set and counts how often it says what the key says. The verdict of a quotation
+is the one a reviewer reaches with the document and the sources open, by the rules of
+`evaluation/LABELING.md`. The key was committed before the tool was first run on the
+set. After that a label changes only with a recorded reason.
+
+**Why.** Without a key, "it works" is an impression. With a key written after looking
+at the output, it is a description of the output. The order of the commits shows which
+came first.
+
+**How the key was checked.** Every quotation was written to carry its verdict, so the
+first labelling is by construction. A second labelling was made by a language model
+that was given only the guide, the documents, the sources and the list of quotations.
+Where the two differed, `evaluation/adjudication.csv` records both verdicts, the
+decision and the reason, also when the label stayed.
+
+**Set aside.** Scoring the tool on `examples/`: too few quotations to count anything.
+A key made from the tool's own output and corrected by hand: it leans toward whatever
+the tool already does. Real texts written by a model: the texts and their sources
+would have to be publishable, and somebody would still have to write the key.
+
+**Known limits.**
+
+- The set is constructed. Its author chose the difficulties that go in, and wrote the
+  documents, the sources and the key. The counts describe the tool on this set. They
+  are not an estimate for other texts.
+- The second labelling was made by a language model, not by a second person.
+- Half of the documents are marked `held-out`: a rule is written against the other
+  half and then counted on both. That half is not blind, since one author wrote both
+  halves knowing the difficulties. It shows only that a rule written for one sentence
+  also holds for another.
+
+## 17. What the key calls faithful: the same words, however they are typeset
+
+*2026-12-02*
+
+**Decision.** The key compares a quotation with its source word by word. Differences
+of case, punctuation, formatting and number format leave it `faithful`. So does what
+the format of a source adds to its text: the address of a link, a footnote mark, text
+struck out, a word divided at the end of a line, a page footer in the middle of a
+sentence. A word replaced, a number changed, a cut inside a word, passages joined, or
+an omission that removes a limit make it `altered`.
+
+**Why.** The key has to say what a careful reader says, not what the tool can do. The
+first list is what style guides let a quotation change without notice (APA, 7th
+edition, 8.31; Chicago, 13.7). Every difficulty the tool was known to stumble on is in
+the set, labelled as a reader would label it, and counts against the tool.
+
+**Open to challenge.** Two rules of the guide are judgment calls. Both are visible in
+the key, so a reader who disagrees can count again.
+
+- A numeral written out as a word, or the reverse, is `altered` (kind `written out`).
+- A marked omission is fair while what stays is still true according to the source.
+  This test was added after the second labelling: the two labellings differed only on
+  quotations with a marked omission.
+
+## 18. Three rates, each on the base least favourable to the tool
+
+*2026-12-02*
+
+**Decision.** The report gives three rates and prints the counts behind each one.
+
+- *Detection*: wrong quotations (altered or fabricated) reported as `fail`, out of
+  all wrong quotations, judged or not.
+- *False alarms*: faithful quotations reported as `fail` or `stitched`, out of the
+  faithful quotations the tool judged.
+- *Not judged*: quotations left as `short`, as an artifact, or not read at all, out
+  of all quotations.
+
+A quotation the tool did not read from its opening mark to its closing mark counts as
+not judged, unless the tool failed a piece of it. Stitched and misattributed
+quotations are counted apart.
+
+**Why.** One percentage hides the quotations the tool never judged, and a tool that
+skips what is hard looks accurate on the rest. Counting what was skipped against
+detection, and leaving it out of the base of false alarms, gives each rate its least
+flattering reading. A rate of zero is printed as a limit: no false alarm in `n`
+quotations supports "below 3 in `n`", not "never".
+
+**Set aside.** One accuracy figure. Precision and recall under those names: the reader
+would have to be told which outcome is the positive one, and the counts say the same
+thing. Confidence intervals: the set is not a sample of anything, so an interval would
+claim more than the counts can.
+
+**Known limit.** A misattributed quotation never counts as judged right. The tool
+checks a document against every source it is given and cannot know which one the
+document names.
+
+## 19. The report of the measurement is pinned in the repository
+
+*2026-12-02*
+
+**Decision.** `evaluation/report.txt` is what `python -m evaluation --save` writes. A
+test fails when the command prints anything else.
+
+**Why.** A change to the tool that moves a count shows up as a change to that file in
+the same commit, so "measured before and after" is a diff anyone can read. The report
+is plain ASCII, with no date, path or version in it: the same set gives the same bytes
+on any machine.
+
 ---
 
 ## Deferred
 
-Recorded so they are not rediscovered. Each one waits for a measured reason.
+Recorded so they are not rediscovered. Each one waits for a measured reason. Several
+now have examples in `evaluation/`: its report counts them under "by probe".
 
 - Fetching sources from URLs; PDF sources; encodings other than UTF-8.
 - Reading the list of sources from the document itself.
