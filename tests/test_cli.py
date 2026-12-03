@@ -113,6 +113,23 @@ def test_stitched_and_artifact_lines_are_listed(tmp_path, capsys):
     assert "  ARTIFACT  line 2: unpaired quotation mark:" in out
 
 
+def test_a_quotation_that_runs_over_a_line_break_is_reported_where_it_opens(tmp_path, capsys):
+    document = tmp_path / "note.md"
+    document.write_text(
+        'Payment is quick: "Approved claims are reimbursed in the next\n'
+        'payroll run after approval". Late claims are another matter: "Claims\n'
+        'submitted after that period are paid in cash at the front desk".\n',
+        encoding="utf-8",
+    )
+
+    # The second quotation is invented. Read line by line, the two of them
+    # would be marks that did not pair, and nothing would stop a strict run.
+    assert main([str(document), "--source", "examples/quickstart/policy.md", "--strict"]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].endswith("2 quoted passages (ok 1, bracketed 0, stitched 0, fail 1, short 0, artifact 0)")
+    assert lines[1] == '  FAIL      line 2: "Claims submitted after that period are paid in cash at the front desk"'
+
+
 def test_a_quotation_that_passes_without_its_bracketed_words_is_counted_and_listed(tmp_path, capsys):
     document = tmp_path / "note.md"
     document.write_text(

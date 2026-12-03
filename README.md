@@ -42,7 +42,7 @@ To have the tool as a command of its own, `citation-verifier`, see
 It does:
 
 - **Find the quotations.** Every stretch between double quotation marks, straight or
-  curly, that opens and closes on one line of the document.
+  curly. A quotation may run over a line break, inside one paragraph.
 - **Look for each one in the sources you name.** Local files of plain text, Markdown or
   HTML, or a folder of them.
 - **Compare words, not typesetting.** Case, accents, sentence punctuation, the style of
@@ -94,26 +94,26 @@ Minimum length: 30 characters (the default of the tool)
 ...
 RATES
   detection: wrong quotations (altered or fabricated) reported as fail
-    74 of 98 (75.5%) of all wrong quotations
-    74 of 87 (85.1%) of the wrong quotations the tool judged
+    76 of 98 (77.6%) of all wrong quotations
+    76 of 89 (85.4%) of the wrong quotations the tool judged
   false alarms: faithful quotations reported as fail or stitched
-    4 of 92 (4.3%) of the faithful quotations the tool judged
+    4 of 95 (4.2%) of the faithful quotations the tool judged
     4 of 109 (3.7%) of all faithful quotations
   bracketed: faithful quotations that pass once their bracketed words are set aside
-    2 of 92 (2.2%) of the faithful quotations the tool judged
+    2 of 95 (2.1%) of the faithful quotations the tool judged
     no false alarm, since they pass; the tool still lists each one for a reviewer
   not judged: quotations left as short, artifact or unseen
-    31 of 224 (13.8%) of all quotations: short 14, artifact 8, unseen 9
-    11 of 98 (11.2%) of the wrong quotations, 17 of 109 (15.6%) of the faithful ones
+    26 of 224 (11.6%) of all quotations: short 14, artifact 3, unseen 9
+    9 of 98 (9.2%) of the wrong quotations, 14 of 109 (12.8%) of the faithful ones
 
 BY PART
   the same rates, on the bases least favourable to the tool
                            tuning           held-out
-  detection      38 of 50 (76.0%)   36 of 48 (75.0%)
-  false alarms     2 of 45 (4.4%)     2 of 47 (4.3%)
-  bracketed        1 of 45 (2.2%)     1 of 47 (2.1%)
-  not judged    17 of 114 (14.9%)  14 of 110 (12.7%)
-  as the key    87 of 114 (76.3%)  86 of 110 (78.2%)
+  detection      39 of 50 (78.0%)   37 of 48 (77.1%)
+  false alarms     2 of 47 (4.3%)     2 of 48 (4.2%)
+  bracketed        1 of 47 (2.1%)     1 of 48 (2.1%)
+  not judged    14 of 114 (12.3%)  12 of 110 (10.9%)
+  as the key    90 of 114 (78.9%)  88 of 110 (80.0%)
 ...
 SECOND LABELLING
   same verdict as the first labelling: 221 of 224 (98.7%)
@@ -179,19 +179,21 @@ BY PART
   false alarms   14 of 46 (30.4%)   13 of 48 (27.1%)
 ```
 
-Rule by rule, false alarms went from 27 of 94 to 4 of 92, and detection from 73 of 96
-to 74 of 98. On the held-out documents alone, false alarms went from 13 of 48 to
-2 of 47. Each rule takes away one difference that an example of the set shows: the
+Rule by rule, false alarms went from 27 of 94 to 4 of 95, and detection from 73 of 96
+to 76 of 98. On the held-out documents alone, false alarms went from 13 of 48 to
+2 of 48. Each rule takes away one difference that an example of the set shows: the
 address of a link, a footnote mark, a word divided at the end of a line. Each one
 landed in its own commit, with the report saved again, and
 `git log -p evaluation/report.txt` shows the counts moving one rule at a time.
-Detection moved twice on the way. One detection that had been made by accident was
-lost (entry 26 of the decision log). Two came when the tool began to look for every
-fragment of a quotation, the short ones too (entry 36).
+Detection moved three times on the way. One detection that had been made by accident
+was lost (entry 26 of the decision log). Two came when the tool began to look for
+every fragment of a quotation, the short ones too (entry 36). Two more came when it
+began to read a quotation that runs over a line break (entry 52).
 
 The bases moved as well. The two disputed labels were changed after that first run:
 two quotations that the tool passes left the faithful ones and joined the wrong ones
-(entry 35).
+(entry 35). And more faithful quotations are judged since the ones that run over a
+line break are read, which is why the base of the false alarms grew (entry 52).
 
 [evaluation/README.md](evaluation/README.md) explains the files of the set, the columns
 of the key, the second labelling that checked it and the outcomes. Entries 16 to 19 of
@@ -203,9 +205,11 @@ What still goes wrong, in four families. A probe is a difficulty that a quotatio
 the set was built to test, and the report counts each one.
 
 - **What it does not read.** Single quotation marks, guillemets, block quotes, a
-  quotation that wraps across lines, a quotation inside another one, a pair made of one
-  straight and one curly mark, and a quotation in straight marks that comes after a
-  lone straight mark on its line (an inch sign, for example). Some of these leave an
+  quotation inside another one, a pair made of one straight and one curly mark, and a
+  quotation in straight marks that comes after a lone straight mark on its line (an
+  inch sign, for example). A quotation may run over a line break, inside one paragraph
+  and over 15 lines at most: a longer one is not read, and neither is one whose
+  opening mark is glued to the word before it (entry 52). Some of these leave an
   `artifact` line in the report; the others leave nothing. A quoted string shorter than
   30 characters is counted as `short` and not checked: at that length it is usually a
   term or a label. The price is that a changed number in a short quotation is not
@@ -288,9 +292,10 @@ tests hold an example of each (entry 48):
   its number, `10km/h`, is not found where the source sets it apart, `10 km/h`.
 
 Last, the author had the tool run on real documents: those of the private
-knowledge-base project it comes from, which are not in this repository. It found what
-follows. No rule covers it yet, and the tests hold an example of each, written for
-this repository (entry 51):
+knowledge-base project it comes from, which are not in this repository. That run
+changed the tool: a quotation that runs over a line break is read now (entry 52). It
+also found what follows. No rule covers it yet, and the tests hold an example of
+each, written for this repository (entry 51):
 
 - **A string in quotation marks inside code is read as a quotation.** A value in a
   command, `reason = "returned to the employee for a missing receipt"`, quotes no
@@ -344,7 +349,7 @@ BY PROBE
   numeral or symbol written out               3           3  fail 3
   omission hides a word                       2           0  ok 2
   page header or footer inside a sentence     2           0  fail 2
-  quotation wraps across lines                6           1  ok 1, artifact 5
+  quotation wraps across lines                6           6  ok 4, fail 2
   quoted text that is not a citation          4           0  fail 4
   sentences fused by punctuation              2           0  ok 2
   short piece next to an omission mark        2           2  fail 2
@@ -364,8 +369,9 @@ BY PROBE
 Five steps, and nothing in them depends on chance or on a model.
 
 1. **Find.** Each line of the document is read for pairs of double quotation marks, in
-   the order the marks appear. What does not pair is counted as an `artifact` and not
-   judged (entry 9).
+   the order the marks appear. A quotation left open at the end of a line goes on in
+   the next lines of its paragraph. What does not pair is counted as an `artifact` and
+   not judged (entries 9 and 52).
 2. **Split.** An omission mark, three dots with or without brackets, divides a
    quotation into fragments (entry 10).
 3. **Normalize.** Each fragment and every source go through the same normalization:
@@ -491,8 +497,9 @@ it list what a reviewer has to look at: `ok` and `short` are only counted.
 | `short` | none of its fragments reaches the minimum length; counted, not judged |
 | `artifact` | quotation marks that did not pair; listed, not judged |
 
-A quotation is checked in fragments: it is split at its omission marks (...). Only
-`fail` makes `--strict` exit with code 1.
+A quotation may run over a line break, inside one paragraph and over 15 lines at
+most. It is checked in fragments: it is split at its omission marks (...). Only `fail`
+makes `--strict` exit with code 1.
 
 The quickstart shows two `fail` lines. A document of the labelled set shows the other
 three kinds of line:

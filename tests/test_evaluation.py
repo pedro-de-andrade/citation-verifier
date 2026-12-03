@@ -75,12 +75,28 @@ def test_a_quotation_read_from_mark_to_mark_takes_the_status_the_tool_gave(tmp_p
     }
 
 
-def test_a_quotation_that_runs_over_a_line_break_counts_as_an_artifact(tmp_path):
-    document = 'It says "Loans last twenty-one days for every\nmember of the library." in the rules.\n'
+def test_a_quotation_that_runs_over_a_line_break_takes_the_status_the_tool_gave(tmp_path):
+    document = (
+        'It says "Loans last twenty-one days for every\nmember of the library." in the rules.\n'
+        '\n'
+        'It also says "Loans last ninety-one days for every\nmember of the library." somewhere.\n'
+    )
+    folder = make_set(tmp_path, document, [(1, LOANS, "faithful"), (4, INVENTED, "altered")])
+
+    assert outcomes(folder) == ["ok", "fail"]
+    assert measure(folder).tally["artifact"] == 0
+
+
+def test_a_quotation_left_open_over_a_line_break_counts_as_an_artifact(tmp_path):
+    # It opens with a straight mark and closes, on the next line, with a curly one.
+    document = (
+        'It says "Loans last twenty-one days for every\n'
+        "member of the library.\N{RIGHT DOUBLE QUOTATION MARK} in the rules.\n"
+    )
     folder = make_set(tmp_path, document, [(1, LOANS, "faithful")])
 
     assert outcomes(folder) == ["artifact"]
-    assert measure(folder).tally["artifact"] == 2
+    assert measure(folder).tally["artifact"] == 1
 
 
 def test_marks_the_tool_does_not_read_leave_a_quotation_unseen(tmp_path):

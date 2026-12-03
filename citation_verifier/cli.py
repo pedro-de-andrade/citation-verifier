@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Sequence
 
 from . import __version__
+from .extract import MAX_LINES
 from .sources import InputError, Source, collect_source_paths, read_text
 from .verify import (
     ARTIFACT,
@@ -39,7 +40,8 @@ _DESCRIPTION = (
     "gives the same result."
 )
 _AFTER_THE_LEGEND = (
-    "A quotation is checked in fragments: it is split at its omission marks (...). "
+    f"A quotation may run over a line break, inside one paragraph and over {MAX_LINES} lines "
+    "at most. It is checked in fragments: it is split at its omission marks (...). "
     "Only fail makes --strict exit with code 1."
 )
 # The description and the legend are laid out here, not by the terminal, so

@@ -18,8 +18,9 @@ from pathlib import Path
 
 import pytest
 
-from citation_verifier.cli import _parser
+from citation_verifier.cli import _AFTER_THE_LEGEND, _parser
 from citation_verifier.cli import main as tool
+from citation_verifier.extract import MAX_LINES
 from citation_verifier.verify import MEANINGS, STATUSES
 from evaluation.measure import main as evaluation
 
@@ -280,6 +281,20 @@ def test_the_readme_describes_the_command_in_the_words_of_its_help():
         assert flat(action.help) in readme, f"the README does not describe {action.dest} as the help does"
         for name in action.option_strings or [action.metavar]:
             assert name in readme
+
+
+def test_the_readme_says_how_far_a_quotation_may_run_in_the_words_of_the_help(capsys):
+    with pytest.raises(SystemExit):
+        tool(["--help"])
+    help_text = flat(capsys.readouterr().out)
+    readme = flat(read(README))
+
+    # What the help says under the legend, word for word. The number of lines
+    # is in it, so the README states a number that a command prints.
+    assert flat(_AFTER_THE_LEGEND) in help_text
+    assert flat(_AFTER_THE_LEGEND) in readme
+    assert f"over {MAX_LINES} lines at most" in _AFTER_THE_LEGEND
+    assert set(re.findall(r"\b(\d+) lines\b", readme)) == {str(MAX_LINES)}
 
 
 def test_the_evaluation_readme_names_every_option_of_its_command(capsys):

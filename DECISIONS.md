@@ -36,8 +36,8 @@ to it, in its text or in a line that begins "Added since".
 - Entry 49: an HTML page that is not well formed is read the same way where an older
   release of Python would stop.
 - Entry 50: the models are named, and what directing the work meant.
-- Entry 51: a run on real documents before publishing: what it confirmed, and what is
-  declared without a rule.
+- Entries 51 and 52: what a run on real documents found before publishing: what is
+  declared without a rule (51), and a quotation that runs over a line break (52).
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -235,6 +235,10 @@ checked. Counting it apart keeps the two visibly different.
 marks, guillemets and block quotes are not read as quotations. Neither are the
 conventions that open with a low mark (`„…“`) or use the same mark on both sides
 (`”…”`): their marks show up as artifacts.
+
+**Added since.** Entry 52: a quotation left open at the end of a line goes on in the
+next lines of its paragraph, and emphasis marks around two quotations no longer make
+the words between them read as a quotation.
 
 ## 10. A stitched quotation is `ok` only when its fragments sit in one source, in order
 
@@ -1772,6 +1776,10 @@ the purpose: a tie between two passages, a closing tag that was never opened.
   behaviour that is missing altogether, are not found this way.
 - The counts above cannot be run again from the repository.
 
+**Added since.** Entry 52: a quotation that goes on to the next line is read now. A
+mark with no partner at the head of a line is still listed, and a test still holds
+it.
+
 ## 48. A second reading: another checked text counts as evidence, and what else no page said
 
 *2026-12-03*
@@ -1969,7 +1977,7 @@ those sentences rest on, act by act. The author:
 - asked for the reviews: two before the first commit, the second one not to lean on
   the first, and two before publishing (entries 46 and 48);
 - asked for the tool to be run on real documents before the first push, and decided
-  what to do with each thing the run found (entry 51);
+  what to do with each thing the run found (entries 51 and 52);
 - asked for each commit.
 
 The sentences of entry 45 that speak for the author were written again in the same
@@ -2105,6 +2113,118 @@ converter, gave the same verdicts.
   made again here is each behaviour, on new texts.
 - None of the three behaviours has an example in `evaluation/`.
 
+## 52. A quotation left open at the end of a line goes on in its paragraph
+
+*2026-12-03*
+
+**Decision.** A quotation whose opening mark is the last mark of its line goes on in
+the next lines of the same paragraph, up to the mark that closes it. It is read as
+one quotation, its lines joined by a space, and reported once, at the line where it
+opens.
+
+- **Where it stops.** At the end of the paragraph: an empty line, a heading, an item
+  of a list, a row of a table, a code fence, a rule. And after 15 lines, a number
+  that `citation-verifier --help` prints. A quotation still open there is not read,
+  and its mark is an `artifact`, as before.
+- **What the next line brings before its text** is not part of the quotation:
+  indentation, and the mark of a block quote.
+- **Where a straight mark may open a quotation.** At the head of a line, after a
+  space or after an opening bracket. Glued to a word or to a number it closes a
+  quotation, or it is an inch sign, and its line is read as it was before. The same
+  test tells the mark that closes the open quotation from the mark that opens the
+  next one. In that second case the first is left as an `artifact` and the second is
+  read.
+- **Emphasis marks around a quotation are not text.** Entry 9 sets aside a pair of
+  marks whose content reads like the words between two quotations, by its first and
+  its last character. In `*"..."*, and *"..."*` those two characters were asterisks,
+  so the words in the middle were judged, and failed. Asterisks and underscores at
+  the two ends are now left out before the question is asked.
+
+**Why.** Entry 9 read one line at a time, and the list at the end kept this limit
+until there was a measured reason. The run of entry 51 brought it. Those documents
+are wrapped at a fixed width, and there close to one quotation in four, among those
+long enough to judge, ran over a line break. None was read. Each left two `artifact`
+lines, and an invented one did not stop a strict run, which is the one thing the tool
+is asked to do (entry 3). A sentence in the README could not make up for that.
+
+In Markdown a line break inside a paragraph is a space to the reader (CommonMark
+calls it a soft line break), so joining the lines by a space reads the paragraph the
+way it is shown.
+
+The emphasis marks were found in the same place. Read line by line, the mark that
+closed a quotation from the line above and the mark that opened the next one stood
+alone on their line and paired, with the asterisks between them. Joining the lines
+removes most of those pairs. The rule is still needed where the pairing shifts on
+one line, after an inch sign for instance, and where a quotation is left open.
+
+**Set aside.**
+
+- Joining whatever follows an open mark, up to the next mark. It was tried first. An
+  inch sign on the line before a quotation then took the quotation with it: the real
+  one was no longer read, and an altered one passed unnoticed.
+- Telling a closing mark from an opening one by whether the text before it reads
+  like the words between two quotations. It was tried second, and it failed for a
+  quotation set in emphasis.
+- No bound on the number of lines. A mark that never closes would then take the rest
+  of a long paragraph with it, and every quotation in it.
+- Reading the document with a Markdown parser to know where a paragraph ends. That is
+  a third-party package (entry 6), and a document may be plain text.
+- Keeping the limit and saying it louder: more weight in the README, and a line of
+  the report that says the quotation may go on. A strict run would still pass.
+
+**Measured.** `python -m evaluation`, before and after: detection 74 of 98 → 76 of 98
+(tuning 38 of 50 → 39 of 50, held-out 36 of 48 → 37 of 48). False alarms stay at 4,
+on a base that grew: 4 of 92 → 4 of 95 (tuning 2 of 45 → 2 of 47, held-out 2 of 47 →
+2 of 48). Not judged 31 → 26 of 224, all of the change in `artifact`, 8 → 3. Judged as
+the key 173 → 178 of 224. Five quotations changed, all of the probe "quotation wraps
+across lines": three faithful ones from `artifact` to `ok`, and two altered ones from
+`artifact` to `fail`. The lines the tool reports as `artifact` on the set went from
+14 to 5.
+
+In the set every such quotation runs over two lines. The bound of 15 lines is the one
+the run of entry 51 was tried with, and tests hold it, not the set.
+
+**How it was checked.** `tests/test_extract.py` holds the rule from both sides: a
+quotation over two lines and over several, in straight and in curly marks, in a block
+quote, in a list item, indented, with Windows line endings; each way a paragraph
+ends; the bound, one line under it and one line over; an inch sign on the line
+before a quotation, which is read as before; two marks glued to numbers on two lines;
+a mark that opens the next quotation; emphasis around a quotation that goes on, and
+around the words between two; a quoted asterisk, which stays a quotation.
+`tests/test_evaluation.py` checks that such a quotation takes the status the tool
+gave it, and that one left open counts as an artifact. `tests/test_cli.py` checks
+that an invented quotation over two lines stops a strict run, and
+`tests/test_readme.py` that the README gives the bound in the words of the help.
+
+Defects were then planted in the new lines, one at a time, as in entry 47, by a
+script that is not in the repository. Of 34, the tests noticed 29. Each of the other
+five got a test: a pair of marks with nothing between them over two lines, an opening
+mark right after a bracket, a line with more than one lone mark, a lone mark before a
+quotation on its line, and a code fence written with tildes. With those, the tests
+notice all 34. The counts cannot be run again from the repository.
+
+**Known limits.**
+
+- A straight mark glued to what comes before it does not open a quotation that goes
+  on: after a colon or a dash with no space, a quotation left open at the end of its
+  line is an `artifact`. On one line it is read as before.
+- A closing mark at the head of a line, or after a space, is taken for an opening
+  one. The quotation it was meant to close is left as an `artifact`.
+- A line of the quotation that looks like the start of a block ends it: one that
+  begins with a hyphen and a space, or with a number and a full stop.
+- Two lone marks that are no pair are read as one quotation when the first stands
+  where a quotation may open and the second within 15 lines of the same paragraph:
+  `a 5 " tablet`, with a space before the mark, and `a 7" tablet` further down.
+- Longer than 15 lines, or across an empty line, a quotation is not read.
+- A line with more than one lone mark opens nothing, and neither does a lone mark
+  that stands before a quotation on its line. So a curly quotation that holds
+  straight marks is read on one line (entry 9) and not when it runs over two: the
+  pair inside is read alone, and the curly marks are artifacts.
+- A backslash that ends a line, which Markdown reads as a line break, stays in the
+  quotation as text (entry 48).
+- A string that runs over a line break inside a block of code is read too
+  (entry 51).
+
 ---
 
 ## Deferred
@@ -2115,8 +2235,10 @@ now have examples in `evaluation/`: its report counts them under "by probe".
 - Fetching sources from URLs; PDF sources; encodings other than UTF-8.
 - Reading the list of sources from the document itself.
 - Internal citations (entry 4).
-- Quotations that wrap across lines; single quotation marks, guillemets, marks that
-  open low (`„…“`), block quotes.
+- Single quotation marks, guillemets, marks that open low (`„…“`), block quotes.
+- What entry 52 does not join: a quotation of more than 15 lines or across an empty
+  line, an opening mark glued to a colon or a dash, a closing mark at the head of its
+  line. The set has no example of these.
 - A quotation inside another quotation; a pair made of one straight and one curly
   mark; a lone straight mark before a quotation on its line, such as an inch sign
   (entry 9).

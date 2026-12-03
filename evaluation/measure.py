@@ -362,7 +362,8 @@ def _line_up(
         if row.id in outcomes:
             continue
         # The tool read pieces of it at most: a stray mark split it, or it
-        # runs over a line break, or its marks are of a kind the tool skips.
+        # was left open at the end of a line and never joined, or its marks
+        # are of a kind the tool skips.
         wanted = _collapse(row.quotation)
         pieces = [
             (index, result)
