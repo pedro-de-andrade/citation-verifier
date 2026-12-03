@@ -7,6 +7,22 @@ This tool is a public rewrite of a checker first built inside a private knowledg
 project. Lessons carried over from there are marked as such. Nothing measured there is
 presented as a result of this repository.
 
+**How to read it.** An entry says what was decided, what was set aside and why, and,
+where it applies, its known limits and what `python -m evaluation` counted before and
+after. When a later entry changes or completes an earlier one, the earlier one points
+to it, in its text or in a line that begins "Added since".
+
+- Entries 1 to 5: the scope of the first version.
+- Entries 6 to 15: how a quotation is found, compared and reported, plus the license
+  (13) and the name (15).
+- Entries 16 to 19: how the tool is measured.
+- Entries 20 to 30: one rule for each difference that raised false alarms on the
+  labelled set.
+- Entries 31 to 33: why no quotation passes for being close enough, what still fails,
+  and the `bracketed` status.
+- Entry 34: how the README is kept equal to what the commands print.
+- Deferred, at the end: what is known and not done.
+
 ---
 
 ## 1. Sources are declared by whoever runs the check
@@ -55,8 +71,8 @@ surface here as false alarms.
 
 *2026-12-02*
 
-**Decision.** By default the tool reports and exits with status 0. With `--strict` it
-exits with status 1 when at least one quotation fails. Status 2 means the command could
+**Decision.** By default the tool reports and exits with code 0. With `--strict` it
+exits with code 1 when at least one quotation fails. Code 2 means the command could
 not run (bad arguments, unreadable file). Only `fail` blocks; `stitched`, `short` and
 `artifact` never do, and neither does `bracketed` (entry 33).
 
@@ -127,6 +143,12 @@ it in the source proves nothing, and not finding it proves nothing either.
 
 **Lesson carried over.** When a false alarm shows up, tune normalization. Never lower
 the threshold to make an alarm go away.
+
+**Added since.** Entry 10: a quotation is split at its omission marks, and each part
+is a fragment. A quotation is `short` when none of its fragments has 30 characters. A
+fragment that is too short next to one that is long enough is skipped, and the
+quotation is judged on the rest: the JSON counts it (`fragments_skipped`), and the
+text report does not show it.
 
 ## 8. Normalization: what is ignored and what is not
 
@@ -215,6 +237,9 @@ size of the text it covers. It is built only when a quotation fails, and then fo
 source. That suits sources of a few megabytes; a leaner layout waits for a measured
 need.
 
+**Added since.** Entry 31: the score helps a reviewer read a failure. It is never used
+to accept a quotation.
+
 ## 12. A page title is part of the source text
 
 *2026-12-02*
@@ -292,6 +317,11 @@ tells implementers to adjust for other uses; a checker has the opposite need.
   that ends right before a footnote number glued to the last word, `30` quoted from
   `30kg`, and `1.500` quoted from `1.500,00`. In each of them the report shows the
   whole piece next to the quotation.
+
+**Added since.** Entry 23 leaves a raised note number out of an HTML source, and entry
+32 counts the plain-text case that remains. Entry 24 keeps a word that a source divides
+at the end of a line in one piece. Entry 29 does the same for the groups of a number
+written with no mark between its thousands.
 
 ## 15. The project is called `citation-verifier`
 
@@ -417,6 +447,9 @@ test fails when the command prints anything else.
 the same commit, so "measured before and after" is a diff anyone can read. The report
 is plain ASCII, with no date, path or version in it: the same set gives the same bytes
 on any machine.
+
+**Added since.** Entry 34: the README shows parts of this report, and a test compares
+them with what the command prints.
 
 ## 20. A Markdown link is read as its text
 
@@ -855,6 +888,63 @@ documents. A fair clarification costs the reviewer one line.
 whose words the source has in that very place: the quotation was read without any of
 them.
 
+## 34. The README shows what the commands print, and a test compares the two
+
+*2026-12-03*
+
+**Decision.** In `README.md` every count and every piece of output stands in a block
+under the command that prints it. `tests/test_readme.py` reads the file, runs each of
+those commands and compares:
+
+- the lines shown must be lines the command prints, in the same order and next to each
+  other; a line of three dots marks where lines were left out;
+- a count written in the text (`4 of 94`, a percentage, a score) must stand in one of
+  those blocks;
+- every file the README links to and every entry it names must exist. The same goes
+  for `evaluation/README.md`, which states no count at all: the report is the place
+  for them.
+
+The same test keeps one wording for what is said in more than one place. The meaning
+of each status is written once, in `citation_verifier/verify.py`: the help text prints
+it, and the README and `evaluation/README.md` repeat it word for word. The README
+describes each option in the words of the help text. And the number a command hands
+back when it ends is called its exit code everywhere, entry 3 included, so that
+"status" names one thing: one of the six results of a quotation.
+
+**Why.** The README is the page most readers stop at, and the one nothing checked. It
+repeats counts of the pinned report (entry 19), and a copy goes stale the first time a
+rule moves a count. With the test, such a change fails `python -m pytest` until the
+README says the new count, in the same commit.
+
+Running the examples of a document as tests is an old practice: `doctest`, in the
+Python standard library, does it for Python sessions. This test does it for the
+commands a reader types.
+
+**Set aside.**
+
+- Generating the blocks: marks in the README, and a tool that rewrites what stands
+  between them. It needs one more tool and one more step to remember, and a check that
+  the file was regenerated would still be needed. The test is that check, and it
+  leaves the choice of which lines to show to whoever writes the page.
+- A README with no counts, only a pointer to the report. A reader with two minutes
+  would not see what was measured.
+- A table of results made for the README. No command prints it, so nothing could
+  compare it.
+- Pasting the help page whole. Its layout changes with the version of Python and the
+  width of the terminal, so the test compares its sentences, not its lines.
+
+**Known limits.**
+
+- The test compares what is shown, not what is said about it: a right count in a wrong
+  sentence passes, and so does a number written as a word.
+- The counts from before the rules come from the history
+  (`git show 3d5d41b:evaluation/report.txt`). In a copy with no history, such as a
+  downloaded archive or a shallow clone, that one block is skipped, and the test run
+  counts it as skipped. If the history is ever rewritten, the commit gets another name
+  and the test fails until the README names it.
+- What the README says without a count, such as what the tool does not read, is
+  covered by the tests of the tool and by the labelled set, not by this test.
+
 ---
 
 ## Deferred
@@ -867,6 +957,11 @@ now have examples in `evaluation/`: its report counts them under "by probe".
 - Internal citations (entry 4).
 - Quotations that wrap across lines; single quotation marks, guillemets, marks that
   open low (`„…“`), block quotes.
+- A quotation inside another quotation; a pair made of one straight and one curly
+  mark; a lone straight mark before a quotation on its line, such as an inch sign
+  (entry 9).
+- A fragment too short to check next to an omission mark: it is skipped, the JSON
+  counts it and the text report does not show it (entries 7 and 10).
 - A page header or footer that interrupts a sentence, and zero cents left out of an
   amount (entry 32).
 - Links that entry 20 does not read: reference-style (`[text][ref]`), with a bare word

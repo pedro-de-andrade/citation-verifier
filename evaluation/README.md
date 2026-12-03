@@ -5,14 +5,18 @@ answer key that says what a reviewer concludes about each quotation, and a comma
 that runs the tool on the set and compares the two.
 
 ```
-python -m evaluation            # the report
-python -m evaluation --details  # the report, plus one line per quotation
-python -m evaluation --save     # also rewrite report.txt
+python -m evaluation               # the report
+python -m evaluation --details     # the report, plus one line per quotation
+python -m evaluation --save        # also rewrite report.txt
+python -m evaluation --set FOLDER  # the report of another set, laid out like this one
 ```
 
 Run it from the root of the repository. The same set always gives the same report.
 `report.txt` is the pinned copy, and a test fails when the command prints anything
 else.
+
+The [README](../README.md#measured) of the repository shows the rates of that report
+and how to read them. This page explains the files behind them.
 
 Everything under `cases/` is sample text written for this repository. Some of the
 quotations are wrong on purpose.
@@ -47,19 +51,31 @@ quotations are wrong on purpose.
 
 ## What the tool said
 
-The report gives every quotation of the key one of seven outcomes.
+The report gives every quotation of the key one of seven outcomes. The first six are
+the statuses of the tool, in the words of its help text
+(`python -m citation_verifier --help`). The seventh exists only here.
 
 | Outcome | Meaning |
 |---|---|
-| `ok`, `bracketed`, `stitched`, `fail` | The tool read the quotation from mark to mark and judged it. `bracketed` is a quotation that passes once the words it adds in square brackets are set aside. The tool lists it for a reviewer. |
-| `short` | Read, and set aside as too short to check. |
-| `artifact` | Not read as one quotation. The tool reported an artifact on its line. |
-| `unseen` | Not read as one quotation, and nothing reported. |
+| `ok` | every fragment is in one source, in the order quoted |
+| `bracketed` | ok only without the words it adds in square brackets, which the source uses near the passage; listed for a reviewer |
+| `stitched` | every fragment is in the sources, but in different sources or in another order; listed for a reviewer |
+| `fail` | a fragment is in no source, or only by cutting a word or a number; listed with the closest passage |
+| `short` | nothing in it is long enough to check; counted, not judged |
+| `artifact` | quotation marks that did not pair; listed, not judged |
+| `unseen` | not read as one quotation; nothing reported |
+
+A fragment is a quotation, or each part of one that is split at its omission marks.
+
+A quotation of the key that the tool read from its opening mark to its closing mark
+takes the status the tool gave it. One that the tool did not read that way is `fail`
+when the tool failed a piece of it, `artifact` when the tool reported an artifact on
+one of its lines, and `unseen` otherwise.
 
 The tool judged a quotation "as the key" when it said `ok` or `bracketed` for a
 faithful one, `fail` for an altered or fabricated one, `stitched` for a stitched one,
 and anything but `fail` or `stitched` for text that is not a citation. A misattributed
 quotation never counts: the tool cannot know which source a document names.
 
-`DECISIONS.md`, entries 16 to 19, records why the set is built this way and what it
-cannot show. Entry 33 records why `bracketed` is counted apart.
+[DECISIONS.md](../DECISIONS.md), entries 16 to 19, records why the set is built this
+way and what it cannot show. Entry 33 records why `bracketed` is counted apart.
