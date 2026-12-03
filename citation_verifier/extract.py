@@ -22,10 +22,13 @@ _PAIR = re.compile(f'"([^"]*)"|{_OPEN}([^{_OPEN}{_CLOSE}]*){_CLOSE}')
 _MARK = re.compile(f'["{_OPEN}{_CLOSE}]')
 
 # Omission marks that join the fragments of a stitched quotation: three or more
-# dots or the one-character ellipsis, bare or inside brackets. The spaces
-# around a mark are left to normalization.
-_DOTS = r"(?:\.{3,}|\N{HORIZONTAL ELLIPSIS})"
+# dots, written together or set apart by single spaces (". . ."), or the
+# one-character ellipsis, bare or inside brackets. The spaces around a mark are
+# left to normalization.
+_DOTS = r"(?:\.(?:[ \N{NO-BREAK SPACE}]\.){2,}|\.{3,}|\N{HORIZONTAL ELLIPSIS})"
 _OMISSION = re.compile(rf"\[\s*{_DOTS}\s*\]|\(\s*{_DOTS}\s*\)|{_DOTS}")
+# How a stretch opens when it begins with an omission mark made of dots.
+_OPENS_WITH_DOTS = re.compile(r"\.[ \N{NO-BREAK SPACE}]?\.")
 
 _CLOSING = ",;:.!?)]}"
 _OPENING = "([{"
@@ -77,7 +80,7 @@ def _reads_like_a_gap(inner: str) -> bool:
     setting aside a real quotation is worse than judging a gap.
     """
     first, last = inner[0], inner[-1]
-    after_a_close = first.isspace() or (first in _CLOSING and not inner.startswith(".."))
+    after_a_close = first.isspace() or (first in _CLOSING and not _OPENS_WITH_DOTS.match(inner))
     before_an_open = last.isspace() or last in _OPENING
     return after_a_close and before_an_open
 

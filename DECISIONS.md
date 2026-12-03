@@ -591,6 +591,33 @@ that case and the one with the sign after the amount.
   still fails against a source that has no marker.
 - A bullet that is not a dash (`•`) left inside the marks is still read as text.
 
+## 26. Omission marks set apart by spaces split a quotation like the others
+
+*2026-12-02*
+
+**Decision.** Three or more dots with one space between them, `. . .`, are an
+omission mark, bare or in brackets, like `...` and `…` (entry 10). The space may be a
+no-break space.
+
+**Why.** Some style guides set the dots apart. Written that way, the mark was read as
+punctuation, the two fragments as one unbroken passage, and the quotation failed. The
+set has two quotations with this mark, one in each half: a faithful one
+(`procurement-review-12`) and an altered one (`release-memo-03`). Both failed, the
+second for a reason that had nothing to do with what is wrong with it.
+
+**Measured.** `python -m evaluation`, before and after: false alarms 11 → 10 of 94
+(tuning 6 → 6 of 46, held-out 5 → 4 of 48). Detection 73 → 72 of 96 (tuning 38 → 37
+of 49, held-out unchanged).
+
+**Trade-off accepted.** The detection lost is `release-memo-03`: its omission hides a
+condition, and every word it keeps is in the source, in order. Written with `...` it
+already passed. Whether an omission is fair is not something the tool judges (entries
+10 and 14), and the key counts that against detection (entry 17). Keeping the failure
+would mean keeping a false alarm to hold on to a detection made by accident.
+
+**Known limit.** Dots set two or more spaces apart, or with a thin space between
+them, are still read as punctuation.
+
 ---
 
 ## Deferred
@@ -602,7 +629,7 @@ now have examples in `evaluation/`: its report counts them under "by probe".
 - Reading the list of sources from the document itself.
 - Internal citations (entry 4).
 - Quotations that wrap across lines; single quotation marks, guillemets, marks that
-  open low (`„…“`), block quotes; spaced omission marks (`. . .`).
+  open low (`„…“`), block quotes.
 - Links that entry 20 does not read: reference-style (`[text][ref]`), with a bare word
   as the address, with the address in angle brackets. No example in `evaluation/` yet.
 - Struck text in an HTML source (`<del>`, `<s>`), and in Markdown across a line break

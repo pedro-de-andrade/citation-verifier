@@ -94,7 +94,10 @@ def test_a_real_quotation_is_never_set_aside_for_its_punctuation(inner):
 
 @pytest.mark.parametrize(
     "mark",
-    ["...", ELLIPSIS, "[...]", "(...)", f"[{ELLIPSIS}]", f"({ELLIPSIS})", "....", "[ ... ]"],
+    [
+        "...", ELLIPSIS, "[...]", "(...)", f"[{ELLIPSIS}]", f"({ELLIPSIS})", "....", "[ ... ]",
+        ". . .", ". . . .", "[. . .]", "( . . . )", ".\N{NO-BREAK SPACE}.\N{NO-BREAK SPACE}.",
+    ],
 )
 def test_every_omission_mark_splits_a_quotation(mark):
     text = (
@@ -108,6 +111,25 @@ def test_every_omission_mark_splits_a_quotation(mark):
         ],
         0,
     )
+
+
+@pytest.mark.parametrize(
+    "between",
+    [
+        pytest.param(". .", id="two-dots"),
+        pytest.param(".  .  .", id="dots-two-spaces-apart"),
+        pytest.param(". Then.", id="full-stops-of-short-sentences"),
+        pytest.param("A. B. C.", id="initials"),
+    ],
+)
+def test_dots_that_are_not_an_omission_mark_do_not_split(between):
+    text = f"claims are reimbursed in the next payroll run {between} at the rate on the receipt"
+    assert len(split_fragments(text, 30)[0]) == 1
+
+
+def test_a_quotation_that_opens_with_spaced_dots_is_not_taken_for_a_gap():
+    line = 'It says ". . . and is not accepted on its own (" and stops.'
+    assert extract_quotes(line) == [Quote(1, ". . . and is not accepted on its own (")]
 
 
 def test_short_fragments_are_left_out_and_counted():

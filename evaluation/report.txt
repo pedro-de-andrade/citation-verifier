@@ -14,13 +14,13 @@ THE SET
 WHAT THE TOOL SAID
   rows: the answer key; columns: the tool
   verdict         ok  stitched  fail  short  artifact  unseen  all
-  faithful        83         0    11      6         5       6  111
-  altered         12         0    53      5         3       2   75
+  faithful        84         0    10      6         5       6  111
+  altered         13         0    52      5         3       2   75
   fabricated       0         0    20      0         0       1   21
   stitched         0         8     0      0         0       0    8
   misattributed    2         0     0      0         0       0    2
   not-a-citation   0         0     4      3         0       0    7
-  all             97         8    88     14         8       9  224
+  all             99         8    86     14         8       9  224
   ok, stitched, fail: the tool read the quotation and judged it
   short: read, and set aside as too short to check
   artifact: not read as one quotation; an artifact reported on its line
@@ -34,11 +34,11 @@ JUDGED AS THE KEY
 
 RATES
   detection: wrong quotations (altered or fabricated) reported as fail
-    73 of 96 (76.0%) of all wrong quotations
-    73 of 85 (85.9%) of the wrong quotations the tool judged
+    72 of 96 (75.0%) of all wrong quotations
+    72 of 85 (84.7%) of the wrong quotations the tool judged
   false alarms: faithful quotations reported as fail or stitched
-    11 of 94 (11.7%) of the faithful quotations the tool judged
-    11 of 111 (9.9%) of all faithful quotations
+    10 of 94 (10.6%) of the faithful quotations the tool judged
+    10 of 111 (9.0%) of all faithful quotations
   not judged: quotations left as short, artifact or unseen
     31 of 224 (13.8%) of all quotations: short 14, artifact 8, unseen 9
     11 of 96 (11.5%) of the wrong quotations, 17 of 111 (15.3%) of the faithful ones
@@ -46,10 +46,10 @@ RATES
 BY PART
   the same rates, on the bases least favourable to the tool
                            tuning           held-out
-  detection      38 of 49 (77.6%)   35 of 47 (74.5%)
-  false alarms    6 of 46 (13.0%)    5 of 48 (10.4%)
+  detection      37 of 49 (75.5%)   35 of 47 (74.5%)
+  false alarms    6 of 46 (13.0%)     4 of 48 (8.3%)
   not judged    17 of 114 (14.9%)  14 of 110 (12.7%)
-  as the key    84 of 114 (73.7%)  83 of 110 (75.5%)
+  as the key    83 of 114 (72.8%)  84 of 110 (76.4%)
 
 BY PROBE
   what a quotation was built to test; "-" for none
@@ -79,7 +79,7 @@ BY PROBE
   short piece next to an omission mark        2           0  ok 2
   shorter than 30 characters                 14           3  short 14
   single quotation marks                      3           0  unseen 3
-  spaced omission marks                       2           1  fail 2
+  spaced omission marks                       2           1  ok 2
   stray mark on the line                      2           1  ok 1, artifact 1
   strikethrough in a Markdown source          2           2  ok 2
   table row quoted in one line                1           1  ok 1
@@ -87,7 +87,7 @@ BY PROBE
 
 WRONG QUOTATIONS BY KIND
   kind                rows  fail  ok  stitched  not judged
-  condition left out     1     1   0         0           0
+  condition left out     1     0   1         0           0
   cut inside a word      6     5   1         0           0
   inferred              10    10   0         0           0
   invented              11    10   0         0           1
@@ -102,16 +102,16 @@ WRONG QUOTATIONS BY KIND
   written out            3     3   0         0           0
 
 WHAT A FAIL POINTS AT
-  quotations reported as fail: 88
-    altered or fabricated  73
-    faithful               11
+  quotations reported as fail: 86
+    altered or fabricated  72
+    faithful               10
     stitched                0
     misattributed           0
     not-a-citation          4
   fail on text that is no quotation of the key: 0
 
 THE TOOL'S OWN COUNT
-  ok 97, stitched 8, fail 88, short 17, artifact 14
+  ok 99, stitched 8, fail 86, short 17, artifact 14
   what its report prints over the documents. It counts pairs of marks and
   lines set aside, which are not always quotations of the key.
   results that are no quotation of the key and no piece of one: 0

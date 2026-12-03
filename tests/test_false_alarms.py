@@ -61,6 +61,14 @@ def judge(name, source_text, quoted):
             "Late returns pause the card until the item is back\N{EM DASH}",
             id="dash-left-at-the-end",
         ),
+        pytest.param(
+            "rules.md",
+            "A loan may be renewed twice at the desk or online. The third renewal needs a note from "
+            "the desk. Late returns pause the card until the item is back.",
+            "A loan may be renewed twice at the desk or online . . . Late returns pause the card until the "
+            "item is back.",
+            id="omission-marks-set-apart-by-spaces",
+        ),
     ],
 )
 def test_a_faithful_quotation_passes(name, source_text, quoted):
@@ -105,6 +113,14 @@ def test_a_faithful_quotation_passes(name, source_text, quoted):
             "The closing balance of the petty cash account was 1.200,00 in March.",
             "The closing balance of the petty cash account was 1.200,00-",
             id="dash-that-may-be-a-minus-sign-after-an-amount",
+        ),
+        pytest.param(
+            "rules.md",
+            "A loan may be renewed twice at the desk or online. Late returns pause the card until the "
+            "item is back.",
+            "A loan may be renewed three times at the desk or online . . . Late returns pause the card "
+            "until the item is back.",
+            id="word-changed-next-to-spaced-omission-marks",
         ),
     ],
 )
