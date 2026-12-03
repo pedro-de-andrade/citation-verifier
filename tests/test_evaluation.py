@@ -69,7 +69,9 @@ def test_a_quotation_read_from_mark_to_mark_takes_the_status_the_tool_gave(tmp_p
     # key expects no verdict at all.
     assert [item.as_the_key for item in measurement.judged] == [True, True, False, True]
     assert measurement.outside == ()
-    assert measurement.tally == {"ok": 1, "stitched": 0, "fail": 1, "short": 2, "artifact": 0}
+    assert measurement.tally == {
+        "ok": 1, "bracketed": 0, "stitched": 0, "fail": 1, "short": 2, "artifact": 0,
+    }
 
 
 def test_a_quotation_that_runs_over_a_line_break_counts_as_an_artifact(tmp_path):
@@ -111,7 +113,9 @@ def test_a_piece_that_passes_does_not_stand_for_the_whole_quotation(tmp_path):
 
     # Two pairs of marks, no artifact: the tool read two pieces and neither failed.
     assert outcomes(folder) == ["unseen"]
-    assert measure(folder).tally == {"ok": 1, "stitched": 0, "fail": 0, "short": 1, "artifact": 0}
+    assert measure(folder).tally == {
+        "ok": 1, "bracketed": 0, "stitched": 0, "fail": 0, "short": 1, "artifact": 0,
+    }
 
 
 def test_a_quotation_is_never_taken_for_a_piece_of_its_neighbour(tmp_path):
@@ -157,7 +161,7 @@ def test_the_rates_are_counted_on_the_bases_least_favourable_to_the_tool(tmp_pat
     assert Rates.of(measure(folder).judged) == Rates(
         total=7, as_the_key=3,
         wrong=4, wrong_judged=2, wrong_fail=1,
-        faithful=3, faithful_judged=3, faithful_alarm=1,
+        faithful=3, faithful_judged=3, faithful_alarm=1, faithful_bracketed=0,
         short=1, artifact=0, unseen=1,
     )
     assert main(["--set", str(folder)]) == 0
@@ -186,6 +190,30 @@ def test_a_stitched_or_misattributed_quotation_is_counted_apart(tmp_path):
     # The tool cannot know which source the document names.
     assert [item.as_the_key for item in judged] == [True, False]
     assert Rates.of(judged).wrong == 0
+
+
+def test_a_bracketed_quotation_passes_and_is_counted_apart(tmp_path, capsys):
+    clarified = "A member may renew a loan [of a book] twice, unless another member has reserved the book."
+    turned = "Loans last twenty-one days for every [late] member of the library."
+    document = f'One "{clarified}" two "{turned}" three "{LOANS}"\n'
+    rows = [(1, clarified, "faithful"), (1, turned, "altered"), (1, LOANS, "faithful")]
+    folder = make_set(tmp_path, document, rows)
+
+    judged = measure(folder).judged
+    assert [item.outcome for item in judged] == ["bracketed", "bracketed", "ok"]
+    # It passes: what the key expects of a faithful quotation, and a miss on an altered one.
+    assert [item.as_the_key for item in judged] == [True, False, True]
+    rates = Rates.of(judged)
+    assert (rates.faithful_judged, rates.faithful_alarm, rates.faithful_bracketed) == (2, 0, 1)
+    assert (rates.wrong_judged, rates.wrong_fail) == (1, 0)
+
+    assert main(["--set", str(folder)]) == 0
+    out = capsys.readouterr().out
+    assert (
+        "  bracketed: faithful quotations that pass once their bracketed words are set aside\n"
+        "    1 of 2 (50.0%) of the faithful quotations the tool judged\n"
+    ) in out
+    assert "  ok 1, bracketed 2, stitched 0, fail 0, short 0, artifact 0" in out
 
 
 @pytest.mark.parametrize(
@@ -283,7 +311,7 @@ def test_the_shipped_key_covers_everything_the_tool_judged():
 
 def test_the_tool_counts_the_same_when_it_is_run_from_its_command_line(capsys, monkeypatch):
     monkeypatch.chdir(SHIPPED)
-    total = dict.fromkeys(("ok", "stitched", "fail", "short", "artifact"), 0)
+    total = dict.fromkeys(("ok", "bracketed", "stitched", "fail", "short", "artifact"), 0)
     for case in sorted(path for path in Path("cases").iterdir() if path.is_dir()):
         documents = sorted(path.as_posix() for path in case.iterdir() if path.is_file())
         assert tool([*documents, "--source", (case / "sources").as_posix(), "--json"]) == 0

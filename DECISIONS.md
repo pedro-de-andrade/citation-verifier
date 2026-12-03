@@ -58,7 +58,7 @@ surface here as false alarms.
 **Decision.** By default the tool reports and exits with status 0. With `--strict` it
 exits with status 1 when at least one quotation fails. Status 2 means the command could
 not run (bad arguments, unreadable file). Only `fail` blocks; `stitched`, `short` and
-`artifact` never do.
+`artifact` never do, and neither does `bracketed` (entry 33).
 
 **Set aside.** Always blocking. Never blocking.
 
@@ -403,6 +403,9 @@ claim more than the counts can.
 checks a document against every source it is given and cannot know which one the
 document names.
 
+**Added since.** Entry 33: a faithful quotation reported as `bracketed` passes, so it
+is no false alarm. The report counts it apart, right under that rate.
+
 ## 19. The report of the measurement is pinned in the repository
 
 *2026-12-02*
@@ -678,7 +681,8 @@ Portuguese counterparts.
   source uses it nearby.
 - A fair clarification whose word the source uses only farther away still fails, and
   so does one that holds a number (`[the 2023 survey]`).
-- The report does not tell an `ok` reached this way from any other.
+- The report did not tell an `ok` reached this way from any other. Since entry 33 it
+  does: such a quotation is reported as `bracketed`.
 - Without the added words the quotation must still be 30 characters long (entry 7).
   When it is not, it stays a `fail`.
 
@@ -795,6 +799,62 @@ a reader sees is the count that is left.
 `evaluation/report.txt` saved again in it: `git log -p evaluation/report.txt` shows
 the counts moving, one rule at a time.
 
+## 33. A quotation that passes without its bracketed words is `bracketed`, not `ok`
+
+*2026-12-03*
+
+**Decision.** A quotation that passes only with the words it adds in square brackets
+set aside (entry 28) gets a status of its own, `bracketed`. The summary counts it
+apart from `ok`. The report lists it, with the words that were set aside and the
+source that uses them:
+
+```
+python -m citation_verifier evaluation/cases/release/memo.md --source evaluation/cases/release/sources
+```
+
+```
+  BRACKETED line 7: "The [overtime] alert does not block the schedule."
+            found without [overtime], which evaluation/cases/release/sources/release-notes.md uses near the passage
+```
+
+The JSON carries the same words in `set_aside`. Like `stitched`, the status never
+blocks a run, with or without `--strict` (entry 3).
+
+**Why.** It is the one result in which the tool lets through words it did not find
+where the quotation puts them. It checks where they come from, not what they do to
+the sentence (entry 28): `[never]` passes when the source uses the word nearby. A
+reviewer settles that with one look, and only if the report says where to look.
+`stitched` already works this way (entry 10): the text is there, and something about
+it is left to a person. Other tools that report results keep such an outcome apart
+from a pass and from a failure. A test runner counts each outcome on its own
+(`passed`, `failed`, `skipped`, `xfailed` in pytest). SARIF, the interchange format
+for the results of analysis tools, has the kind `review` next to `pass` and `fail`.
+
+**Measured.** `python -m evaluation`, before and after: of the 105 quotations
+reported as `ok`, 2 are now `bracketed` (`release-memo-02`, tuning half;
+`survey-newsletter-10`, held-out half). The key calls both faithful. Judged as the
+key stays at 173 of 224 and detection at 72 of 96. False alarms stay at 4 of 94: that
+rate counts a faithful quotation reported as `fail` or `stitched` (entry 18), and a
+`bracketed` one passes. The report prints the 2 right under that rate. A reader who
+counts every line the tool lists as an alarm reads 6 of 94.
+
+**Set aside.**
+
+- Keeping the status `ok` and adding a line for it. No other `ok` has a line: the
+  report lists what a reviewer has to look at. An `OK` line there would read as a
+  mistake, and the one-line summary would still count the quotation as any other
+  `ok`.
+- Recording it only in the JSON. Whoever reads the report would not see it.
+- Counting it as a false alarm when the quotation is faithful. The tool says nothing
+  wrong about it: the quotation passes, and what the line says is true.
+
+**Trade-off accepted.** Every summary line carries one more count, zero for most
+documents. A fair clarification costs the reviewer one line.
+
+**Known limit.** The line lists every pair of brackets of the quotation, also one
+whose words the source has in that very place: the quotation was read without any of
+them.
+
 ---
 
 ## Deferred
@@ -817,7 +877,6 @@ now have examples in `evaluation/`: its report counts them under "by probe".
   line or a page footer, or by a soft hyphen. No example in `evaluation/` yet.
 - A currency sign after its amount, a currency written in letters, a percent sign
   after a space (entry 30). No example in `evaluation/` yet.
-- Saying in the report which `ok` results had bracketed words set aside (entry 28).
 - A list bullet that is not a dash (`•`) left at the edge of a quotation, inside the
   marks (entry 25). No example in `evaluation/` yet.
 - An option to ignore document lines that match a pattern (command lines, code).

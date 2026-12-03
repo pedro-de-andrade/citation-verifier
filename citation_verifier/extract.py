@@ -111,7 +111,8 @@ def split_added_words(text: str) -> tuple[str, list[str]]:
     """Take the words added in square brackets out of a quotation.
 
     Returns the quotation without them and what each pair of brackets held,
-    normalized. The list is empty when the quotation has no such brackets.
+    as it was written. The list is empty when the quotation has no such
+    brackets.
     """
-    added = [normalize(match.group(1)) for match in _ADDED.finditer(text)]
+    added = [" ".join(match.group(1).split()) for match in _ADDED.finditer(text)]
     return _ADDED.sub(" ", text), added

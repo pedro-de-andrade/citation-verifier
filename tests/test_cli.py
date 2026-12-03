@@ -29,7 +29,7 @@ def test_quickstart_report(capsys):
     assert main(QUICKSTART) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines == [
-        "examples/quickstart/summary.md: 6 quoted passages (ok 3, stitched 0, fail 2, short 1, artifact 0)",
+        "examples/quickstart/summary.md: 6 quoted passages (ok 3, bracketed 0, stitched 0, fail 2, short 1, artifact 0)",
         '  FAIL      line 15: "claims above 5,000 euros also require approval from the finance director"',
         "            not found: claims above 5 000 euros also require approval from the finance director",
         "            closest:   claims above 2 000 euros also require approval from the finance director",
@@ -57,8 +57,11 @@ def test_quickstart_json_carries_every_quotation(capsys):
     assert report["min_length"] == 30
     assert report["sources"] == ["examples/quickstart/policy.md"]
     [document] = report["documents"]
-    assert document["counts"] == {"quotes": 6, "ok": 3, "stitched": 0, "fail": 2, "short": 1, "artifact": 0}
+    assert document["counts"] == {
+        "quotes": 6, "ok": 3, "bracketed": 0, "stitched": 0, "fail": 2, "short": 1, "artifact": 0,
+    }
     assert [quote["status"] for quote in document["quotes"]] == ["ok", "ok", "ok", "fail", "fail", "short"]
+    assert not any("set_aside" in quote for quote in document["quotes"])
     altered, invented = document["quotes"][3], document["quotes"][4]
     assert altered["closest"] == {
         "source": "examples/quickstart/policy.md",
@@ -84,9 +87,9 @@ def test_portuguese_example_matches_across_accents_and_html(capsys):
 def test_summary_prints_one_line_per_document_and_a_total(capsys):
     assert main(["examples/quickstart/summary.md", "examples/quickstart/summary.md", *QUICKSTART[1:], "--summary"]) == 0
     assert capsys.readouterr().out.splitlines() == [
-        "examples/quickstart/summary.md: 6 quoted passages (ok 3, stitched 0, fail 2, short 1, artifact 0)",
-        "examples/quickstart/summary.md: 6 quoted passages (ok 3, stitched 0, fail 2, short 1, artifact 0)",
-        "TOTAL 2 documents: 12 quoted passages (ok 6, stitched 0, fail 4, short 2, artifact 0)",
+        "examples/quickstart/summary.md: 6 quoted passages (ok 3, bracketed 0, stitched 0, fail 2, short 1, artifact 0)",
+        "examples/quickstart/summary.md: 6 quoted passages (ok 3, bracketed 0, stitched 0, fail 2, short 1, artifact 0)",
+        "TOTAL 2 documents: 12 quoted passages (ok 6, bracketed 0, stitched 0, fail 4, short 2, artifact 0)",
     ]
 
 
@@ -99,9 +102,52 @@ def test_stitched_and_artifact_lines_are_listed(tmp_path, capsys):
     )
     assert main([str(document), "--source", "examples/quickstart/policy.md", "--strict"]) == 0
     out = capsys.readouterr().out
-    assert "(ok 0, stitched 1, fail 0, short 0, artifact 1)" in out
+    assert "(ok 0, bracketed 0, stitched 1, fail 0, short 0, artifact 1)" in out
     assert "fragments found in examples/quickstart/policy.md, but not in the order quoted" in out
     assert "  ARTIFACT  line 2: unpaired quotation mark:" in out
+
+
+def test_a_quotation_that_passes_without_its_bracketed_words_is_counted_and_listed(tmp_path, capsys):
+    document = tmp_path / "note.md"
+    document.write_text(
+        'Hotels are capped: "the nightly [hotel] rate must not exceed 180 euros, taxes included".\n'
+        'Late claims: "Claims [of employees] submitted after that period are paid only with written '
+        'approval [of the director]".\n',
+        encoding="utf-8",
+    )
+    arguments = [str(document), "--source", "examples/quickstart/policy.md"]
+
+    # It passes: the words outside the brackets are in the source, in one piece.
+    assert main([*arguments, "--strict"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[:3] == [
+        f"{document.as_posix()}: 2 quoted passages (ok 0, bracketed 2, stitched 0, fail 0, short 0, artifact 0)",
+        '  BRACKETED line 1: "the nightly [hotel] rate must not exceed 180 euros, taxes included"',
+        "            found without [hotel], which examples/quickstart/policy.md uses near the passage",
+    ]
+    # The quotation is shortened on its line; the words set aside are always shown in full.
+    assert lines[3].startswith('  BRACKETED line 2: "Claims [of employees] submitted') and lines[3].endswith('..."')
+    assert lines[4:] == [
+        "            found without [of employees] and [of the director], which examples/quickstart/policy.md "
+        "uses near the passage",
+    ]
+
+    assert main([*arguments, "--summary"]) == 0
+    assert "bracketed 2" in capsys.readouterr().out
+
+    status, report = run_json(capsys, arguments)
+    [first, second] = report["documents"][0]["quotes"]
+    assert first == {
+        "line": 1,
+        "text": "the nightly [hotel] rate must not exceed 180 euros, taxes included",
+        "status": "bracketed",
+        "fragments_checked": 1,
+        "fragments_skipped": 0,
+        "found_in": ["examples/quickstart/policy.md"],
+        "set_aside": ["hotel"],
+    }
+    assert (second["status"], second["set_aside"]) == ("bracketed", ["of employees", "of the director"])
+    assert report["documents"][0]["counts"]["bracketed"] == 2
 
 
 def test_a_stitched_failure_says_how_many_fragments_are_missing(tmp_path, capsys):
@@ -139,7 +185,7 @@ def test_the_minimum_length_is_an_option(capsys):
     status, report = run_json(capsys, [*QUICKSTART, "--min-length", "9"])
     assert report["min_length"] == 9
     assert report["documents"][0]["counts"] == {
-        "quotes": 6, "ok": 4, "stitched": 0, "fail": 2, "short": 0, "artifact": 0,
+        "quotes": 6, "ok": 4, "bracketed": 0, "stitched": 0, "fail": 2, "short": 0, "artifact": 0,
     }
 
 

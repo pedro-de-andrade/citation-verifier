@@ -20,6 +20,7 @@ from citation_verifier.sources import (
 )
 from citation_verifier.verify import (
     ARTIFACT,
+    BRACKETED,
     DEFAULT_MIN_LENGTH,
     FAIL,
     OK,
@@ -38,13 +39,16 @@ VERDICTS = ("faithful", "altered", "fabricated", "stitched", "misattributed", "n
 WRONG = ("altered", "fabricated")
 PARTS = ("tuning", "held-out")
 
-# What the tool said about one quotation of the key. The first four are its own
+# What the tool said about one quotation of the key. The first five are its own
 # statuses for a quotation it read from mark to mark. The last two are for a
 # quotation it did not read as one: ARTIFACT when it reported an artifact on a
 # line of the quotation, UNSEEN when it reported nothing at all.
 UNSEEN = "unseen"
-OUTCOMES = (OK, STITCHED, FAIL, SHORT, ARTIFACT, UNSEEN)
-JUDGED = (OK, STITCHED, FAIL)
+OUTCOMES = (OK, BRACKETED, STITCHED, FAIL, SHORT, ARTIFACT, UNSEEN)
+JUDGED = (OK, BRACKETED, STITCHED, FAIL)
+# The two ways the tool lets a quotation pass. The second one lists it for a
+# reviewer: the words it adds in square brackets were set aside, not compared.
+PASSED = (OK, BRACKETED)
 
 KEY_FILE = "answer_key.csv"
 SECOND_REVIEW_FILE = "second_review.csv"
@@ -102,7 +106,7 @@ class Judged:
         """
         verdict = self.row.verdict
         if verdict == "faithful":
-            return self.outcome == OK
+            return self.outcome in PASSED
         if verdict in WRONG:
             return self.outcome == FAIL
         if verdict == "stitched":
@@ -124,6 +128,7 @@ class Rates:
     faithful: int
     faithful_judged: int
     faithful_alarm: int
+    faithful_bracketed: int
     short: int
     artifact: int
     unseen: int
@@ -148,6 +153,8 @@ class Rates:
             faithful_judged=sum(item.outcome in JUDGED for item in faithful),
             # A faithful quotation reported as stitched is a false warning too.
             faithful_alarm=sum(item.outcome in (FAIL, STITCHED) for item in faithful),
+            # One reported as bracketed passes, and is listed all the same: counted apart.
+            faithful_bracketed=sum(item.outcome == BRACKETED for item in faithful),
             short=outcomes[SHORT],
             artifact=outcomes[ARTIFACT],
             unseen=outcomes[UNSEEN],
@@ -463,7 +470,8 @@ def render(measurement: Measurement, details: bool = False) -> list[str]:
     table.append(["all", *(counts[outcome] for outcome in OUTCOMES), len(judged)])
     lines += _table(table)
     lines += [
-        "  ok, stitched, fail: the tool read the quotation and judged it",
+        "  ok, bracketed, stitched, fail: the tool read the quotation and judged it",
+        "  bracketed: it passes once the words it adds in square brackets are set aside",
         "  short: read, and set aside as too short to check",
         "  artifact: not read as one quotation; an artifact reported on its line",
         "  unseen: not read as one quotation; nothing reported",
@@ -473,9 +481,9 @@ def render(measurement: Measurement, details: bool = False) -> list[str]:
         "",
         "JUDGED AS THE KEY",
         f"  {_share(rates.as_the_key, rates.total)}",
-        "  faithful as ok; altered and fabricated as fail; stitched as stitched;",
-        "  not-a-citation as anything but fail or stitched. A misattributed quotation",
-        "  never counts: the tool cannot know which source a document names.",
+        "  faithful as ok or bracketed; altered and fabricated as fail; stitched as",
+        "  stitched; not-a-citation as anything but fail or stitched. A misattributed",
+        "  quotation never counts: the tool cannot know which source a document names.",
     ]
 
     lines += [
@@ -494,6 +502,11 @@ def render(measurement: Measurement, details: bool = False) -> list[str]:
             f"    none in {rates.faithful_judged} supports \"below {limit:.1f}%\" (3 in "
             f"{rates.faithful_judged}), not \"never\""
         )
+    lines += [
+        "  bracketed: faithful quotations that pass once their bracketed words are set aside",
+        f"    {_share(rates.faithful_bracketed, rates.faithful_judged)} of the faithful quotations the tool judged",
+        "    no false alarm, since they pass; the tool still lists each one for a reviewer",
+    ]
     wrong_left = rates.wrong - rates.wrong_judged
     faithful_left = rates.faithful - rates.faithful_judged
     lines += [
@@ -511,6 +524,7 @@ def render(measurement: Measurement, details: bool = False) -> list[str]:
             ["", *PARTS],
             ["detection", *(_share(part.wrong_fail, part.wrong) for part in by_part)],
             ["false alarms", *(_share(part.faithful_alarm, part.faithful_judged) for part in by_part)],
+            ["bracketed", *(_share(part.faithful_bracketed, part.faithful_judged) for part in by_part)],
             ["not judged", *(_share(part.not_judged, part.total) for part in by_part)],
             ["as the key", *(_share(part.as_the_key, part.total) for part in by_part)],
         ]
@@ -526,13 +540,15 @@ def render(measurement: Measurement, details: bool = False) -> list[str]:
     lines += _table(table, left=(0, 3))
 
     lines += ["", "WRONG QUOTATIONS BY KIND"]
-    table = [["kind", "rows", FAIL, OK, STITCHED, "not judged"]]
+    table = [["kind", "rows", FAIL, OK, BRACKETED, STITCHED, "not judged"]]
     wrong = [item for item in judged if item.row.verdict in WRONG]
     for kind in sorted({item.row.kind for item in wrong}):
         counts = Counter(item.outcome for item in wrong if item.row.kind == kind)
         total = sum(counts.values())
         left = total - sum(counts[outcome] for outcome in JUDGED)
-        table.append([kind, total, counts[FAIL], counts[OK], counts[STITCHED], left])
+        table.append(
+            [kind, total, counts[FAIL], counts[OK], counts[BRACKETED], counts[STITCHED], left]
+        )
     lines += _table(table)
 
     failed = Counter(item.row.verdict for item in judged if item.outcome == FAIL)

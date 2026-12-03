@@ -47,19 +47,19 @@ quotations are wrong on purpose.
 
 ## What the tool said
 
-The report gives every quotation of the key one of six outcomes.
+The report gives every quotation of the key one of seven outcomes.
 
 | Outcome | Meaning |
 |---|---|
-| `ok`, `stitched`, `fail` | The tool read the quotation from mark to mark and judged it. |
+| `ok`, `bracketed`, `stitched`, `fail` | The tool read the quotation from mark to mark and judged it. `bracketed` is a quotation that passes once the words it adds in square brackets are set aside. The tool lists it for a reviewer. |
 | `short` | Read, and set aside as too short to check. |
 | `artifact` | Not read as one quotation. The tool reported an artifact on its line. |
 | `unseen` | Not read as one quotation, and nothing reported. |
 
-The tool judged a quotation "as the key" when it said `ok` for a faithful one, `fail`
-for an altered or fabricated one, `stitched` for a stitched one, and anything but
-`fail` or `stitched` for text that is not a citation. A misattributed quotation never
-counts: the tool cannot know which source a document names.
+The tool judged a quotation "as the key" when it said `ok` or `bracketed` for a
+faithful one, `fail` for an altered or fabricated one, `stitched` for a stitched one,
+and anything but `fail` or `stitched` for text that is not a citation. A misattributed
+quotation never counts: the tool cannot know which source a document names.
 
 `DECISIONS.md`, entries 16 to 19, records why the set is built this way and what it
-cannot show.
+cannot show. Entry 33 records why `bracketed` is counted apart.

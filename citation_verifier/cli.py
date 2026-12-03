@@ -12,6 +12,7 @@ from . import __version__
 from .sources import InputError, Source, collect_source_paths, read_text
 from .verify import (
     ARTIFACT,
+    BRACKETED,
     DEFAULT_MIN_LENGTH,
     FAIL,
     STATUSES,
@@ -193,6 +194,11 @@ def _details(result: Result) -> list[str]:
                 where += " (the quotation begins or ends inside a word or a number)"
             lines.append(f"{_INDENT}           {where}")
         return lines
+    if result.status == BRACKETED:
+        # The words in brackets were not compared: the reviewer reads them here.
+        without = _listed([f"[{added}]" for added in result.set_aside])
+        where = f"found without {without}, which {result.found_in[0]} uses near the passage"
+        return [label + quoted, _INDENT + where]
     if result.status == STITCHED:
         if len(result.found_in) == 1:
             where = f"fragments found in {result.found_in[0]}, but not in the order quoted"
@@ -202,6 +208,13 @@ def _details(result: Result) -> list[str]:
     if result.status == ARTIFACT:
         return [f"{label}line {result.line}: {result.reason}: {_shorten(result.text)}"]
     return []
+
+
+def _listed(items: Sequence[str]) -> str:
+    """Return the items as "a", "a and b" or "a, b and c"."""
+    if len(items) < 2:
+        return "".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
 
 
 def _shorten(text: str) -> str:

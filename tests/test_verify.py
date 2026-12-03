@@ -2,7 +2,7 @@
 
 from citation_verifier import Source, check_document
 from citation_verifier.extract import UNPAIRED_MARK
-from citation_verifier.verify import ARTIFACT, FAIL, OK, SHORT, STITCHED, count_statuses
+from citation_verifier.verify import ARTIFACT, BRACKETED, FAIL, OK, SHORT, STITCHED, count_statuses
 
 # Written by name: a curly mark and a straight one are easy to confuse on screen.
 OPEN, CLOSE = "\N{LEFT DOUBLE QUOTATION MARK}", "\N{RIGHT DOUBLE QUOTATION MARK}"
@@ -117,4 +117,6 @@ def test_counts_cover_every_status_in_a_fixed_order():
         'Then "Members may borrow up to ten items at a time" and an open "mark.\n'
     )
     counts = count_statuses(check_document(document, [RULES, FEES]))
-    assert list(counts.items()) == [(OK, 1), (STITCHED, 0), (FAIL, 1), (SHORT, 1), (ARTIFACT, 1)]
+    assert list(counts.items()) == [
+        (OK, 1), (BRACKETED, 0), (STITCHED, 0), (FAIL, 1), (SHORT, 1), (ARTIFACT, 1),
+    ]

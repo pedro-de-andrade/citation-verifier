@@ -8,6 +8,7 @@ from typing import Iterable, Sequence
 
 from .closest import Closest, closest_passage
 from .extract import Quote, extract_quotes, split_added_words, split_fragments
+from .normalize import normalize
 from .sources import Source
 
 # Below this many characters a quoted string is a term or a label, not a
@@ -24,11 +25,12 @@ MIN_ADDED_WORD = 4
 _WORD = re.compile(r"[^\W\d_]+")
 
 OK = "ok"  # every fragment found in one source, in the order quoted
+BRACKETED = "bracketed"  # the same, but only with the words added in square brackets set aside
 STITCHED = "stitched"  # every fragment found, but scattered: other sources or another order
 FAIL = "fail"  # at least one fragment found nowhere, or only by cutting a word or a number
 SHORT = "short"  # nothing long enough to check; counted, not judged
 ARTIFACT = "artifact"  # quotation marks that did not pair; counted, not judged
-STATUSES = (OK, STITCHED, FAIL, SHORT, ARTIFACT)
+STATUSES = (OK, BRACKETED, STITCHED, FAIL, SHORT, ARTIFACT)
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,8 @@ class Result:
     text: str
     status: str
     found_in: tuple[str, ...] = ()
+    # What each pair of square brackets held, when the quotation was judged without them.
+    set_aside: tuple[str, ...] = ()
     fragments_checked: int = 0
     fragments_skipped: int = 0
     fragments_missing: int = 0
@@ -49,11 +53,13 @@ class Result:
     def to_dict(self) -> dict:
         """Return the fields that mean something for this status."""
         data: dict = {"line": self.line, "text": self.text, "status": self.status}
-        if self.status in (OK, STITCHED, FAIL):
+        if self.status in (OK, BRACKETED, STITCHED, FAIL):
             data["fragments_checked"] = self.fragments_checked
             data["fragments_skipped"] = self.fragments_skipped
-        if self.status in (OK, STITCHED):
+        if self.status in (OK, BRACKETED, STITCHED):
             data["found_in"] = list(self.found_in)
+        if self.status == BRACKETED:
+            data["set_aside"] = list(self.set_aside)
         if self.status == FAIL:
             data["fragments_missing"] = self.fragments_missing
             data["not_found"] = self.not_found
@@ -133,9 +139,13 @@ def _judge_without_added_words(
     added word close to the passage: a clarification names something the
     source is talking about there. None when the quotation has no such
     brackets, or does not pass this way.
+
+    A quotation that passes this way is ``bracketed``, not ``ok``: the added
+    words were never compared, and only a reader can say what they do to the
+    sentence. The result carries them so that the report can show them.
     """
     bare, added = split_added_words(quote.text)
-    words = [_WORD.findall(inside) for inside in added]
+    words = [_WORD.findall(normalize(inside)) for inside in added]
     if not words or not all(_may_be_set_aside(inside) for inside in words):
         return None
     fragments, skipped = split_fragments(bare, min_length)
@@ -147,8 +157,9 @@ def _judge_without_added_words(
             return Result(
                 quote.line,
                 quote.text,
-                OK,
+                BRACKETED,
                 found_in=(source.name,),
+                set_aside=tuple(added),
                 fragments_checked=len(fragments),
                 fragments_skipped=skipped,
             )
