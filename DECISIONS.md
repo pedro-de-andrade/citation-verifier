@@ -27,6 +27,9 @@ to it, in its text or in a line that begins "Added since".
 - Entry 38: words in square brackets next to an omission mark.
 - Entries 39 to 44: how the tool is installed, on which versions of Python and on
   which systems its tests run on every change, and how the repository goes public.
+- Entries 45 to 47: what a reading of the whole project found before it was
+  published: how the repository was written and who labelled the set, behaviours
+  that no page described, and behaviours that no test held.
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -72,6 +75,9 @@ fail. PDF extraction needs a third-party library and loses text in ways that wou
 surface here as false alarms.
 
 **Known limits.** UTF-8 only. Text that exists only inside an image cannot match.
+
+**Added since.** Entry 46: the file is read as text and nothing is rendered, so text
+that a page hides from its reader is read like the rest.
 
 ## 3. A failed quotation is reported by default and blocks only with `--strict`
 
@@ -250,7 +256,8 @@ source. That suits sources of a few megabytes; a leaner layout waits for a measu
 need.
 
 **Added since.** Entry 31: the score helps a reviewer read a failure. It is never used
-to accept a quotation.
+to accept a quotation. Entry 46: finding the closest passage takes time that grows
+with the square of the length of the quotation.
 
 ## 12. A page title is part of the source text
 
@@ -333,7 +340,8 @@ tells implementers to adjust for other uses; a checker has the opposite need.
 **Added since.** Entry 23 leaves a raised note number out of an HTML source, and entry
 32 counts the plain-text case that remains. Entry 24 keeps a word that a source divides
 at the end of a line in one piece. Entry 29 does the same for the groups of a number
-written with no mark between its thousands.
+written with no mark between its thousands. Entry 46 records what the rule does not
+hold together: a number and a sign next to it, such as the minus of `-5`.
 
 ## 15. The project is called `citation-verifier`
 
@@ -387,14 +395,17 @@ would have to be publishable, and somebody would still have to write the key.
 - The set is constructed. Its author chose the difficulties that go in, and wrote the
   documents, the sources and the key. The counts describe the tool on this set. They
   are not an estimate for other texts.
-- The second labelling was made by a language model, not by a second person.
+- The second labelling was made by a language model, not by a second person. Neither
+  was the first: entry 45 says who wrote the set.
 - Half of the documents are marked `held-out`: a rule is written against the other
   half and then counted on both. That half is not blind, since one author wrote both
   halves knowing the difficulties. It shows only that a rule written for one sentence
   also holds for another.
 
 **Added since.** Entry 35: a verdict that the two labellings dispute is read against
-the tool, whatever the adjudication decided. Two labels changed that way.
+the tool, whatever the adjudication decided. Two labels changed that way. Entry 45:
+the set and its key were written by a language model, in a session directed by the
+author of the repository, so both labellings come from a model.
 
 ## 17. What the key calls faithful: the same words, however they are typeset
 
@@ -652,6 +663,10 @@ that case and the one with the sign after the amount.
   still fails against a source that has no marker.
 - A bullet that is not a dash (`•`) left inside the marks is still read as text.
 
+**Added since.** Entry 46: this rule is about the dash that the quotation brings. A
+quotation that begins right after the minus sign of the source, `5 degrees` against
+`-5 degrees`, still passes.
+
 ## 26. Omission marks set apart by spaces split a quotation like the others
 
 *2026-12-02*
@@ -775,6 +790,10 @@ takes none away.
 - `1 240` written as two numbers is the same text as `1240` (entry 14).
 - The report prints a passage the way it is compared: a year in a failed quotation
   shows as `2 023`.
+
+**Added since.** Entry 46: the README now lists the first of these limits, and says
+which marks it covers. A slash and a hyphen between two digits are kept as they are
+(entry 14).
 
 ## 30. The space between a currency sign and its amount is not compared
 
@@ -1045,6 +1064,10 @@ one.
 - If a later rule changes what the tool says about a disputed quotation, the test
   fails until that label is read again.
 
+**Added since.** Entry 45: "the author of the set" is a language model at work in a
+session directed by the author of the repository. The dispute this entry settles is
+between two runs of a model.
+
 ## 36. Once a quotation is long enough to judge, every fragment of it has to be found
 
 *2026-12-03*
@@ -1174,6 +1197,10 @@ source, or what the sentence around them makes of them, and the README says so u
 - Seeing the second group would take another kind of check: reading the sentence
   around the quotation, or saying where in the source the words stand. The second one
   is in the list below, as the line number of a match.
+
+**Added since.** Entry 46: a reading of the whole project added a third list, of
+quotations that pass because of a sign or a mark next to a number. The same test file
+holds them.
 
 ## 38. A stitched quotation is read again without its bracketed words, like a failed one
 
@@ -1367,10 +1394,10 @@ also why 3.8 to 3.10 are not promised. The similar tools that were looked at ask
   not what it found. What it found is on the page of the workflow, run by run.
 - "Python 3.11" is not one program. Once a version gets security fixes only,
   python.org stops publishing installers for it. The Windows and macOS machines of
-  GitHub Actions then stay on its last installer, 3.11.9 and 3.12.10 on that day,
-  while the Linux machines get every later release. The HTML parser of the standard
-  library, which reads the HTML sources (entry 2), changed in releases after those
-  two.
+  GitHub Actions then stay on its last installer, while the Linux machines get every
+  later release: on that day 3.11.9 against 3.11.18, and 3.12.10 against 3.12.16. The
+  HTML parser of the standard library, which reads the HTML sources (entry 2), changed
+  in releases of 3.11 that came after 3.11.9.
 - The list moves once a year, when a version comes out and another reaches its end of
   life. Nothing reminds anybody: the test checks that the three files agree, not that
   they are up to date.
@@ -1507,6 +1534,189 @@ Windows only, and the workflow has to run in any case.
 works only for whoever has access to it, and the jobs draw on the compute included in
 the account (entry 42).
 
+## 45. The README says how the repository was written, and who labelled the set
+
+*2026-12-03*
+
+**Decision.** The README says that the repository was written with an AI coding
+assistant, in working sessions directed by its author: the code, the tests, the
+sample texts, the pages and this log. The author set the scope, took the decisions
+recorded here and asked for each commit.
+
+The pages about the measurement say the same of the labelled set. Its documents, its
+sources and its key were written in one of those sessions: "the author of the set",
+in entries 16 and 35, is a language model at work in it. The second labelling was
+made by a separate run of a model, which was given only the guide, the documents, the
+sources and the list of quotations. The quotations on which the two labellings agree
+are the agreement of two runs of a model. No person has labelled the set
+independently.
+
+**Why.** Entry 16 said that the second labelling "was made by a language model, not by
+a second person". Next to that sentence the author of the set reads as a person, and
+the agreement as a person checked by a model. It is less than that. Two runs of a
+model can share a blind spot that a person does not have, and a reader who weighs the
+counts has to know which of the two it is.
+
+How the code was written is a fact of the same kind. A tool that checks text written
+by AI will be read by people who ask who wrote the tool. The repository already shows
+part of the answer: its ignore file lists the working files of an AI assistant, and
+its history is a few days long. Said in the README, it is a statement. Left for the
+reader to find, it is an omission.
+
+**Set aside.**
+
+- Leaving both unsaid, for the reason above.
+- Naming the assistant and its model. The name would go stale with the next version,
+  and what a reader needs is how the work was divided: who wrote, and who decided.
+- Waiting for a person to label the set before publishing. It is what the set lacks,
+  and it is on the list at the end. Until then the counts can be read for what they
+  are, as long as the page says what they are.
+
+**Known limits.**
+
+- Both labellings come from language models. Their agreement shows that the labelling
+  guide can be applied the same way twice. It does not show that a person would apply
+  it that way.
+- No test can check this entry. It is a statement of the author of the repository.
+
+## 46. What a reading of the whole project found: three kinds of quotation that pass, and a slow one
+
+*2026-12-03*
+
+**Decision.** Before the repository was published, the whole of it was read again and
+probed with texts written for that: quotations copied and altered at random, input
+that is not well formed, large files, and defects planted in the code one at a time
+(entry 47). Four of the findings are behaviours of the tool that no page described.
+None of them gets a rule now. Each one is written down, here and in the README, and
+the first three have examples in the tests.
+
+- **A sign next to the number at the edge of a quotation.** A quotation that begins
+  right after a sign, or ends right before one, has its words in the source:
+  `5 degrees` passes against `-5 degrees`, `$250` against `-$250`, `1,200.00` against
+  `1,200.00-`, and a number against the same number followed by a percent sign. The
+  same holds after `+`, `<` and `~`. Inside a quotation the sign is compared, and a
+  quotation that adds a minus sign fails (entry 25).
+- **One mark between two digits read as another.** A point, a comma, a colon, a
+  semicolon, an apostrophe and a space between two digits are compared alike: `1.5`
+  passes against `1:5`, and `1.000 mg` against `1,000 mg`. Entry 29 lists this as a
+  limit of its own rule; the README did not.
+- **Text that an HTML page hides from its reader.** A block with the `hidden`
+  attribute, one hidden by a style, and the content of `<noscript>` and `<template>`
+  are read like the rest of the page. Comments, scripts, style sheets and the text of
+  attributes are not read.
+- **A very long quotation that fails.** Finding the closest passage (entry 11) ends
+  with a comparison character by character, which gives the score. The time of that
+  comparison grows with the square of the length of the quotation.
+
+**Why.** Each of these changes what a reader may take `ok` to mean, or how long the
+command takes, and none was on a page.
+
+The first is the mirror of entry 25. That entry keeps a dash that touches a number,
+because dropping it "would let a changed sign pass", and so it covers the quotation
+that adds a sign. The quotation that leaves the sign of the source out, by beginning
+right after it, was not covered, and nobody had written that down.
+
+None gets a rule now because a rule changes what passes. In this log a rule comes
+from an example of the labelled set, with what `python -m evaluation` counts before
+and after (entries 20 to 30). The set is closed (entry 16) and has no example of
+these, so a rule written today would be measured on nothing. They are on the list at
+the end, next to the second batch of the set that would measure them.
+
+**Set aside.**
+
+- A rule for the sign: counting a sign as part of the number it touches, the way
+  entry 14 counts the marks inside a number. It would have to tell a minus sign from
+  a dash between two clauses, which the compared text writes the same way. It would
+  also have to say whether a currency sign and a percent sign belong to the number:
+  `tests/test_whole_words.py` has kept `15` from `15%` and `250` from `US$250` as
+  cuts between words since entry 14.
+- Leaving out what a page marks as hidden. The `hidden` attribute can be read from
+  the tag. A style sheet or a script that hides text cannot, without rendering the
+  page, and a rule that sees one and not the other would promise more than it does.
+- A bound on that time: above some length, the closest passage printed without its
+  score, since the score is the slow step. The standard library does as much with the
+  same comparison: `unittest` shows no differences between two texts when one of them
+  has more than 65,536 characters. It would change what the report prints for such a
+  failure, and a quotation of that size takes a line of thousands of words between
+  two quotation marks. It waits on the list at the end.
+
+**How it was checked.** `tests/test_outside_the_set.py` keeps eight quotations that
+pass by a sign at their edge, the same sign compared inside a quotation, and three
+quotations that pass by a mark between two digits. `tests/test_sources.py` keeps what
+is read from a page and what is not. The time was taken once, on the machine the tool
+was written on, by a script that is not in the repository: about a second for a
+failed quotation of a thousand words, half a minute for five thousand, eight minutes
+for twenty thousand. Nearly all of it went into the comparison that gives the score.
+
+**Known limits.**
+
+- The list is what one reading found. It does not show that nothing else passes.
+- No test holds that time. The tests that give a long input five seconds each guard
+  a step that was made to read its input once. This step is slow by the nature of the
+  comparison.
+
+## 47. Defects are planted in the code to find what no test holds
+
+*2026-12-03*
+
+**Decision.** In the same reading (entry 46) the code of the tool was changed in one
+place at a time: a comparison turned around, a number raised by one, a condition
+negated. The tests ran after each change. A change that no test notices marks a
+behaviour that nothing holds. Those were read one by one, and the ones that change
+what a user sees got a test:
+
+- a number of six or nine digits with no mark is grouped in threes from the right
+  (entry 29);
+- the command stops with a usage error when no source is given;
+- the report is written as UTF-8 where the system would write another encoding, as
+  text and as JSON;
+- the closest passage (entry 11): the place with most runs of words in common is
+  among the few that are compared, a quotation that agrees with the source only at
+  its end is lined up from there, the last words of a source are looked at, and the
+  score of a long passage counts every character;
+- two exact lines: the lowest minimum length is 1, and a raised number is a note mark
+  after a word of three letters and an exponent after one of two (entry 23);
+- the word that a quotation cut is shown whole next to it, however many letters were
+  cut (entry 14);
+- a quotation mark with no partner is listed where it is the first character of its
+  line, which is what a quotation that goes on to the next line leaves (entry 9).
+
+One message changed on the way. A document that does not exist was reported in the
+words of the operating system (`No such file or directory`), and a source that does
+not exist in the words of the tool (`no such file or folder`). The first now reads
+`no such file`: a document is a file, never a folder.
+
+**Why.** A test says what the tool does where somebody thought to ask. Planting a
+defect asks from the other side: which line could be wrong while every test passes.
+The practice is known as mutation testing. It found what reading the tests had not:
+the vote that ranks the candidates for the closest passage could be counted
+backwards, and nothing failed.
+
+**Set aside.**
+
+- A test for every change that went unnoticed. Most of the rest change nothing a user
+  sees: the width of the help text, a constant that bounds a search, a marker used
+  inside the normalization.
+- Keeping the script in the repository and running it in the workflow. It rewrites
+  the code of the tool and runs the whole suite hundreds of times. The tools made for
+  this are third-party packages, and the tests need pytest and nothing else.
+
+**Measured.** `python -m evaluation` prints the same report: no rule changed. The
+planted defects were counted by a script that is not in the repository. Of 390, the
+tests noticed 330 before the tests of this entry and 347 after. The 43 that remain
+were read one by one. Most change nothing: a search that reaches the same answer by a
+longer way, votes that are all counted from another number, a marker used inside the
+normalization. Three change how the help text and the JSON are laid out. The rest
+move a limit where no example sits, such as a quotation of exactly 100 characters or
+the distance within which an added word counts as near, or take an input built for
+the purpose: a tie between two passages, a closing tag that was never opened.
+
+**Known limits.**
+
+- One defect at a time, of a few simple kinds. Two that cancel each other, or a
+  behaviour that is missing altogether, are not found this way.
+- The counts above cannot be run again from the repository.
+
 ---
 
 ## Deferred
@@ -1542,12 +1752,23 @@ now have examples in `evaluation/`: its report counts them under "by probe".
   (entry 14).
 - Word boundaries in writing systems without capital letters that do separate words
   with spaces (Arabic, Hebrew, Devanagari, Hangul).
-- A second batch of the labelled set for the kinds of wrong quotation that entry 37
-  lists, written and labelled by someone who has not seen what the tool says about
-  them.
+- A second batch of the labelled set for the kinds of wrong quotation that entries 37
+  and 46 list, written and labelled by someone who has not seen what the tool says
+  about them.
+- A labelling of the set by a person who has seen neither the key nor what the tool
+  says (entry 45).
+- A sign next to a number just outside a quotation: counting it as part of the
+  number, as entry 14 does for the marks inside one (entry 46).
+- Telling one mark between two digits from another, such as a ratio from a decimal
+  (entries 29 and 46).
+- Leaving out the text that an HTML source marks as hidden (entry 46).
+- For a very long quotation that fails, the closest passage without its score, which
+  is the slow step (entry 46).
 - Publishing on PyPI under the same name, by trusted publishing from the repository,
   once it is public and the workflow passes (entry 39). With it: what a source archive
   of the package holds (entry 40), and numbered releases, so that an install can name
   a version and not the latest commit.
 - Running the workflow on a schedule too, so that a new release of Python or of pytest
   that breaks a test shows up without a push (entry 42).
+- A linter and a type checker, run by the workflow next to the tests. Both are
+  third-party tools, and neither is part of the project yet.

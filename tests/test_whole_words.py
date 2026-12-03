@@ -164,6 +164,21 @@ def test_the_closest_passage_shows_the_word_that_was_cut():
     assert result.closest.score == 0.97
 
 
+def test_the_closest_passage_shows_the_whole_word_however_many_letters_were_cut():
+    # An odd count on each side: three letters cut at the front, one at the back.
+    front = judge(
+        "Deposits are nonrefundable after thirty days from the booking.",
+        "refundable after thirty days from the booking",
+    )
+    assert front.closest.text == "nonrefundable after thirty days from the booking"
+
+    back = judge(
+        "The claim is approved by the managers of both cost centers.",
+        "The claim is approved by the manager",
+    )
+    assert back.closest.text == "the claim is approved by the managers"
+
+
 def test_the_closest_passage_shows_the_number_in_full():
     result = judge(
         "The finance director also approves every claim above 2,000 euros.",

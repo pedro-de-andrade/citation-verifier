@@ -182,7 +182,10 @@ def test_the_search_agrees_with_reading_the_source_every_possible_way():
 
 
 def test_many_line_ends_do_not_slow_the_search_down():
-    lines = [f"the pallet in bay {number} is checked by a fork-\nlift driver every morn-\ning" for number in range(20_000)]
+    lines = [
+        f"the pallet in bay {number} is checked by a fork-\nlift driver every morn-\ning"
+        for number in range(20_000)
+    ]
     source = Source.from_text("log.txt", "\n".join(lines))
     started = time.perf_counter()
     for number in range(0, 20_000, 100):

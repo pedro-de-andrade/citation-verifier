@@ -1,5 +1,7 @@
 """Reading sources: HTML to text, files and folders, and what is refused."""
 
+from pathlib import Path
+
 import pytest
 
 from citation_verifier.sources import (
@@ -51,6 +53,36 @@ def test_script_and_style_are_not_page_text():
     assert "color" not in text
 
 
+HIDDEN = "Loans to staff last sixty days."
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        pytest.param(f"<p>Loans last 21 days.</p><p hidden>{HIDDEN}</p>", id="hidden-attribute"),
+        pytest.param(f'<p>Loans last 21 days.</p><p style="display:none">{HIDDEN}</p>', id="style-that-hides"),
+        pytest.param(f"<p>Loans last 21 days.</p><noscript>{HIDDEN}</noscript>", id="shown-only-without-scripts"),
+        pytest.param(f"<p>Loans last 21 days.</p><template><p>{HIDDEN}</p></template>", id="template"),
+    ],
+)
+def test_text_that_a_browser_would_not_show_is_read_all_the_same(page):
+    # A known limit: the file is read as text, and nothing is rendered. Telling
+    # what a reader sees would take the style sheets and the scripts of the page.
+    assert html_to_text(page) == f"Loans last 21 days.\n{HIDDEN}"
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        pytest.param(f"<p>Loans last 21 days.</p><!-- {HIDDEN} -->", id="comment"),
+        pytest.param(f'<p>Loans last 21 days.</p><img src="rules.png" alt="{HIDDEN}">', id="text-in-place-of-an-image"),
+        pytest.param(f'<p title="{HIDDEN}">Loans last 21 days.</p>', id="text-shown-on-hover"),
+    ],
+)
+def test_what_a_page_keeps_outside_its_text_is_not_read(page):
+    assert html_to_text(page) == "Loans last 21 days."
+
+
 def test_html_is_converted_by_suffix_and_other_files_are_read_as_they_are(tmp_path):
     page = tmp_path / "rules.HTML"
     page.write_text("<p>Loans last <b>21</b> days.</p>", encoding="utf-8")
@@ -69,7 +101,12 @@ def test_a_paragraph_wrapped_in_the_file_stays_one_block():
 @pytest.mark.parametrize(
     ("page", "text"),
     [
-        pytest.param("<p>before the decision<sup>1</sup> is taken</p>", "before the decision is taken", id="after-a-word"),
+        pytest.param(
+            "<p>before the decision<sup>1</sup> is taken</p>", "before the decision is taken", id="after-a-word"
+        ),
+        pytest.param(
+            "<p>the fee is due<sup>1</sup> in May</p>", "the fee is due in May", id="after-a-word-of-three-letters"
+        ),
         pytest.param("<p>the end of the shift<sup>[2]</sup> and</p>", "the end of the shift and", id="in-brackets"),
         pytest.param(
             '<p>until it is signed.<sup><a href="#note-3">3</a></sup> Then</p>',
@@ -90,6 +127,12 @@ def test_a_raised_note_number_is_left_out(page, text):
         pytest.param("<p>an area of 25 m<sup>2</sup> per desk</p>", "an area of 25 m2 per desk", id="unit"),
         pytest.param("<p>about 10<sup>3</sup> boxes</p>", "about 103 boxes", id="power-of-ten"),
         pytest.param("<p>E = mc<sup>2</sup></p>", "E = mc2", id="formula"),
+        # Two letters are read as a unit, so a note number after a short word stays.
+        pytest.param(
+            "<p>the costs go up<sup>2</sup> each year</p>",
+            "the costs go up2 each year",
+            id="after-a-word-of-two-letters",
+        ),
         pytest.param("<p>on the 1<sup>st</sup> of May</p>", "on the 1st of May", id="ordinal"),
         pytest.param("<p>charged at 1.5<sup>1</sup> euros</p>", "charged at 1.51 euros", id="after-a-digit"),
         pytest.param("<p>ordered in 2019<sup>2024</sup></p>", "ordered in 20192024", id="four-digits"),
@@ -139,10 +182,23 @@ def test_a_binary_file_is_refused_with_a_hint(tmp_path):
 
 
 def test_a_missing_file_and_a_folder_are_refused(tmp_path):
-    with pytest.raises(InputError, match="absent.md"):
+    with pytest.raises(InputError, match="absent.md: no such file$"):
         read_text(tmp_path / "absent.md")
     with pytest.raises(InputError, match="is a folder, not a file"):
         read_text(tmp_path)
+
+
+def test_a_file_the_system_will_not_open_is_refused_with_the_reason_it_gives(tmp_path, monkeypatch):
+    locked = tmp_path / "locked.md"
+    locked.write_text("Loans last 21 days.\n", encoding="utf-8")
+
+    def refuse(self, *args, **kwargs):
+        raise PermissionError(13, "Permission denied")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_text", refuse)
+        with pytest.raises(InputError, match="locked.md: Permission denied$"):
+            read_text(locked)
 
 
 def test_hidden_files_and_folders_are_not_sources(tmp_path):

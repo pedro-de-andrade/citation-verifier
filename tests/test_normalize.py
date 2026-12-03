@@ -78,7 +78,9 @@ OPEN, CLOSE = "\N{LEFT DOUBLE QUOTATION MARK}", "\N{RIGHT DOUBLE QUOTATION MARK}
             "late returns pause the card",
             id="dashes-at-the-edges",
         ),
-        pytest.param("\N{EN DASH} most answers, about 70% --", "most answers about 70%", id="other-dashes-at-the-edges"),
+        pytest.param(
+            "\N{EN DASH} most answers, about 70% --", "most answers about 70%", id="other-dashes-at-the-edges"
+        ),
         pytest.param(
             "[T]he heaviest items go at the bottom, and [é]cole stays",
             "the heaviest items go at the bottom and ecole stays",
@@ -110,7 +112,9 @@ def test_a_number_compares_equal_however_its_thousands_are_set_apart(written):
     [
         pytest.param("acima de R$ 50.000,00 por mês", "acima de R$50.000,00 por mês", id="real"),
         pytest.param("a fee of US$ 250 per seat", "a fee of US$250 per seat", id="dollar-after-letters"),
-        pytest.param("up to \N{EURO SIGN}\N{NO-BREAK SPACE}5 a day", "up to \N{EURO SIGN}5 a day", id="euro-no-break-space"),
+        pytest.param(
+            "up to \N{EURO SIGN}\N{NO-BREAK SPACE}5 a day", "up to \N{EURO SIGN}5 a day", id="euro-no-break-space"
+        ),
         pytest.param("a deposit of \N{POUND SIGN}\t20", "a deposit of \N{POUND SIGN}20", id="pound-and-a-tab"),
         pytest.param("a fine of **$** 12", "a fine of $12", id="sign-in-emphasis"),
         pytest.param("a fine of \N{FULLWIDTH DOLLAR SIGN} 12", "a fine of $12", id="full-width-sign"),
@@ -124,7 +128,10 @@ def test_the_space_after_a_currency_sign_is_not_compared(spaced, tight):
     ("written", "compared"),
     [
         pytest.param("1240 answers", "1 240 answers", id="four-digits"),
+        # Six and nine digits: no digit is left over to stand alone at the front.
+        pytest.param("a stock of 250000 units", "a stock of 250 000 units", id="six-digits"),
         pytest.param("a budget of 1234567", "a budget of 1 234 567", id="seven-digits"),
+        pytest.param("record 123456789 of the file", "record 123 456 789 of the file", id="nine-digits"),
         pytest.param("in 2024", "in 2 024", id="year"),
         pytest.param("up to 999 items", "up to 999 items", id="three-digits-stay"),
         pytest.param("code AB12345", "code ab12 345", id="digits-after-letters"),

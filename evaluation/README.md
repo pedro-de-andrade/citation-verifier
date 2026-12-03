@@ -19,7 +19,10 @@ The [README](../README.md#measured) of the repository shows the rates of that re
 and how to read them. This page explains the files behind them.
 
 Everything under `cases/` is sample text written for this repository. Some of the
-quotations are wrong on purpose.
+quotations are wrong on purpose. The documents, the sources and the answer key were
+written by a language model, in a working session directed by the author of the
+repository, and the second labelling was made by another run of a model. No person
+has labelled the set independently.
 
 ## Files
 
@@ -79,5 +82,6 @@ quotation never counts: the tool cannot know which source a document names.
 
 [DECISIONS.md](../DECISIONS.md), entries 16 to 19, records why the set is built this
 way and what it cannot show. Entry 33 records why `bracketed` is counted apart,
-entry 35 how a verdict that the two labellings dispute is counted, and entry 37 what
-the second labelling said the set does not cover.
+entry 35 how a verdict that the two labellings dispute is counted, entry 37 what the
+second labelling said the set does not cover, and entry 45 who wrote the set and who
+labelled it.

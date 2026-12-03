@@ -65,6 +65,51 @@ def test_a_chance_match_with_as_many_votes_does_not_hide_the_real_passage():
     assert closest.text == "late returns pause the loan until the fine is paid"
 
 
+def test_the_passage_with_most_runs_in_common_is_compared_however_often_one_run_repeats():
+    # Seven sentences open like the quotation, and only a few of the places
+    # that got votes are compared. The count of votes has to put the passage
+    # the quotation was taken from among them.
+    notice = Source.from_text(
+        "notice.md",
+        """
+        The fee is waived when the item was returned to another branch on time. The fee is
+        waived for students. The fee is waived for retired members. The fee is waived for
+        volunteers. The fee is waived for staff. The fee is waived for children. The fee is
+        waived for guests of the library.
+        """,
+    )
+    closest = closest_to("The fee is waived when the item was returned to another branch too late", notice)
+    assert closest.text == "the fee is waived when the item was returned to another branch on time"
+
+
+def test_a_quotation_that_agrees_with_the_source_only_at_its_end_is_lined_up_from_there():
+    # The shared words are the last ten of the quotation. Each run of them
+    # says where the quotation would begin: that many words earlier.
+    closest = closest_to(
+        "Members who keep a book past its date lose the right to borrow for a month, "
+        "and late returns pause the card until the item is back"
+    )
+    assert closest.source == "handbook.md"
+    assert closest.text.endswith("late returns pause the card until the item is back")
+
+
+def test_the_last_words_of_a_source_are_looked_at_too():
+    # The only run of three words that the two share is the one that ends the source.
+    closest = closest_to("Every unpaid fine stays on record until that item is back")
+    assert closest.text.endswith("until the item is back")
+
+
+def test_the_score_of_a_long_passage_counts_every_character():
+    # From 200 characters on, the comparison of the standard library leaves the
+    # commonest characters out unless it is told not to, and the score of a
+    # passage like this one comes out much lower than the two texts deserve.
+    fragment = HANDBOOK.text.replace("each loan lasts twenty-one days", "every loan ends after a fortnight")
+    assert len(fragment) > 200
+    closest = closest_passage(fragment, [HANDBOOK])
+    assert closest.text == HANDBOOK.text
+    assert closest.score == 0.92
+
+
 def test_the_score_is_rounded_down_so_only_an_identical_passage_could_reach_one():
     fragment = HANDBOOK.text.replace("renewed twice", "renewed thrice")
     closest = closest_passage(fragment, [HANDBOOK])

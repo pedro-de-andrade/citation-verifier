@@ -48,6 +48,15 @@ def test_a_mark_without_a_partner_is_an_artifact():
     assert extract_quotes(line) == [Quote(1, '"the claim is closed once payroll', UNPAIRED_MARK)]
 
 
+def test_a_quotation_that_goes_on_to_the_next_line_leaves_a_mark_on_each_line():
+    # The first of the two marks is the first character of its line.
+    document = '"the claim is closed once payroll\nconfirms that the payment was made"'
+    assert extract_quotes(document) == [
+        Quote(1, '"the claim is closed once payroll', UNPAIRED_MARK),
+        Quote(2, '"', UNPAIRED_MARK),
+    ]
+
+
 def test_a_stray_mark_makes_the_gap_an_artifact_instead_of_a_quotation():
     line = 'A 5" tablet is listed as "office equipment under the annex"'
     assert extract_quotes(line) == [

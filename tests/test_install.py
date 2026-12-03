@@ -81,7 +81,7 @@ def installed(cannot_run_here):
     try:
         distribution = importlib.metadata.distribution(PROJECT["name"])
     except importlib.metadata.PackageNotFoundError:
-        cannot_run_here("the tool is not installed in this Python: python -m pip install .", on_a_build_server)
+        cannot_run_here("the tool is not installed in this Python (python -m pip install .)", on_a_build_server)
     where = json.loads(distribution.read_text("direct_url.json") or "{}")
     if where.get("dir_info", {}).get("editable"):
         cannot_run_here(
@@ -118,11 +118,16 @@ def test_the_installed_package_holds_the_tool_and_nothing_else(installed):
     assert not installed.requires
 
     # Every module of the repository is there, and it is the same text.
-    copies = {file.name: file.locate() for file in inside if file.parent.name == "citation_verifier" and file.suffix == ".py"}
+    copies = {
+        file.name: file.locate()
+        for file in inside
+        if file.parent.name == "citation_verifier" and file.suffix == ".py"
+    }
     ours = {path.name: path for path in TOOL.glob("*.py")}
     assert sorted(copies) == sorted(ours)
     for name, path in ours.items():
-        assert copies[name].read_text(encoding="utf-8").splitlines() == path.read_text(encoding="utf-8").splitlines(), (
+        installed_lines = copies[name].read_text(encoding="utf-8").splitlines()
+        assert installed_lines == path.read_text(encoding="utf-8").splitlines(), (
             f"the installed {name} is not the one of the repository: install the tool again"
         )
     assert installed.version == citation_verifier.__version__

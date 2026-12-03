@@ -208,7 +208,9 @@ def test_what_an_added_word_does_to_the_sentence_is_left_to_the_reviewer(quoted)
 
 
 def test_a_source_that_uses_the_added_word_is_preferred_to_one_that_does_not():
-    other = Source.from_text("notice.md", "As of May, 30% of drivers said they would use a shuttle if it ran before seven.")
+    other = Source.from_text(
+        "notice.md", "As of May, 30% of drivers said they would use a shuttle if it ran before seven."
+    )
     result = judge("In the last survey, 30% of drivers said they [the drivers] would use a shuttle", [other, SURVEY])
     assert (result.status, result.found_in) == (BRACKETED, ("survey.md",))
     result = judge("30% of drivers said they [the cyclists] would use a shuttle", [other, SURVEY])

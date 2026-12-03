@@ -172,6 +172,10 @@ def read_text(path: Path) -> str:
             f"{name}: not UTF-8 text (plain text, Markdown and HTML are read; "
             "a PDF or a word-processor file has to be converted to text first)"
         ) from None
+    except FileNotFoundError:
+        # Said as for a missing source (collect_source_paths), not in the words
+        # of the operating system. A document is a file, never a folder.
+        raise InputError(f"{name}: no such file") from None
     except OSError as error:
         raise InputError(f"{name}: {error.strerror or error}") from None
     return html_to_text(raw) if path.suffix.lower() in HTML_SUFFIXES else raw

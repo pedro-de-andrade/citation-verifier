@@ -125,9 +125,11 @@ LABELS CHANGED AFTER ADJUDICATION
 
 How to read it:
 
-- **The set is constructed.** Its author chose the difficulties that go in, and wrote
-  the documents, the sources and the key. The counts describe the tool on this set.
-  They are not an estimate for other texts.
+- **The set is constructed, and a language model wrote it.** The documents, the sources
+  and the key were written in one working session with an AI assistant, like the rest
+  of this repository ([Where it comes from](#where-it-comes-from)). Whoever wrote them
+  chose the difficulties that go in. The counts describe the tool on this set. They
+  are not an estimate for other texts.
 - **Three rates, three bases, no single figure.** A tool that skips what is hard looks
   accurate on the rest. So each rate is read first on the base least favourable to the
   tool: a wrong quotation the tool never judged counts as a miss, and false alarms are
@@ -140,16 +142,19 @@ How to read it:
   tool does not read (`unseen`).
 - **Two halves.** Each case has one `tuning` document and one `held-out` document. A
   rule is written against the tuning documents and then counted on both. The held-out
-  half is not blind, since one author wrote both halves knowing the difficulties: it
-  shows only that a rule written for one sentence also holds for another. The last
-  line, `as the key`, counts the quotations on which the tool said what the answer key
-  says.
-- **A disputed label counts against the tool.** A language model that was given only
-  the labelling guide, the documents and the sources labelled every quotation again,
-  and reached the verdict of the key on 221 of 224. On the other three the key takes
-  the verdict under which the tool is wrong. On two of them the author of the set had
-  first kept the label of the key; those two labels were changed after the first run,
-  and the report says so in its last lines (entry 35).
+  half is not blind, since both halves were written together, knowing the
+  difficulties: it shows only that a rule written for one sentence also holds for
+  another. The last line, `as the key`, counts the quotations on which the tool said
+  what the answer key says.
+- **Both labellings come from a language model.** A second run of a model, given only
+  the labelling guide, the documents and the sources, labelled every quotation again,
+  and reached the verdict of the key on 221 of 224. That is the agreement of two runs
+  of a model, not of two people: no person has labelled the set independently
+  (entry 45).
+- **A disputed label counts against the tool.** On the three quotations where the two
+  labellings differ, the key takes the verdict under which the tool is wrong. On two
+  of them the first ruling had kept the label of the key; those two labels were
+  changed after the first run, and the report says so in its last lines (entry 35).
 
 The first run on this set looked different:
 
@@ -220,6 +225,29 @@ second labelling came back with a list of kinds of wrong quotation that it has n
 example of, such as a unit changed with its number kept, or the words of one person
 given to another. The tests hold one example of each, and entry 37 says which of them
 the tool reports and which it cannot see.
+
+Before the repository was published, the whole of it was read again and probed with
+texts written for that. Three more kinds of quotation pass and should not. No rule
+covers them yet, and the tests hold examples of each (entry 46):
+
+- **A sign next to the number at the edge of a quotation.** A quotation that begins
+  right after a minus sign has its words in the source: `5 degrees` is literally in
+  `-5 degrees`. So does one that ends right before the sign, as in a ledger that
+  prints `1,200.00-`, or before a percent sign. Inside a quotation the sign is
+  compared, and a quotation that adds a minus sign fails.
+- **One mark between two digits read as another.** `1.5` passes against `1:5`, and
+  `1.000 mg` against `1,000 mg`. A point, a comma and a colon between two digits are
+  compared alike, which is also what lets `10,000` and `10.000` be one number in any
+  language.
+- **Text that an HTML page hides from its reader.** A paragraph marked `hidden`, or
+  hidden by a style, is read like the rest of the page: the file is read as text, and
+  nothing is rendered. Comments, scripts and the text of attributes are not read.
+
+The same reading found one thing that is slow and not wrong. Under a failed quotation
+the tool prints the closest passage, and finding it takes time that grows with the
+square of the length of the quotation. A failed quotation of a sentence or a paragraph
+is explained at once. One as long as a whole document can take minutes, and it can
+only come from a line of that length between two quotation marks.
 
 Each entry of the decision log lists the known limits of its own rule, and the log
 ends with what is known and not done. One of them is about languages: the rule against
@@ -441,6 +469,12 @@ project. There, a reviewer who reopened the sources of documents written by AI f
 quotations that the sources did not have. Nothing of that project is here: the code
 was written again, and every document, source and count in this repository was made
 for it.
+
+The repository was written with an AI coding assistant, in working sessions directed
+by its author: the code, the tests, the sample texts, this page and the decision log.
+The author set the scope, took the decisions that the log records and asked for each
+commit. The tool itself runs without any model. The labelled set was written the same
+way, and [Measured](#measured) says what that means for its counts (entry 45).
 
 ## The repository
 

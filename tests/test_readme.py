@@ -162,7 +162,8 @@ SHOWN = outputs(read(README))
 
 def test_the_quickstart_and_the_measurement_are_shown_with_their_output():
     commands = [command for command, _ in SHOWN]
-    assert "python -m citation_verifier examples/quickstart/summary.md --source examples/quickstart/policy.md" in commands
+    quickstart = "python -m citation_verifier examples/quickstart/summary.md --source examples/quickstart/policy.md"
+    assert quickstart in commands
     assert "python -m evaluation" in commands
     assert any("RATES" in lines for command, lines in SHOWN if command == "python -m evaluation")
 

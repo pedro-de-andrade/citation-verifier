@@ -14,6 +14,11 @@ from citation_verifier.cli import COMMAND, MODULE, main
 ROOT = Path(__file__).resolve().parent.parent
 QUICKSTART = ["examples/quickstart/summary.md", "--source", "examples/quickstart/policy.md"]
 PORTUGUESE = ["examples/portuguese/summary.md", "--source", "examples/portuguese/policy.html"]
+# The line that opens the report of the quickstart.
+QUICKSTART_FIRST_LINE = (
+    "examples/quickstart/summary.md: 6 quoted passages "
+    "(ok 3, bracketed 0, stitched 0, fail 2, short 1, artifact 0)"
+)
 
 
 @pytest.fixture(autouse=True)
@@ -30,7 +35,7 @@ def test_quickstart_report(capsys):
     assert main(QUICKSTART) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines == [
-        "examples/quickstart/summary.md: 6 quoted passages (ok 3, bracketed 0, stitched 0, fail 2, short 1, artifact 0)",
+        QUICKSTART_FIRST_LINE,
         '  FAIL      line 15: "claims above 5,000 euros also require approval from the finance director"',
         "            not found: claims above 5 000 euros also require approval from the finance director",
         "            closest:   claims above 2 000 euros also require approval from the finance director",
@@ -88,8 +93,8 @@ def test_portuguese_example_matches_across_accents_and_html(capsys):
 def test_summary_prints_one_line_per_document_and_a_total(capsys):
     assert main(["examples/quickstart/summary.md", "examples/quickstart/summary.md", *QUICKSTART[1:], "--summary"]) == 0
     assert capsys.readouterr().out.splitlines() == [
-        "examples/quickstart/summary.md: 6 quoted passages (ok 3, bracketed 0, stitched 0, fail 2, short 1, artifact 0)",
-        "examples/quickstart/summary.md: 6 quoted passages (ok 3, bracketed 0, stitched 0, fail 2, short 1, artifact 0)",
+        QUICKSTART_FIRST_LINE,
+        QUICKSTART_FIRST_LINE,
         "TOTAL 2 documents: 12 quoted passages (ok 6, bracketed 0, stitched 0, fail 4, short 2, artifact 0)",
     ]
 
@@ -189,6 +194,13 @@ def test_the_minimum_length_is_an_option(capsys):
     }
 
 
+def test_the_lowest_minimum_length_is_one(capsys):
+    status, report = run_json(capsys, [*QUICKSTART, "--min-length", "1"])
+    assert status == 0
+    assert report["min_length"] == 1
+    assert report["documents"][0]["counts"]["short"] == 0
+
+
 def test_a_minimum_length_that_is_not_a_whole_number_is_a_usage_error(capsys):
     for value in ("abc", "0", "2.5"):
         with pytest.raises(SystemExit) as stopped:
@@ -197,9 +209,23 @@ def test_a_minimum_length_that_is_not_a_whole_number_is_a_usage_error(capsys):
         assert "argument --min-length: must be a whole number, 1 or more" in capsys.readouterr().err
 
 
+def test_a_run_with_no_source_is_a_usage_error(capsys):
+    with pytest.raises(SystemExit) as stopped:
+        main(["examples/quickstart/summary.md"])
+    assert stopped.value.code == 2
+    assert "the following arguments are required: --source" in capsys.readouterr().err
+
+
 def test_a_missing_source_stops_the_run_with_exit_code_2(capsys):
     assert main(["examples/quickstart/summary.md", "--source", "examples/absent.md"]) == 2
     assert "examples/absent.md: no such file or folder" in capsys.readouterr().err
+
+
+def test_a_missing_document_stops_the_run_in_the_same_words(capsys):
+    # A document is a file, never a folder: apart from that, the message is
+    # the one a missing source gets, and not the wording of the operating system.
+    assert main(["examples/absent.md", "--source", "examples/quickstart/policy.md"]) == 2
+    assert capsys.readouterr().err.splitlines() == [f"{COMMAND}: error: examples/absent.md: no such file"]
 
 
 def test_a_document_named_after_the_sources_is_an_error_not_a_silent_misreading(capsys):
@@ -250,6 +276,23 @@ def test_a_document_with_no_source_but_itself_stops_the_run(tmp_path, capsys):
     memo.write_text('It says "something long enough to be checked against a source".\n', encoding="utf-8")
     assert main([str(memo), "--source", str(tmp_path)]) == 2
     assert "no source left to check it against" in capsys.readouterr().err
+
+
+def test_the_report_is_utf8_where_the_system_would_write_something_else():
+    # ASCII stands for an encoding that cannot write the text: on Windows, a
+    # report sent to a file or to another program takes the code page of the
+    # system, which has no room for most alphabets.
+    environment = dict(os.environ, PYTHONIOENCODING="ascii")
+    for form in ([], ["--json"]):
+        done = subprocess.run(
+            [sys.executable, "-m", "citation_verifier", *PORTUGUESE, *form],
+            cwd=ROOT,
+            env=environment,
+            capture_output=True,
+        )
+        assert done.returncode == 0, done.stderr.decode("utf-8", "replace")
+        # The quotation as the document writes it, accents and all.
+        assert "a aprovação cabe ao diretor do centro de custo" in done.stdout.decode("utf-8")
 
 
 def test_output_is_identical_under_different_hash_seeds(tmp_path):
