@@ -54,6 +54,11 @@ _FOOTNOTE_MARK = re.compile(r"\[\^[^\]\s]+\]:?")
 # mark has one right before it, and both stand on one line.
 _STRUCK = re.compile(r"~~(?=\S)(?:(?!~~)[^\n])*(?<=\S)~~")
 
+# One letter in square brackets at the head of a word, "[T]he": whoever quotes
+# changed its case to fit the sentence. The word is the same, so the brackets
+# go and the letter joins the rest of it.
+_LETTER_IN_BRACKETS = re.compile(r"\[([^\W\d_])\](?=[^\W\d_])")
+
 # Trademark signs are set next to a name by the publisher and dropped by whoever
 # quotes it. Decomposed, the first two would become the letters "TM" and "SM".
 _TRADEMARKS = str.maketrans(
@@ -175,6 +180,7 @@ def _normalize(text: str) -> tuple[str, frozenset[int], frozenset[int]]:
     text = _FOOTNOTE_MARK.sub(" ", text)
     text = _LINK.sub(r"\1", text)
     text = _STRUCK.sub("", text)
+    text = _LETTER_IN_BRACKETS.sub(r"\1", text)
     # Compatibility decomposition splits accented letters into letter + mark and
     # unfolds ligatures, non-breaking spaces and the one-character ellipsis.
     text = unicodedata.normalize("NFKD", text.translate(_TRADEMARKS))

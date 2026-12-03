@@ -79,6 +79,11 @@ OPEN, CLOSE = "\N{LEFT DOUBLE QUOTATION MARK}", "\N{RIGHT DOUBLE QUOTATION MARK}
             id="dashes-at-the-edges",
         ),
         pytest.param("\N{EN DASH} most answers, about 70% --", "most answers about 70%", id="other-dashes-at-the-edges"),
+        pytest.param(
+            "[T]he heaviest items go at the bottom, and [é]cole stays",
+            "the heaviest items go at the bottom and ecole stays",
+            id="letter-changed-in-brackets",
+        ),
     ],
 )
 def test_formatting_differences_disappear(variant, plain):
@@ -122,6 +127,9 @@ def test_every_dash_and_its_spacing_compare_equal(dash):
         pytest.param("-R$ 50,00 no mês", "R$ 50,00 no mês", id="minus-sign-before-an-amount"),
         pytest.param("-US$250 per seat", "US$250 per seat", id="minus-sign-before-a-currency-code"),
         pytest.param("a balance of 1.200,00-", "a balance of 1.200,00", id="minus-sign-after-an-amount"),
+        pytest.param("[T]hen the item is reserved", "when the item is reserved", id="another-letter-in-brackets"),
+        pytest.param("option [a] applies", "option applies", id="letter-in-brackets-on-its-own"),
+        pytest.param("[Th]e item is reserved", "the item is reserved", id="two-letters-in-brackets"),
     ],
 )
 def test_differences_in_words_and_symbols_stay_visible(quoted, source):

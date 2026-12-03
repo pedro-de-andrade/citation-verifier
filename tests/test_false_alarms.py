@@ -69,6 +69,12 @@ def judge(name, source_text, quoted):
             "item is back.",
             id="omission-marks-set-apart-by-spaces",
         ),
+        pytest.param(
+            "rules.md",
+            "A loan is renewed at the desk, and when the item is reserved by another member it is not renewed.",
+            "[W]hen the item is reserved by another member it is not renewed.",
+            id="capital-letter-changed-in-brackets",
+        ),
     ],
 )
 def test_a_faithful_quotation_passes(name, source_text, quoted):
@@ -121,6 +127,12 @@ def test_a_faithful_quotation_passes(name, source_text, quoted):
             "A loan may be renewed three times at the desk or online . . . Late returns pause the card "
             "until the item is back.",
             id="word-changed-next-to-spaced-omission-marks",
+        ),
+        pytest.param(
+            "rules.md",
+            "A loan is renewed at the desk, and when the item is reserved by another member it is not renewed.",
+            "[T]hen the item is reserved by another member it is not renewed.",
+            id="letter-in-brackets-that-makes-another-word",
         ),
     ],
 )

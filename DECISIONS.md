@@ -618,6 +618,24 @@ would mean keeping a false alarm to hold on to a detection made by accident.
 **Known limit.** Dots set two or more spaces apart, or with a thin space between
 them, are still read as punctuation.
 
+## 27. One letter in square brackets at the head of a word is that letter
+
+*2026-12-02*
+
+**Decision.** `[T]he` is compared as `The`: one letter in square brackets, with the
+rest of the word right after it, loses its brackets.
+
+**Why.** Whoever quotes may change the case of the first letter to fit the sentence,
+and marks the change with brackets. The word is the same. The brackets used to cut it
+in two, `[T]he` was compared as `t he`, and the quotation failed
+(`warehouse-summary-14`, tuning half).
+
+**Measured.** `python -m evaluation`, before and after: false alarms 10 → 9 of 94
+(tuning 6 → 5 of 46, held-out unchanged at 4 of 48). Detection stayed at 72 of 96.
+
+**Known limits.** The letter is compared, not ignored: `[T]hen` does not pass for
+`when`. Two letters or more in brackets (`[Th]e`) are still read as a word apart.
+
 ---
 
 ## Deferred
