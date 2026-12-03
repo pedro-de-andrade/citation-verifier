@@ -33,6 +33,8 @@ to it, in its text or in a line that begins "Added since".
 - Entry 48: what a second reading, made apart from the first, found: another text
   checked in the same run counts as evidence, more quotations that pass or fail for a
   reason no page gave, and sentences that said too much.
+- Entry 49: an HTML page that is not well formed is read the same way where an older
+  release of Python would stop.
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -85,8 +87,9 @@ surface here as false alarms.
 
 **Added since.** Entry 46: the file is read as text and nothing is rendered, so text
 that a page hides from its reader is read like the rest. Entry 48: a text file in
-another encoding is refused with the way out, which is to save it again as UTF-8, and
-a test reads pages that are not well formed.
+another encoding is refused with the way out, which is to save it again as UTF-8.
+Entry 49: a page that is not well formed, and what an older release of Python does
+with it.
 
 ## 3. A failed quotation is reported by default and blocks only with `--strict`
 
@@ -159,7 +162,9 @@ byte for byte.
 **Added since.** Entry 40: the package declares no dependency, and a test reads that.
 The build tool that packs it is fetched for the install and does not stay. Entry 42:
 a workflow is set to run the same tests on three systems and five versions of Python
-at every push. It had not run when that entry was written.
+at every push. It had not run when that entry was written. Entry 49: where two
+releases of Python read the same HTML page differently and one of them stops, the
+tool reads it as the other does.
 
 ## 7. Minimum length of 30 characters; false alarms are fixed in normalization
 
@@ -1427,9 +1432,9 @@ also why 3.8 to 3.10 are not promised. The similar tools that were looked at ask
   life. Nothing reminds anybody: the test checks that the three files agree, not that
   they are up to date.
 
-**Added since.** Entry 48: what the change of the HTML parser means for a page that
-is not well formed, read in the source of the older releases, and the test that puts
-the question to every combination.
+**Added since.** Entry 49: what that change of the HTML parser means for a page that
+is not well formed, read in the source of the older releases, and how the tool reads
+such a page the same way on them.
 
 ## 42. The tests run on every push and pull request, on three systems
 
@@ -1804,9 +1809,11 @@ Sentences that said more than was true were corrected on the way:
 - entry 45 called the history of the repository "a few days long". It was two days
   long.
 
-Two things changed outside the pages. A file that is not UTF-8 is now refused with
-the way out for a text file in another encoding, which is to save it again as UTF-8.
-And a test gives the HTML reader pages that are not well formed.
+One message changed on the way. A file that is not UTF-8 is now refused with the way
+out for a text file in another encoding, which is to save it again as UTF-8.
+
+The reading also asked what an older release of Python does with an HTML page that is
+not well formed. Entry 49 has the answer.
 
 **Why.** Each of these changes what a reader may take `ok` or `fail` to mean, and
 none was on a page.
@@ -1838,18 +1845,14 @@ separate session, not of a second person (entry 45).
   would be written today and measured on nothing. Reading a dash between two clauses
   as punctuation would also have to tell it from the hyphen of a compound, which the
   compared text writes the same way (entry 46).
-- Turning an error of the HTML reader into a message of the tool before the workflow
-  has run once. It is a choice between stopping at such a page with one line and
-  reading on as newer releases do, and nothing has run on the releases in question.
 
 **How it was checked.** `tests/test_outside_the_set.py` keeps an amount in
 parentheses quoted both ways, next to the same amount with a minus sign, which fails;
 the cut at four kinds of space; the four smaller ones; nine faithful quotations that
 fail, and four ways the same sources are quoted and pass. `tests/test_cli.py` keeps
 the two summaries: against the policy alone both fail and `--strict` exits with code
-1, and against their folder both pass, each found in the other.
-`tests/test_sources.py` gives the reader six pages that are not well formed.
-`python -m evaluation` prints the same report: no rule changed.
+1, and against their folder both pass, each found in the other. `python -m evaluation`
+prints the same report: no rule changed.
 
 **Known limits.**
 
@@ -1857,14 +1860,64 @@ the two summaries: against the policy alone both fail and `--strict` exits with 
   language model, as the writer was (entry 45).
 - None of these has an example in `evaluation/`, so no count says how often a real
   text meets them.
-- The six pages are read on the version this was written on, 3.14. On 3.11.9 and
-  3.12.10, the releases entry 41 names for the Windows and macOS machines of the
-  workflow, the reader of the standard library stops at three of them with an error
-  of its own, and the tool does not turn it into a message: the user sees a
-  traceback. That was read in the source of the two releases and reproduced here by
-  sending those marks down the path they take there. It was not run on them. The
-  first run of the workflow is expected to fail on that test in those four
-  combinations, and showing it is what that run is for (entry 44).
+
+## 49. A page that an older release of Python stops at is read as a newer one reads it
+
+*2026-12-03*
+
+**Decision.** The standard library reads the HTML sources (entry 2), and its releases
+do not take a page that is not well formed the same way. At a section it does not
+know, such as `<![x]>`, the reader of Python 3.11.9 and of 3.12.10 stops with an
+error of its own. The reader of 3.14 skips the section as a comment that ends at the
+next `>`, which is what the HTML standard says to do. The tool now does that on every
+release: where the older reader raises its error, the tool skips the section the way
+the newer one does and goes on. Any other error of that kind from the reader becomes
+one line in the words of the tool, with exit code 2, like any file that cannot be
+read (entry 3).
+
+**Why.** On those two releases such a page ended the command in a traceback. They are
+not old machines: entry 41 names them as what the Windows and macOS machines of the
+workflow run for 3.11 and 3.12. The same page was read without a word on 3.14. The
+tool promises the same result for the same input (entry 6), and a traceback is not a
+result.
+
+The second reading (entry 48) raised the question, and a test that reads such pages
+was written to put it to every combination of the workflow. Before any run, the
+source of the two releases gave the answer, so the tool was changed first.
+
+**Set aside.**
+
+- Only the one line, with the page refused. Beautiful Soup, a widely used HTML
+  library for Python, does that with the same error of the standard reader. The same
+  file would then be read on one release and refused on another.
+- Waiting for the first run of the workflow to show the failure (entry 44). The
+  source of the two releases left little to find out, and the run would have come out
+  red for a reason already known.
+- Making the releases agree on every mark of a page. They differ in more than this
+  one, and closing every such gap would mean writing a reader of HTML, which entry 2
+  leaves to the standard library.
+
+**How it was checked.** Read and simulated, not run: the machine this was written on
+has Python 3.14 only. In the source of 3.11.9 and of 3.12.10, every `<![` goes to a
+step that raises an error when the section has a keyword it does not know, or none.
+`tests/test_sources.py` sends three such pages down that step on whatever release
+runs the tests, and expects the text on both sides of the section. It also gives the
+reader six pages that are not well formed, the way a file brings them, and it makes
+the reader fail in order to read the one line. `tests/test_cli.py` checks that the
+command then exits with code 2 and prints that line alone. `python -m evaluation`
+prints the same report.
+
+**Known limits.**
+
+- The two releases have not read these pages yet. The first run of the workflow is
+  the first time they do (entry 44).
+- One kind of mark is covered. Elsewhere two releases may still turn the same page
+  into different text (entry 41).
+- The tool reaches past the documented part of the standard library here: it replaces
+  one step of the reader and calls another, and the documentation names neither. A
+  later release may rename them. The step would then never be called, which is
+  already the case on 3.14.
+- The one line gives the reason in the words of the standard library.
 
 ---
 
@@ -1922,8 +1975,6 @@ now have examples in `evaluation/`: its report counts them under "by probe".
   the mark of a block quote inside a passage; a backslash, an entity or a `<br>` tag
   in a Markdown source; a unit glued to its number (entry 48). No example in
   `evaluation/` yet.
-- What the tool does where the HTML reader of the standard library stops at a page:
-  a message of its own, or reading on as newer releases do (entry 48).
 - Publishing on PyPI under the same name, by trusted publishing from the repository,
   once it is public and the workflow passes (entry 39). With it: what a source archive
   of the package holds (entry 40), and numbered releases, so that an install can name

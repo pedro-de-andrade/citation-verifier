@@ -72,6 +72,20 @@ class _TextExtractor(HTMLParser):
         super().close()
         self._give_back_raised()
 
+    def parse_marked_section(self, i: int, report: int = 1) -> int:
+        """Skip a "<![...]>" section that the reader of an older Python stops at.
+
+        Python 3.11.9 and 3.12.10, for two, send every "<![" to this step of
+        the standard library, which raises an error when the section has a
+        keyword it does not know, or none. Later releases do not come here:
+        they skip such a section as a comment that ends at the next ">", as
+        the HTML standard says. So does this, on any release.
+        """
+        try:
+            return super().parse_marked_section(i, report)
+        except AssertionError:
+            return self.parse_bogus_comment(i)
+
     def handle_starttag(self, tag: str, attrs: list) -> None:
         if tag in _SKIPPED_TAGS:
             self._skipping += 1
@@ -179,7 +193,15 @@ def read_text(path: Path) -> str:
         raise InputError(f"{name}: no such file") from None
     except OSError as error:
         raise InputError(f"{name}: {error.strerror or error}") from None
-    return html_to_text(raw) if path.suffix.lower() in HTML_SUFFIXES else raw
+    if path.suffix.lower() not in HTML_SUFFIXES:
+        return raw
+    try:
+        return html_to_text(raw)
+    except AssertionError as error:
+        # How the reader of the standard library gives up on a page. Nothing
+        # else is caught: any other error here would be a defect of the tool.
+        reason = " ".join(str(error).split()) or "it gives no reason"
+        raise InputError(f"{name}: not HTML that this version of Python can read ({reason})") from None
 
 
 def collect_source_paths(arguments: Iterable[str]) -> list[Path]:

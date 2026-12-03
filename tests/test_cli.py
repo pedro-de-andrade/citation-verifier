@@ -228,6 +228,25 @@ def test_a_missing_document_stops_the_run_in_the_same_words(capsys):
     assert capsys.readouterr().err.splitlines() == [f"{COMMAND}: error: examples/absent.md: no such file"]
 
 
+def test_a_page_the_html_reader_gives_up_on_stops_the_run_with_one_line(tmp_path, capsys, monkeypatch):
+    page = tmp_path / "rules.html"
+    page.write_text("<p>Loans last 21 days.</p>", encoding="utf-8")
+
+    def give_up(self, data):
+        raise AssertionError("unexpected '[' char in declaration")
+
+    monkeypatch.setattr("citation_verifier.sources._TextExtractor.feed", give_up)
+
+    # Not the traceback of the standard library: one line, and the code of a
+    # file that cannot be read.
+    assert main(["examples/quickstart/summary.md", "--source", str(page)]) == 2
+    [line] = capsys.readouterr().err.splitlines()
+    assert line.startswith(f"{COMMAND}: error: ")
+    assert line.endswith(
+        "rules.html: not HTML that this version of Python can read (unexpected '[' char in declaration)"
+    )
+
+
 def test_a_document_named_after_the_sources_is_an_error_not_a_silent_misreading(capsys):
     with pytest.raises(SystemExit) as stopped:
         main(["--source", "examples/quickstart/policy.md", "examples/quickstart/summary.md"])

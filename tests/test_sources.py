@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from citation_verifier import sources
 from citation_verifier.sources import (
     InputError,
     Source,
@@ -102,6 +103,31 @@ def test_a_page_that_is_not_well_formed_is_read_all_the_same(between):
 
     assert text.startswith("Loans last 21 days.")
     assert text.endswith("Renewals are free.")
+
+
+@pytest.mark.parametrize(
+    "between",
+    [
+        pytest.param("<![x]>", id="section-with-a-keyword-nobody-knows"),
+        pytest.param("<![ x]>", id="section-with-no-keyword"),
+        pytest.param("<![x", id="section-that-is-never-closed"),
+    ],
+)
+def test_a_section_an_older_reader_stops_at_is_skipped_as_a_newer_one_skips_it(between, monkeypatch):
+    # Python 3.11.9 and 3.12.10 send every "<![" to a step of the standard
+    # library that raises an error at these three. Later releases never call
+    # that step. Here the mark is sent there whatever the release runs the
+    # tests, so that the way the tool gets past the error is held on all of them.
+    class SentWhereOlderReleasesSendIt(sources._TextExtractor):
+        def parse_html_declaration(self, i):
+            if self.rawdata.startswith("<![", i):
+                return self.parse_marked_section(i)
+            return super().parse_html_declaration(i)
+
+    monkeypatch.setattr(sources, "_TextExtractor", SentWhereOlderReleasesSendIt)
+
+    page = f"<p>Loans last 21 days.</p>{between}<p>Renewals are free.</p>"
+    assert html_to_text(page) == "Loans last 21 days.\nRenewals are free."
 
 
 def test_html_is_converted_by_suffix_and_other_files_are_read_as_they_are(tmp_path):
@@ -222,6 +248,23 @@ def test_a_file_the_system_will_not_open_is_refused_with_the_reason_it_gives(tmp
         patch.setattr(Path, "read_text", refuse)
         with pytest.raises(InputError, match="locked.md: Permission denied$"):
             read_text(locked)
+
+
+def test_a_page_the_html_reader_gives_up_on_is_refused_with_the_reason_it_gives(tmp_path, monkeypatch):
+    page = tmp_path / "rules.html"
+    page.write_text("<p>Loans last 21 days.</p>", encoding="utf-8")
+
+    def give_up(self, data):
+        # How the standard library stops at markup it cannot go on with.
+        raise AssertionError("unexpected '[' char\nin declaration")
+
+    monkeypatch.setattr(sources._TextExtractor, "feed", give_up)
+    with pytest.raises(InputError) as refused:
+        read_text(page)
+    # One line, whatever the reason looks like.
+    assert str(refused.value).endswith(
+        "rules.html: not HTML that this version of Python can read (unexpected '[' char in declaration)"
+    )
 
 
 def test_hidden_files_and_folders_are_not_sources(tmp_path):
