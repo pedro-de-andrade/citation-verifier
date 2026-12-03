@@ -47,6 +47,12 @@ _LINK = re.compile(
 # note; the text of the note stays, since it is text of the source.
 _FOOTNOTE_MARK = re.compile(r"\[\^[^\]\s]+\]:?")
 
+# Markdown strikethrough, "~~text~~", marks words that were taken out of the
+# source. They are no longer what it says, so they go together with the marks.
+# As in Markdown, the opening mark has a character right after it, the closing
+# mark has one right before it, and both stand on one line.
+_STRUCK = re.compile(r"~~(?=\S)(?:(?!~~)[^\n])*(?<=\S)~~")
+
 # Trademark signs are set next to a name by the publisher and dropped by whoever
 # quotes it. Decomposed, the first two would become the letters "TM" and "SM".
 _TRADEMARKS = str.maketrans(
@@ -122,6 +128,7 @@ def normalize_with_joins(text: str) -> tuple[str, frozenset[int]]:
     # text of one.
     text = _FOOTNOTE_MARK.sub(" ", text)
     text = _LINK.sub(r"\1", text)
+    text = _STRUCK.sub("", text)
     # Compatibility decomposition splits accented letters into letter + mark and
     # unfolds ligatures, non-breaking spaces and the one-character ellipsis.
     text = unicodedata.normalize("NFKD", text.translate(_TRADEMARKS))

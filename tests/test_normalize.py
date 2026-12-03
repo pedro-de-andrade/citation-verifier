@@ -68,6 +68,11 @@ OPEN, CLOSE = "\N{LEFT DOUBLE QUOTATION MARK}", "\N{RIGHT DOUBLE QUOTATION MARK}
             "held for five days and then released counted from the notice",
             id="footnote-marks",
         ),
+        pytest.param(
+            "renewed twice, ~~or three times,~~ unless reserved, for ~~14~~21 days",
+            "renewed twice unless reserved for 21 days",
+            id="struck-text",
+        ),
     ],
 )
 def test_formatting_differences_disappear(variant, plain):
@@ -104,6 +109,8 @@ def test_every_dash_and_its_spacing_compare_equal(dash):
         pytest.param("handlers[event](payload)", "handlers[event](request)", id="index-and-call"),
         pytest.param("the [annex](page 12) applies", "the [annex](page 14) applies", id="round-brackets-with-a-space"),
         pytest.param("as decision [12] says", "as decision [13] says", id="number-in-brackets-without-a-caret"),
+        pytest.param("lasts ~~ 14 ~~ days", "lasts days", id="tildes-set-apart-from-the-text"),
+        pytest.param("a wait of ~5 days", "a wait of 5 days", id="one-tilde"),
     ],
 )
 def test_differences_in_words_and_symbols_stay_visible(quoted, source):
@@ -137,6 +144,14 @@ def test_a_long_run_of_blank_lines_is_read_once():
     # a file padded with blank lines took tens of seconds.
     started = time.perf_counter()
     assert normalize("first" + "\n" * 200_000 + "last") == "first last"
+    assert time.perf_counter() - started < 5
+
+
+def test_a_line_full_of_strikethrough_marks_is_read_once():
+    # An opening mark with no closing mark must not be tried against the rest
+    # of the line once for every mark that follows it.
+    started = time.perf_counter()
+    assert normalize("~~struck " * 100_000 + "end") == "~~struck " * 100_000 + "end"
     assert time.perf_counter() - started < 5
 
 

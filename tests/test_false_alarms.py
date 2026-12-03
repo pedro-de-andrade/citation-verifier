@@ -36,6 +36,12 @@ def judge(name, source_text, quoted):
             "A reserved item is held at the desk for five days from the day the member is told.",
             id="footnote-mark",
         ),
+        pytest.param(
+            "rules.md",
+            "A loan may be renewed twice, ~~or three times with a note from the desk,~~ unless the item is reserved.",
+            "A loan may be renewed twice, unless the item is reserved.",
+            id="struck-text",
+        ),
     ],
 )
 def test_a_faithful_quotation_passes(name, source_text, quoted):
@@ -56,6 +62,12 @@ def test_a_faithful_quotation_passes(name, source_text, quoted):
             "The fee is waived for a request that cites decision [12] of the library board.",
             "The fee is waived for a request that cites decision [13] of the library board.",
             id="number-in-brackets-without-a-caret",
+        ),
+        pytest.param(
+            "rules.md",
+            "A loan may be renewed twice, ~~or three times with a note from the desk,~~ unless the item is reserved.",
+            "A loan may be renewed twice, or three times with a note from the desk",
+            id="struck-text-quoted-as-current",
         ),
     ],
 )

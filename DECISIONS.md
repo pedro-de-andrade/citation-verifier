@@ -465,6 +465,33 @@ without a space, and the example of the held-out half uses a word (`[^trial]`).
 `[^abc]`, is written the same way. It is dropped on both sides, and a change inside it
 is not seen.
 
+## 22. Text struck out in Markdown is not what the source says
+
+*2026-12-02*
+
+**Decision.** `~~text~~` is dropped together with the words inside it, when both marks
+stand on one line and touch the text they enclose.
+
+**Why.** Struck text shows what was taken out. The source no longer says it, and the
+labelling guide takes the sentence without it as the current wording. In the tuning
+half the release notes strike out a clause in the middle of a sentence, and the
+quotation of the sentence as it now reads failed (`release-memo-06`).
+
+**Measured.** `python -m evaluation`, before and after: false alarms 21 → 19 of 94
+(tuning 11 → 10 of 46, held-out 10 → 9 of 48). Detection stayed at 73 of 96.
+
+**Set aside.** Dropping the marks and keeping the words. The quotation of the current
+wording skips the struck words, so it would still not be found; and a quotation of the
+struck words would pass as if the source still said them.
+`tests/test_false_alarms.py` keeps that second case.
+
+**Known limits.**
+
+- A document that quotes the old wording on purpose gets a `fail`. The closest passage
+  shows the sentence as it now reads.
+- Struck text that runs over a line break, the form with one tilde, and struck text in
+  an HTML source (`<del>`, `<s>`) are still read as text.
+
 ---
 
 ## Deferred
@@ -477,11 +504,10 @@ now have examples in `evaluation/`: its report counts them under "by probe".
 - Internal citations (entry 4).
 - Quotations that wrap across lines; single quotation marks, guillemets, marks that
   open low (`„…“`), block quotes; spaced omission marks (`. . .`).
-- Markdown beyond emphasis, code marks, links and footnote marks (entries 20 and 21):
-  strikethrough. In a Markdown source it is read as text, so a quotation that runs
-  across it is not found.
 - Links that entry 20 does not read: reference-style (`[text][ref]`), with a bare word
   as the address, with the address in angle brackets. No example in `evaluation/` yet.
+- Struck text in an HTML source (`<del>`, `<s>`), and in Markdown across a line break
+  (entry 22). No example in `evaluation/` yet.
 - A word broken by a hyphen at the end of a line, as in text converted from a PDF.
 - A dash or a list bullet left at the edge of a quotation, inside the marks.
 - An option to ignore document lines that match a pattern (command lines, code).
