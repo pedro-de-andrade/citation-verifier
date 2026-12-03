@@ -1,4 +1,39 @@
-# Test settings only. Packaging metadata arrives with the installation step.
+# How the tool is packaged, and how its tests are run.
+
+[build-system]
+requires = ["flit_core >=3.11,<5"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "citation-verifier"
+# The version is written once, in citation_verifier/__init__.py.
+dynamic = ["version"]
+description = "Check that every quoted passage in a document exists, word for word, in the sources it is checked against."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Pedro Andrade" }]
+keywords = ["citation", "quotation", "verification", "llm", "hallucination"]
+classifiers = [
+    "Environment :: Console",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Text Processing",
+]
+# No "dependencies": the tool runs on the standard library alone.
+
+[project.urls]
+Repository = "https://github.com/pedro-de-andrade/citation-verifier"
+
+[project.scripts]
+citation-verifier = "citation_verifier.cli:main"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

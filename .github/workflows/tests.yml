@@ -1,0 +1,40 @@
+# Runs the tests on every push and every pull request, on each version of
+# Python the package installs on and on three systems.
+#
+# Every job installs the package the way a reader does. The tests then start
+# the installed command too, and compare it with the code of the repository.
+
+name: tests
+
+on: [push, pull_request]
+
+# The jobs read the repository and write nothing.
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      # A combination that fails does not stop the others: the run shows every result.
+      fail-fast: false
+      # Each list stays on one line: a test reads them, and the README names them.
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every commit, not only the last one: the README shows a report as
+          # it was at an earlier commit, and a test compares the two.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install the tool and pytest
+        run: python -m pip install . pytest
+      - name: Run the tests
+        run: python -m pytest

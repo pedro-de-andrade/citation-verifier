@@ -25,6 +25,8 @@ to it, in its text or in a line that begins "Added since".
 - Entry 36: a short fragment next to a long one is looked for too.
 - Entry 37: what the second labelling said the set does not cover.
 - Entry 38: words in square brackets next to an omission mark.
+- Entries 39 to 44: how the tool is installed, on which versions of Python and on
+  which systems its tests run on every change, and how the repository goes public.
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -134,6 +136,10 @@ model to run, and could change its answer between versions.
 closest-passage search and printed different output for the same input on different
 runs. A test here runs the command under different hash seeds and compares the output
 byte for byte.
+
+**Added since.** Entry 40: the package declares no dependency, and a test reads that.
+The build tool that packs it is fetched for the install and does not stay. Entry 42:
+the same tests run on three systems and five versions of Python.
 
 ## 7. Minimum length of 30 characters; false alarms are fixed in normalization
 
@@ -345,6 +351,10 @@ also means a price quotation. `citation-verifier` was free on PyPI when this was
 decided and is what the code already used. What sets the tool apart from others with
 similar names — it checks quoted passages word for word, without a model — belongs in
 the first line of the README, not in the name.
+
+**Added since.** Entry 39: installing the package adds the command
+`citation-verifier`, and `python -m citation_verifier` stays. The name was still free
+on PyPI on 2026-12-03.
 
 ## 16. The tool is measured on a labelled set, and the key is closed before it runs
 
@@ -966,6 +976,10 @@ commands a reader types.
 - What the README says without a count, such as what the tool does not read, is
   covered by the tests of the tool and by the labelled set, not by this test.
 
+**Added since.** Entry 43: on a build server the block that comes from the history is
+not skipped. The test fails there until the whole history is fetched. The same test
+file now compares the README with `pyproject.toml` and with the workflow too.
+
 ## 35. A verdict the two labellings dispute is read against the tool
 
 *2026-12-03*
@@ -1231,6 +1245,268 @@ counts `fail` only. For a faithful quotation it can only turn a false alarm into
   only another source has, leaves the quotation `stitched`. The same brackets with no
   omission mark make it a `fail` (entry 28). Both are listed.
 
+## 39. The tool installs from its repository with one command, and PyPI comes second
+
+*2026-12-03*
+
+**Decision.** The package installs straight from its repository on GitHub, with the
+one command the README gives (`python -m pip install git+https://…`). The install adds
+a command, `citation-verifier`, the name of entry 15. `python -m citation_verifier`
+stays, installed or from a clone. Each of the two is called by its own name in its
+usage line, its example and its error messages. Publishing on PyPI is the next step
+and not part of this one: it waits until the repository is public and the workflow of
+entry 42 has passed there.
+
+**Set aside.** PyPI first, or both at once. A clone as the only way to run the tool.
+
+**Why.** Installing from the repository asks for no account and no key, and it is
+enough for one command. PyPI is not set aside for good: it is where a reader looks for
+a tool of this kind, and the similar tools that were looked at are all installed from
+there. It comes second for two reasons. A version number on PyPI is used once: what
+goes up as 0.1.0 cannot be replaced, so it goes up after the versions of Python it
+promises have been run (entry 41). And PyPI can take an upload from a workflow of the
+repository itself, with no password or token stored anywhere, which it calls trusted
+publishing. That is set up against a repository that already exists.
+
+**How it was checked.** The package was built and installed in an empty environment,
+outside the repository. There the installed command and `python -m citation_verifier`
+printed the same bytes for the quickstart, and the command ended with exit codes 0, 1
+and 2 where entry 3 says it should. `tests/test_install.py` repeats the comparison
+wherever the package is installed, and the workflow installs it in every job
+(entry 43).
+
+**Known limits.**
+
+- The command needs `git` and a connection: `pip` clones the repository, and fetches
+  the build tool of entry 40.
+- `pip` refuses to install outside a virtual environment where the system manages its
+  own Python, as recent Debian and Ubuntu do. On Windows the folder it writes commands
+  to is often not on the PATH; it was not on the machine this was written on. `pipx`
+  and `uv` take the same address and handle both, and the README says so.
+  `python -m citation_verifier` does not depend on the PATH.
+- It installs the latest commit of the main branch, not a numbered release.
+- `citation-verifier` was free on PyPI on 2026-12-03, in the three spellings that PyPI
+  treats as one name. A name there is not reserved before the first upload. Until then
+  `pip install citation-verifier` finds nothing, and the README says that it is not
+  the way to get the tool.
+
+## 40. The package holds the tool alone, and one small build tool packs it
+
+*2026-12-03*
+
+**Decision.** `pyproject.toml` declares the package. An install puts in place the
+folder `citation_verifier/` and the command, and nothing else of the repository: not
+`evaluation/`, not `tests/`, not `examples/`. The package declares no dependency
+(entry 6). Its version is written once, in `citation_verifier/__init__.py`, and its
+description is the first sentence of the help text. It is built by flit-core.
+
+**Set aside.** setuptools. hatchling. Shipping the examples or the labelled set inside
+the package.
+
+**Why.** To install from a repository, `pip` first builds the package, with a build
+tool it fetches for the occasion. flit-core is the smallest one that does the job: a
+single package with no dependencies of its own, published by the same group as `pip`
+(the Python Packaging Authority), and made for this layout, one folder of Python next
+to `pyproject.toml`. It packs that folder and no other, so keeping the rest out needs
+no list of exclusions that could go stale. setuptools is the best known. In a
+repository with several folders at its root it has to be told which one is the
+package, and a local build leaves folders behind. hatchling brings five more packages
+with it.
+
+The examples and the labelled set are how the repository shows the tool and measures
+it. Whoever installs the tool wants the command. `python -m evaluation` runs from a
+clone, where its files are.
+
+**Measured.** An empty environment lists `pip` alone. After the install it lists
+`pip` and `citation-verifier`: the build tool goes into a temporary folder and is gone
+when the install ends. The rehearsal of entry 39 was made twice, first with setuptools,
+which was already on the machine, then with flit-core. Both installed the same modules
+and nothing else of the repository.
+
+**How it is checked.** `tests/test_install.py` reads `pyproject.toml` on every run:
+one command, no dependency, the version in one place, the description in the words of
+the help. Where the package is installed, it also reads what was installed: the
+modules of `citation_verifier/`, each with the same text as in the repository, what
+`pip` records about the install, the command, and nothing else.
+
+**Known limits.**
+
+- What a source archive of the package holds is not settled. Installing from the
+  repository builds none. Publishing on PyPI will (entry 39).
+- flit-core is fetched at every install, in its newest release below version 5. A
+  release that breaks the build would show in the workflow, which builds the package
+  in every job, at the next push.
+- The tests about the installed package run only where it is installed (entry 43).
+
+## 41. Python 3.11 to 3.15: the versions still maintained, each of them run
+
+*2026-12-03*
+
+**Decision.** The package installs on Python 3.11 or later, and the workflow runs the
+tests on 3.11, 3.12, 3.13, 3.14 and 3.15. Those are the versions the Python core team
+maintained on the day of this entry: 3.10 had reached its end of life on 2026-10-01.
+The README names the versions the workflow runs, and a test compares the README, the
+workflow and `pyproject.toml` (entry 43).
+
+**Set aside.** Going back to 3.10 or 3.9. Promising 3.14 and later only, the version
+the tool was written on.
+
+**Why.** A promise about a version is worth what was run on it, so the list is the
+list the workflow runs. What goes on it follows one rule: the versions that still get
+fixes. An older one gets no security fix from anybody, and each version on the list
+is three more jobs to keep passing (entry 42). Stopping at 3.14 would turn away most
+machines for no reason anyone measured: a reading of the code found no syntax and no
+part of the standard library that is newer than 3.8. A reading is not a run, which is
+also why 3.8 to 3.10 are not promised. The similar tools that were looked at ask for
+3.9, 3.10 or 3.11.
+
+**Known limits.**
+
+- When this entry was written, the tests had run on one combination: Python 3.14 on
+  Windows, the only version on the machine. The README states what the workflow runs,
+  not what it found. What it found is on the page of the workflow, run by run.
+- "Python 3.11" is not one program. Once a version gets security fixes only,
+  python.org stops publishing installers for it. The Windows and macOS machines of
+  GitHub Actions then stay on its last installer, 3.11.9 and 3.12.10 on that day,
+  while the Linux machines get every later release. The HTML parser of the standard
+  library, which reads the HTML sources (entry 2), changed in releases after those
+  two.
+- The list moves once a year, when a version comes out and another reaches its end of
+  life. Nothing reminds anybody: the test checks that the three files agree, not that
+  they are up to date.
+
+## 42. The tests run on every push and pull request, on three systems
+
+*2026-12-03*
+
+**Decision.** `.github/workflows/tests.yml` runs on every push and every pull
+request. It has one job for each combination of the five versions of entry 41 with
+Linux, Windows and macOS: fifteen jobs. Each one fetches the whole history, installs
+the package with `pip` as a reader would, installs pytest and runs `python -m pytest`.
+A job that fails does not cancel the others. The jobs can read the repository and
+write nothing. No file fixes how lines end: each system checks the files out its own
+way.
+
+**Why.** The tool promises the same result for the same input (entry 6). The systems
+differ in exactly what a tool that reads text depends on: how a line ends, how a path
+is written, which encoding is the default, in what order a folder lists its files.
+The tool was written on Windows, and no reader's machine can be assumed to be like
+that one.
+
+Every version runs on every system because of the second limit of entry 41: one
+version of Python is a different release on different systems. A smaller grid would
+leave out the combinations where the standard library differs most.
+
+By default git checks text files out with Windows line endings on Windows and with
+Unix line endings elsewhere. A tool that reads documents has to read both, so the
+workflow leaves that difference in place, and every run reads the same files both
+ways.
+
+The whole history is fetched because the README shows a report as it was at an
+earlier commit (entry 34), and a default checkout brings the last commit only.
+
+**Measured.** On the machine this was written on, every test passes in a fresh clone
+with Windows line endings and in one with Unix line endings. In a clone with the last
+commit only, one test cannot run: it is skipped there, and it fails where `CI` is set
+(entry 43).
+
+**Set aside.**
+
+- Linux only: the cheapest, and it would not run the system the tool was written on.
+- Every version on Linux, and only the oldest and the newest on the other two. Those
+  two systems are where the older releases are (entry 41).
+- A `.gitattributes` file that gives every checkout the same line endings. The tests
+  would then read one kind only.
+- Pinning each action to a commit, not to a major version (`actions/checkout@v7`).
+  A pin protects a workflow that holds a secret or can write. This one holds none and
+  can only read, and both actions are published by GitHub. The price of a pin is that
+  somebody has to move it by hand.
+- A step that runs the measurement. The tests already fail when `python -m evaluation`
+  prints anything else than the pinned report (entry 19).
+
+**Known limits.**
+
+- The workflow had not run when this entry was written. It runs on GitHub, and the
+  repository was not there yet. Its first run is the test of this entry.
+- It runs when something is pushed. A new release of Python or of pytest that breaks
+  a test shows up at the next push, not before.
+- Linux here is Ubuntu, and the macOS machines are Apple silicon. An Intel Mac and
+  another distribution are not run.
+- On a public repository these jobs cost nothing. On a private one they draw on the
+  compute included in the account.
+
+## 43. On a build server a test that cannot run fails, and the README is compared with the workflow
+
+*2026-12-03*
+
+**Decision.** Two kinds of test need more than the files of the repository. The one
+that compares a block of the README with a report from an earlier commit needs the
+history. The ones about the installed package need the package installed. On a
+reader's machine such a test is skipped when that is missing, and says why. Where the
+environment variable `CI` is set, as a build server sets it, the test fails.
+
+The test file that compares the README with what the commands print (entry 34) now
+compares it with two more files:
+
+- the address in the install command is the one `pyproject.toml` declares;
+- the command the README shows is the one the package installs, written as the help
+  writes it, and the function behind it is the one the tests call;
+- the versions of Python and the systems the README names are the ones the workflow
+  runs, and the oldest version is the one `pyproject.toml` asks for;
+- the two commands the workflow runs are the ones the README gives.
+
+**Why.** A skipped test shows as passed. In a workflow, on the day somebody drops the
+line that fetches the history or the step that installs the package, every job would
+stay green and check less. Failing there makes those two lines of the workflow
+something a test holds.
+
+The README says what the workflow runs, and a sentence like that goes stale in
+silence: a version is added to the workflow, and the page still lists the old ones.
+Entry 34 closed that gap for the counts. This closes it for the install command, the
+versions and the systems.
+
+**Set aside.**
+
+- A test that looks in the workflow for the line that fetches the history. It would
+  check how the workflow is spelled, not whether the history is there.
+- An option of the test command that forbids skipping. One more thing to remember to
+  type, where `CI` is already set.
+- Running the install command of the README in a test. It needs the network, and the
+  repository on GitHub. The workflow runs the same install from its own checkout.
+
+**Known limits.**
+
+- The workflow is read as text, with a pattern: the standard library reads no YAML.
+  The two lists of the grid have to stay on one line each, and a comment in the
+  workflow says so.
+- No test runs the install command itself. What is covered is its address, and the
+  same install made from a checkout.
+- A copy installed in editable mode is the repository itself. The tests about the
+  installed package skip it, or fail on a build server.
+- On a reader's machine the limit of entry 34 stands: a copy with no history skips
+  that one block.
+
+## 44. The repository goes up private, and public after the first full run
+
+*2026-12-03*
+
+**Decision.** The first push goes to a private repository. It is made public when the
+workflow has passed on all fifteen combinations of entry 42.
+
+**Set aside.** Public from the first push. Installing the other versions of Python on
+the machine the tool was written on, to run them there first.
+
+**Why.** The README names five versions of Python and three systems. Before the
+workflow runs, the tests have been seen to pass on one of the fifteen combinations
+(entry 41). With the repository private, nobody reads that list before the run that
+backs it. If a combination fails, it is fixed, or the list of entry 41 gets shorter,
+before the page has a reader. Other versions installed on one machine would cover
+Windows only, and the workflow has to run in any case.
+
+**Known limits.** While the repository is private, the install command of the README
+works only for whoever has access to it, and the jobs draw on the compute included in
+the account (entry 42).
+
 ---
 
 ## Deferred
@@ -1269,3 +1545,9 @@ now have examples in `evaluation/`: its report counts them under "by probe".
 - A second batch of the labelled set for the kinds of wrong quotation that entry 37
   lists, written and labelled by someone who has not seen what the tool says about
   them.
+- Publishing on PyPI under the same name, by trusted publishing from the repository,
+  once it is public and the workflow passes (entry 39). With it: what a source archive
+  of the package holds (entry 40), and numbered releases, so that an install can name
+  a version and not the latest commit.
+- Running the workflow on a schedule too, so that a new release of Python or of pytest
+  that breaks a test shows up without a push (entry 42).

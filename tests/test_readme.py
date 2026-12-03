@@ -3,13 +3,17 @@
 A block of output in the README stands under the command that prints it. The
 tests below run each of those commands and compare, so a count cannot change
 without the README changing in the same commit. They also keep one wording
-for the six statuses in the help text and in the two README files.
+for the six statuses in the help text and in the two README files, and they
+compare what the README says about installing the tool and about the
+workflow with pyproject.toml and with the workflow itself.
 """
 
+import importlib
 import re
 import shlex
 import shutil
 import subprocess
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -22,11 +26,21 @@ from evaluation.measure import main as evaluation
 ROOT = Path(__file__).resolve().parent.parent
 README = ROOT / "README.md"
 EVALUATION_README = ROOT / "evaluation" / "README.md"
+WORKFLOW = ROOT / ".github" / "workflows" / "tests.yml"
 
 # How a line of a block of commands starts. Any other block is output.
-COMMAND = ("python -m ", "git ")
+COMMAND = ("python -m ", "git ", "citation-verifier ")
 # The commands a block of output may stand under, and what runs each of them here.
-RUN_HERE = {"python -m citation_verifier": tool, "python -m evaluation": evaluation}
+# The installed command and the module are one function under two names: a
+# test below checks that against what the package installs.
+RUN_HERE = {
+    "python -m citation_verifier": tool,
+    "citation-verifier": tool,
+    "python -m evaluation": evaluation,
+}
+INSTALL = "python -m pip install "
+# What the README calls each system of the workflow.
+SYSTEMS = {"ubuntu-latest": "Linux", "windows-latest": "Windows", "macos-latest": "macOS"}
 # A file as it was at one commit. Run only where the history is there.
 FROM_HISTORY = re.compile(r"git show [0-9a-f]{7,40}:[\w./-]+")
 
@@ -156,10 +170,13 @@ def test_the_quickstart_and_the_measurement_are_shown_with_their_output():
 @pytest.mark.parametrize(
     "command, shown", SHOWN, ids=[f"block {number}" for number in range(1, len(SHOWN) + 1)]
 )
-def test_a_block_of_output_is_what_its_command_prints(command, shown, capsys):
+def test_a_block_of_output_is_what_its_command_prints(command, shown, capsys, cannot_run_here):
     printed = printed_by(command, capsys)
     if printed is None:
-        pytest.skip(f"no history in this copy of the repository: `{command}`")
+        cannot_run_here(
+            f"no history in this copy of the repository: `{command}`",
+            "The workflow has to fetch every commit, not only the last one (fetch-depth: 0)",
+        )
     assert is_shown_in(shown, [line.rstrip() for line in printed]), (
         f"the README shows something that `{command}` does not print"
     )
@@ -271,3 +288,78 @@ def test_the_evaluation_readme_names_every_option_of_its_command(capsys):
 
     assert options
     assert not [option for option in sorted(options) if option not in read(EVALUATION_README)]
+
+
+# Installing the tool, and the workflow: what the README says, next to
+# pyproject.toml and to the workflow file.
+
+PROJECT = tomllib.loads(read(ROOT / "pyproject.toml"))["project"]
+
+
+def command_lines(text):
+    """Return every command written in a fenced block of a Markdown text."""
+    return [
+        line for kind, lines in blocks(text) if kind == "fenced" for line in lines if line.startswith(COMMAND)
+    ]
+
+
+def listed(items):
+    """Return the items the way a sentence lists them: "a, b and c"."""
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def workflow_list(name):
+    """Return a list of the matrix of the workflow, read as text.
+
+    The standard library reads no YAML, so the workflow keeps each list on
+    one line and this takes the line apart.
+    """
+    found = re.search(rf"^ +{name}: \[(.+)\]$", read(WORKFLOW), re.MULTILINE)
+    assert found, f"the workflow has no list named {name} on one line: is the pattern still right?"
+    return [item.strip().strip('"') for item in found.group(1).split(",")]
+
+
+def test_the_install_command_names_the_repository_the_package_declares():
+    address = "git+" + PROJECT["urls"]["Repository"]
+
+    assert [line for line in command_lines(read(README)) if line.startswith(INSTALL)] == [INSTALL + address]
+    # The text names other installers that take the same address: wherever
+    # an address to install from is written out, it is this one.
+    assert set(re.findall(r"git\+https://[^\s`)]+", read(README))) == {address}
+
+
+def test_the_command_the_readme_shows_is_the_one_the_package_installs():
+    [(name, target)] = PROJECT["scripts"].items()
+    module, _, function = target.partition(":")
+
+    # What this file runs under that name is what an install runs.
+    assert RUN_HERE[name] is getattr(importlib.import_module(module), function)
+    assert f"`{name}`" in read(README)
+    usage = (_parser().usage % {"prog": name}).splitlines()[0]
+    assert usage in command_lines(read(README)), "the README does not show the command as its help does"
+
+
+def test_the_readme_names_the_versions_and_the_systems_the_workflow_runs():
+    versions, systems = workflow_list("python-version"), workflow_list("os")
+    text = flat(prose(read(README)))
+
+    assert f"on Python {listed(versions)}, each on {listed([SYSTEMS[system] for system in systems])}" in text
+    named = set(re.findall(r"Python (3\.\d+)", text))
+    assert named <= set(versions), f"the README names a version of Python the workflow does not run: {named}"
+
+    # The oldest one is the oldest the package installs on, and the README says so.
+    assert PROJECT["requires-python"] == f">={versions[0]}"
+    assert f"Python {versions[0]} or later" in text
+    declared = [name.rsplit(" :: ", 1)[1] for name in PROJECT["classifiers"] if re.search(r" :: 3\.\d+$", name)]
+    assert declared == versions
+
+
+def test_the_workflow_runs_the_command_the_readme_names_on_every_push_and_pull_request():
+    workflow = read(WORKFLOW)
+
+    assert re.search(r"^on: \[push, pull_request\]$", workflow, re.MULTILINE)
+    assert "every push and every pull request" in flat(prose(read(README)))
+    # Two steps run a command: one installs the tool and pytest, the other is
+    # the command the README gives for the tests.
+    assert re.findall(r"^ +run: (.+)$", workflow, re.MULTILINE) == [INSTALL + ". pytest", "python -m pytest"]
+    assert "`python -m pytest`" in read(README)

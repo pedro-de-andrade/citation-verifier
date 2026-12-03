@@ -2,13 +2,14 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-from citation_verifier.cli import main
+from citation_verifier.cli import COMMAND, MODULE, main
 
 ROOT = Path(__file__).resolve().parent.parent
 QUICKSTART = ["examples/quickstart/summary.md", "--source", "examples/quickstart/policy.md"]
@@ -206,6 +207,30 @@ def test_a_document_named_after_the_sources_is_an_error_not_a_silent_misreading(
         main(["--source", "examples/quickstart/policy.md", "examples/quickstart/summary.md"])
     assert stopped.value.code == 2
     assert "DOCUMENT [DOCUMENT ...] --source PATH [PATH ...]" in capsys.readouterr().err
+
+
+def test_each_way_to_start_the_tool_is_called_by_its_own_name(capsys):
+    def flat(text):
+        # Without the colours of a terminal, and whatever the width of the page.
+        return " ".join(re.sub(r"\x1b\[[0-9;]*m", "", text).split())
+
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    as_a_command = flat(capsys.readouterr().out)
+    started = subprocess.run(
+        [sys.executable, "-m", "citation_verifier", "--help"], cwd=ROOT, capture_output=True, check=True
+    )
+    as_a_module = flat(started.stdout.decode("utf-8"))
+
+    assert (COMMAND, MODULE) == ("citation-verifier", "python -m citation_verifier")
+    assert as_a_command.startswith(f"usage: {COMMAND} DOCUMENT [DOCUMENT ...] --source PATH [PATH ...]")
+    assert f"example: {COMMAND} report.md --source policy.md pages/" in as_a_command
+    assert as_a_module.startswith(f"usage: {MODULE} DOCUMENT [DOCUMENT ...] --source PATH [PATH ...]")
+    # Apart from the name, the two say the same.
+    assert as_a_module.replace(MODULE, COMMAND) == as_a_command
+
+    assert main(["examples/quickstart/summary.md", "--source", "examples/absent.md"]) == 2
+    assert capsys.readouterr().err.startswith(f"{COMMAND}: error: ")
 
 
 def test_a_document_is_never_its_own_source(tmp_path, capsys):

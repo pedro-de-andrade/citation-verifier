@@ -34,6 +34,9 @@ punctuation, long numbers in groups of three digits. The score, from 0 to 1, say
 alike the two are. The summary and the policy are sample texts written for this
 repository.
 
+To have the tool as a command of its own, `citation-verifier`, see
+[Installing it](#installing-it).
+
 ## What it does, and what it does not
 
 It does:
@@ -339,14 +342,37 @@ page footer, and it scores 0.88. Any threshold that accepts the third accepts th
 first two. A rule says which difference is ignored and why; a threshold only says how
 much (entry 31).
 
+## Installing it
+
+The tool installs on Python 3.11 or later, straight from this repository:
+
+```
+python -m pip install git+https://github.com/pedro-de-andrade/citation-verifier
+```
+
+That adds one command, `citation-verifier`, and no other package: the tool uses the
+standard library only. To build the package, `pip` fetches one small build tool,
+flit-core, into a temporary folder. What stays installed is the tool alone (entry 40).
+
+`pip` is not the only way. `pipx install` and `uv tool install` take the same address,
+keep the tool in an environment of its own and put the command on the PATH themselves.
+They are the way to go in two cases: where `pip` refuses to install outside a virtual
+environment, as it does on recent Debian and Ubuntu, and where the folder that `pip`
+writes commands to is not on the PATH, which is common on Windows. Wherever the package
+is installed, `python -m citation_verifier` runs the same program under its other name.
+
+The tool is not on PyPI yet, so `pip install citation-verifier` is not the way to get it
+(entry 39).
+
 ## Running it
 
-The tool is written and tested on Python 3.14 and uses the standard library only.
-Older versions of Python have not been tried yet.
+```
+citation-verifier DOCUMENT [DOCUMENT ...] --source PATH [PATH ...]
+```
 
-```
-python -m citation_verifier DOCUMENT [DOCUMENT ...] --source PATH [PATH ...]
-```
+From a clone, with nothing installed, `python -m citation_verifier` takes the same
+arguments. The examples of this file are written that way, because the files they
+check are in the repository.
 
 | Argument | What it does |
 |---|---|
@@ -423,15 +449,22 @@ for it.
 | `citation_verifier/` | The tool. |
 | `examples/` | Two small examples: one in English, and one in Portuguese with an HTML source. |
 | `evaluation/` | The labelled set, the command that measures the tool on it and the pinned report. |
-| `tests/` | The tests: `python -m pytest`. pytest is the only third-party package, and only the tests use it. |
+| `tests/` | The tests: `python -m pytest`. pytest is the only third-party package they need. |
+| `pyproject.toml` | What `pip` reads to install the tool: its name, its command and the versions of Python it installs on. |
+| `.github/workflows/tests.yml` | The workflow that runs the tests on GitHub Actions. |
 | `DECISIONS.md` | The decision log. |
 
 One of the tests reads this file. It runs each command shown here and compares what
 the command prints with the block under it, so a count cannot change without this
 README changing in the same commit (entry 34).
 
-Not there yet: installing the tool with one command, and running the tests
-automatically on every change. For now it runs from a clone.
+A workflow ([.github/workflows/tests.yml](.github/workflows/tests.yml)) runs
+`python -m pytest` on every push and every pull request, on Python 3.11, 3.12, 3.13,
+3.14 and 3.15, each on Linux, Windows and macOS. Every job installs the package first,
+so the tests also start the installed command and compare what it prints with what the
+code of the repository prints. This paragraph is compared too: a test reads the
+versions and the systems named here and the ones the workflow runs, and fails when
+they differ (entries 41 to 43).
 
 ## License
 

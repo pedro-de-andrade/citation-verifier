@@ -28,7 +28,11 @@ EXIT_OK = 0
 EXIT_FAILED = 1  # only with --strict
 EXIT_USAGE = 2
 
-_PROG = "python -m citation_verifier"
+# The two ways to start the tool. Each one is called by its own name in its
+# usage line, its example and its error messages.
+COMMAND = "citation-verifier"  # the command the package installs (pyproject.toml)
+MODULE = "python -m citation_verifier"  # works from a clone, with nothing installed
+
 _DESCRIPTION = (
     "Check that every quoted passage in a document exists, word for word, in the "
     "sources it is checked against. Plain text comparison: the same input always "
@@ -46,8 +50,9 @@ _QUOTE_WIDTH = 100
 _INDENT = " " * 12
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = _parser()
+def main(argv: Sequence[str] | None = None, prog: str = COMMAND) -> int:
+    """Run the check and return the exit code. ``prog`` is the name the help calls the tool by."""
+    parser = _parser(prog)
     options = parser.parse_args(argv)
     _write_utf8()
     try:
@@ -65,9 +70,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     return EXIT_FAILED if options.strict and failed else EXIT_OK
 
 
-def _parser() -> argparse.ArgumentParser:
+def _parser(prog: str = COMMAND) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog=_PROG,
+        prog=prog,
         # Written out so that documents come first: everything after --source
         # is read as a source.
         usage=(
@@ -75,7 +80,7 @@ def _parser() -> argparse.ArgumentParser:
             "       [--strict] [--min-length N] [--summary | --json]"
         ),
         description=textwrap.fill(_DESCRIPTION, _HELP_WIDTH),
-        epilog=_legend(),
+        epilog=_legend(prog),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("documents", nargs="+", metavar="DOCUMENT", help="document to check")
@@ -111,7 +116,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _legend() -> str:
+def _legend(prog: str) -> str:
     """Return what the help text says after the options: the six statuses and an example."""
     lines = ["statuses, as the report counts them:"]
     for status in STATUSES:
@@ -124,7 +129,7 @@ def _legend() -> str:
             )
         )
     lines += ["", textwrap.fill(_AFTER_THE_LEGEND, _HELP_WIDTH)]
-    lines += ["", f"example: {_PROG} report.md --source policy.md pages/"]
+    lines += ["", f"example: {prog} report.md --source policy.md pages/"]
     return "\n".join(lines)
 
 
