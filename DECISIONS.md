@@ -563,6 +563,34 @@ hyphen, searches each one as plain text, and compares the answers with the searc
   footer, it stays in two pieces.
 - Letters on both sides only: `10-` followed by `day` is read as before.
 
+## 25. A dash at the edge of a passage is dropped, unless it touches a number
+
+*2026-12-02*
+
+**Decision.** Dashes and hyphens at the two ends of a compared passage are dropped: a
+list marker copied along with the item, a dash left where the sentence was cut. One
+stays when it touches a number: at the start before a number or an amount (`-5`,
+`-R$ 50`), at the end after a digit (`1.200,00-`).
+
+**Why.** A quotation copied from a list with its marker, `- Suppliers must report…`,
+failed against an HTML source, where the list has no marker in the text
+(`procurement-brief-20`, tuning half). Next to a number the same character may be a
+minus sign, and ledgers print a negative amount with the sign after the digits.
+Dropping it there would let a changed sign pass.
+
+**Measured.** `python -m evaluation`, before and after: false alarms 13 → 11 of 94
+(tuning 7 → 6 of 46, held-out 6 → 5 of 48). Detection stayed at 73 of 96.
+
+**Set aside.** Dropping every dash at an edge: `-5 degrees or lower` would pass
+against a source that says `5 degrees or lower`. `tests/test_false_alarms.py` keeps
+that case and the one with the sign after the amount.
+
+**Known limits.**
+
+- A list marker before an item that begins with a number stays, and that quotation
+  still fails against a source that has no marker.
+- A bullet that is not a dash (`•`) left inside the marks is still read as text.
+
 ---
 
 ## Deferred
@@ -581,7 +609,8 @@ now have examples in `evaluation/`: its report counts them under "by probe".
   (entry 22). No example in `evaluation/` yet.
 - A word divided at the end of a line where entry 24 does not join it: across an empty
   line or a page footer, or by a soft hyphen. No example in `evaluation/` yet.
-- A dash or a list bullet left at the edge of a quotation, inside the marks.
+- A list bullet that is not a dash (`•`) left at the edge of a quotation, inside the
+  marks (entry 25). No example in `evaluation/` yet.
 - An option to ignore document lines that match a pattern (command lines, code).
 - The line number of a match inside the source.
 - A note number glued to a word where nothing says it is raised: in plain text, or in

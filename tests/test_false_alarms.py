@@ -49,6 +49,18 @@ def judge(name, source_text, quoted):
             "A member who loses an item pays the price listed in the catalogue before borrowing again.",
             id="raised-note-number",
         ),
+        pytest.param(
+            "rules.html",
+            "<ul><li>Late returns pause the card until the item is back.</li><li>Renewals are free.</li></ul>",
+            "- Late returns pause the card until the item is back.",
+            id="list-marker-inside-the-marks",
+        ),
+        pytest.param(
+            "rules.md",
+            "Late returns pause the card until the item is back \N{EM DASH} and a second notice is sent.",
+            "Late returns pause the card until the item is back\N{EM DASH}",
+            id="dash-left-at-the-end",
+        ),
     ],
 )
 def test_a_faithful_quotation_passes(name, source_text, quoted):
@@ -81,6 +93,18 @@ def test_a_faithful_quotation_passes(name, source_text, quoted):
             "<p>Each reading room keeps a free area of 25 m<sup>2</sup> for every ten seats.</p>",
             "Each reading room keeps a free area of 25 m for every ten seats.",
             id="raised-number-that-is-an-exponent",
+        ),
+        pytest.param(
+            "rules.md",
+            "The cold store for film reels is kept at 5 degrees or lower at all times.",
+            "-5 degrees or lower at all times",
+            id="dash-that-may-be-a-minus-sign",
+        ),
+        pytest.param(
+            "rules.md",
+            "The closing balance of the petty cash account was 1.200,00 in March.",
+            "The closing balance of the petty cash account was 1.200,00-",
+            id="dash-that-may-be-a-minus-sign-after-an-amount",
         ),
     ],
 )

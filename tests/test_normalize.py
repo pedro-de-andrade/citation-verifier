@@ -73,6 +73,12 @@ OPEN, CLOSE = "\N{LEFT DOUBLE QUOTATION MARK}", "\N{RIGHT DOUBLE QUOTATION MARK}
             "renewed twice unless reserved for 21 days",
             id="struck-text",
         ),
+        pytest.param(
+            "- Late returns pause the card \N{EM DASH}",
+            "late returns pause the card",
+            id="dashes-at-the-edges",
+        ),
+        pytest.param("\N{EN DASH} most answers, about 70% --", "most answers about 70%", id="other-dashes-at-the-edges"),
     ],
 )
 def test_formatting_differences_disappear(variant, plain):
@@ -111,6 +117,11 @@ def test_every_dash_and_its_spacing_compare_equal(dash):
         pytest.param("as decision [12] says", "as decision [13] says", id="number-in-brackets-without-a-caret"),
         pytest.param("lasts ~~ 14 ~~ days", "lasts days", id="tildes-set-apart-from-the-text"),
         pytest.param("a wait of ~5 days", "a wait of 5 days", id="one-tilde"),
+        pytest.param("-5 degrees or lower", "5 degrees or lower", id="minus-sign-before-a-number"),
+        pytest.param("\N{MINUS SIGN}5 degrees or lower", "5 degrees or lower", id="typographic-minus-sign"),
+        pytest.param("-R$ 50,00 no mês", "R$ 50,00 no mês", id="minus-sign-before-an-amount"),
+        pytest.param("-US$250 per seat", "US$250 per seat", id="minus-sign-before-a-currency-code"),
+        pytest.param("a balance of 1.200,00-", "a balance of 1.200,00", id="minus-sign-after-an-amount"),
     ],
 )
 def test_differences_in_words_and_symbols_stay_visible(quoted, source):
@@ -127,6 +138,8 @@ def test_differences_in_words_and_symbols_stay_visible(quoted, source):
         "1\N{MASCULINE ORDINAL INDICATOR} and 2\N{FEMININE ORDINAL INDICATOR}, 5\N{NO-BREAK SPACE}%",
         " - leading and trailing - ",
         "See the [cost estimate](annexes/estimate.md) and clause 4[b](ii).",
+        "\N{EM DASH} -5 degrees, or a balance of 1.200,00- ",
+        "--",
     ],
 )
 def test_normalizing_twice_changes_nothing(text):

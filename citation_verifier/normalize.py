@@ -103,6 +103,11 @@ _SEPARATORS = str.maketrans(
 _WHITESPACE = re.compile(r"\s+")
 _AROUND_HYPHEN = re.compile(r" ?- ?")
 
+# What a minus sign at the start of a passage stands before: a number, or an
+# amount with its currency sign ("$5", "R$ 50", "US$250"). The sign itself is
+# checked by its Unicode category, which a pattern cannot name.
+_NUMBER_AHEAD = re.compile(r"(?:[^\W\d_]{0,3}([^\w\s]) ?)?\d")
+
 
 def _fold(char: str) -> str:
     """Return what one decomposed character becomes: itself, a stand-in, or nothing."""
@@ -120,6 +125,23 @@ def _fold(char: str) -> str:
     if category == "Co":
         return " "  # private use: no agreed meaning, and the place holders stay ours
     return char
+
+
+def _without_edge_dashes(text: str) -> str:
+    """Drop the dashes left at the two ends of a passage, unless one may be a minus sign.
+
+    A list marker or a dash copied along with a quotation says nothing. Next to
+    a number the dash stays: "-5" is not "5", and "1,200.00-", the way ledgers
+    print a negative amount, is not "1,200.00".
+    """
+    bare = text.rstrip("-")
+    if not bare or not bare[-1].isdigit():
+        text = bare
+    bare = text.lstrip("-")
+    ahead = _NUMBER_AHEAD.match(bare)
+    if ahead is None or (ahead.group(1) and unicodedata.category(ahead.group(1)) != "Sc"):
+        text = bare
+    return text
 
 
 def normalize(text: str) -> str:
@@ -172,7 +194,7 @@ def _normalize(text: str) -> tuple[str, frozenset[int], frozenset[int]]:
     # the text once, however long a run of blank lines is.
     text = _WHITESPACE.sub(" ", text).strip()
     # "a - b" and "a-b" are the same text set by different hands.
-    text = _AROUND_HYPHEN.sub("-", text).casefold()
+    text = _without_edge_dashes(_AROUND_HYPHEN.sub("-", text).casefold())
     # The hyphens that ended a line leave the text here, once nothing else
     # changes its length: each one is remembered by where the text closes up.
     pieces = text.split(_HELD_LINE_HYPHEN)
