@@ -710,6 +710,31 @@ takes none away.
 - The report prints a passage the way it is compared: a year in a failed quotation
   shows as `2 023`.
 
+## 30. The space between a currency sign and its amount is not compared
+
+*2026-12-03*
+
+**Decision.** Spaces between a currency sign and the digits that follow it on the
+same line are dropped: `R$ 50.000,00` and `R$50.000,00` are the same text. A currency
+sign is whatever Unicode classes as one (`$`, `€`, `£`, `¥` and the rest), so `R$` and
+`US$` are covered by their `$`.
+
+**Why.** Both spellings are in use, often in the same company. The source has `R$`, a
+no-break space and the amount, the quotation has no space, and it failed
+(`month-end-pt-closing-12`, tuning half). The labelling guide lists the two as one
+amount.
+
+**Measured.** `python -m evaluation`, before and after: false alarms 5 → 4 of 94
+(tuning 3 → 2 of 46, held-out unchanged at 2 of 48). Detection stayed at 72 of 96.
+
+**Set aside.** Dropping the space before any number, or on both sides of the sign:
+more than the example shows (entry 8). The sign itself stays compared, so `$ 50` is
+not `€ 50`.
+
+**Known limits.** A sign written after the amount (`50 €`), a currency written in
+letters (`EUR 50`), a percent sign after a space (`70 %`) and an amount on the line
+after its sign are still compared with their space.
+
 ---
 
 ## Deferred

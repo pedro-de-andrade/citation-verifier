@@ -81,6 +81,12 @@ def judge(name, source_text, quoted):
             "The library lent 12480 items last year, and 3150 of them were films.",
             id="thousands-written-without-a-mark",
         ),
+        pytest.param(
+            "rules.html",
+            "<p>A lost item is charged at its replacement price, up to R$&nbsp;350,00 for each loan.</p>",
+            "A lost item is charged at its replacement price, up to R$350,00 for each loan.",
+            id="space-after-a-currency-sign",
+        ),
     ],
 )
 def test_a_faithful_quotation_passes(name, source_text, quoted):
@@ -151,6 +157,12 @@ def test_a_faithful_quotation_passes(name, source_text, quoted):
             "Over the whole of last year the library lent 12480 items to its members.",
             "Over the whole of last year the library lent 12",
             id="number-cut-where-its-thousands-begin",
+        ),
+        pytest.param(
+            "rules.html",
+            "<p>A lost item is charged at its replacement price, up to R$&nbsp;350,00 for each loan.</p>",
+            "A lost item is charged at its replacement price, up to R$35,00 for each loan.",
+            id="amount-changed-after-a-currency-sign",
         ),
     ],
 )

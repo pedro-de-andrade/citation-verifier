@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from functools import lru_cache
 from itertools import accumulate
 
 _MINUS_SIGN = "\N{MINUS SIGN}"
@@ -137,6 +138,17 @@ def _fold(char: str) -> str:
     return char
 
 
+@lru_cache(maxsize=None)
+def _space_after(signs: str) -> re.Pattern[str]:
+    """Return the pattern for the space between one of ``signs`` and the digits after it.
+
+    An amount is written "R$ 50" or "R$50" by different hands. The pattern is
+    made for the currency signs a text holds, since a pattern cannot ask for a
+    Unicode category.
+    """
+    return re.compile(rf"(?<=[{re.escape(signs)}])[ \t]+(?=\d)")
+
+
 def _in_threes(match: re.Match[str]) -> str:
     """Return a run of digits in groups of three from the right, held together as one number."""
     digits = match.group()
@@ -200,10 +212,14 @@ def _normalize(text: str) -> tuple[str, frozenset[int], frozenset[int]]:
     text = _RANGE_DASH.sub("-", text)
     # One table for the distinct characters of this text. The result does not
     # depend on the order in which the set is visited.
-    text = text.translate({ord(char): _fold(char) for char in set(text)})
+    distinct = set(text)
+    text = text.translate({ord(char): _fold(char) for char in distinct})
     # Emphasis goes first: "sic" is often set in italics inside its brackets.
     text = _MARKUP.sub("", text)
     text = _SIC.sub(" ", text)
+    currency_signs = "".join(sorted(char for char in distinct if unicodedata.category(char) == "Sc"))
+    if currency_signs:
+        text = _space_after(currency_signs).sub("", text)
     text = _LINE_HYPHEN.sub(_HELD_LINE_HYPHEN, text)
     text = _NUMBER_MARK.sub(_HELD_SPACE, text)
     text = _UNGROUPED_DIGITS.sub(_in_threes, text)

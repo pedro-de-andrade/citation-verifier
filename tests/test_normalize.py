@@ -106,6 +106,21 @@ def test_a_number_compares_equal_however_its_thousands_are_set_apart(written):
 
 
 @pytest.mark.parametrize(
+    ("spaced", "tight"),
+    [
+        pytest.param("acima de R$ 50.000,00 por mês", "acima de R$50.000,00 por mês", id="real"),
+        pytest.param("a fee of US$ 250 per seat", "a fee of US$250 per seat", id="dollar-after-letters"),
+        pytest.param("up to \N{EURO SIGN}\N{NO-BREAK SPACE}5 a day", "up to \N{EURO SIGN}5 a day", id="euro-no-break-space"),
+        pytest.param("a deposit of \N{POUND SIGN}\t20", "a deposit of \N{POUND SIGN}20", id="pound-and-a-tab"),
+        pytest.param("a fine of **$** 12", "a fine of $12", id="sign-in-emphasis"),
+        pytest.param("a fine of \N{FULLWIDTH DOLLAR SIGN} 12", "a fine of $12", id="full-width-sign"),
+    ],
+)
+def test_the_space_after_a_currency_sign_is_not_compared(spaced, tight):
+    assert normalize(spaced) == normalize(tight)
+
+
+@pytest.mark.parametrize(
     ("written", "compared"),
     [
         pytest.param("1240 answers", "1 240 answers", id="four-digits"),
@@ -173,6 +188,11 @@ def test_every_dash_and_its_spacing_compare_equal(dash):
         pytest.param("above 10000 euros", "above 100,00 euros", id="other-grouping-of-the-same-digits"),
         pytest.param("a total of 12,34", "a total of 1234", id="two-decimals-are-not-thousands"),
         pytest.param("ticket 1234 5678", "ticket 12345678", id="two-numbers-are-not-one"),
+        pytest.param("a fee of R$ 50", "a fee of R$ 500", id="amount-after-a-currency-sign"),
+        pytest.param("a fee of $ 50", "a fee of \N{EURO SIGN} 50", id="currency-sign"),
+        pytest.param("item # 5 on the list", "item #5 on the list", id="space-after-a-sign-that-is-no-currency"),
+        pytest.param("a fee of 50 \N{EURO SIGN}", "a fee of 50\N{EURO SIGN}", id="currency-sign-after-the-amount"),
+        pytest.param("paid in R$\n\n50 members came", "paid in R$50 members came", id="amount-on-another-line"),
     ],
 )
 def test_differences_in_words_and_symbols_stay_visible(quoted, source):
