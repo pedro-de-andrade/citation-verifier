@@ -53,6 +53,16 @@ OPEN, CLOSE = "\N{LEFT DOUBLE QUOTATION MARK}", "\N{RIGHT DOUBLE QUOTATION MARK}
             "acme books and acme pay are licensed",
             id="trademark-signs",
         ),
+        pytest.param(
+            'See the [cost estimate](annexes/estimate.md) and the [forms](#forms "All forms").',
+            "see the cost estimate and the forms",
+            id="link-address",
+        ),
+        pytest.param(
+            "![floor plan](img/plan.png) and [notes](https://example.org/wiki/Loan_(library))",
+            "floor plan and notes",
+            id="image-and-address-with-brackets",
+        ),
     ],
 )
 def test_formatting_differences_disappear(variant, plain):
@@ -85,6 +95,9 @@ def test_every_dash_and_its_spacing_compare_equal(dash):
         pytest.param("the claim is paid", "the claims are paid", id="singular-plural"),
         pytest.param("net and gross", "net/gross", id="slash"),
         pytest.param("due date", "due_date", id="identifier"),
+        pytest.param("clause 4[b](ii) applies", "clause 4[b](iii) applies", id="brackets-that-are-not-a-link"),
+        pytest.param("handlers[event](payload)", "handlers[event](request)", id="index-and-call"),
+        pytest.param("the [annex](page 12) applies", "the [annex](page 14) applies", id="round-brackets-with-a-space"),
     ],
 )
 def test_differences_in_words_and_symbols_stay_visible(quoted, source):
@@ -100,6 +113,7 @@ def test_differences_in_words_and_symbols_stay_visible(quoted, source):
         "Stra\N{LATIN SMALL LETTER SHARP S}e and \N{LATIN SMALL LIGATURE FI}nance, "
         "1\N{MASCULINE ORDINAL INDICATOR} and 2\N{FEMININE ORDINAL INDICATOR}, 5\N{NO-BREAK SPACE}%",
         " - leading and trailing - ",
+        "See the [cost estimate](annexes/estimate.md) and clause 4[b](ii).",
     ],
 )
 def test_normalizing_twice_changes_nothing(text):

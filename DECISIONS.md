@@ -413,6 +413,36 @@ the same commit, so "measured before and after" is a diff anyone can read. The r
 is plain ASCII, with no date, path or version in it: the same set gives the same bytes
 on any machine.
 
+## 20. A Markdown link is read as its text
+
+*2026-12-02*
+
+**Decision.** `[text](address)` is compared as `text`, and so is an image,
+`![text](address)`. The address goes only when what stands in the round brackets looks
+like one: no space in it, and a slash, a dot, a hash sign or a colon somewhere. A title
+in double quotes may follow it.
+
+**Why.** Whoever reads the page sees the words of a link and quotes them without its
+address. Every quotation of the labelled set that runs across a link failed
+(`procurement-brief-03` and `survey-findings-20` in the tuning half).
+
+**Measured.** `python -m evaluation`, before and after: false alarms 27 → 23 of 94
+(tuning 14 → 12 of 46, held-out 13 → 11 of 48). Detection stayed at 73 of 96.
+
+**Set aside.** Dropping the round brackets after any pair of square brackets. That
+reads `clause 4[b](ii)` and `clause 4[b](iii)` as the same text, so a changed reference
+passes; `tests/test_false_alarms.py` keeps that case. A Markdown parser: a third-party
+dependency (entry 6), for one construct.
+
+**Known limits.**
+
+- A link whose address is one bare word, `[the guide](guide)`, keeps its address, and
+  a quotation across it still fails. So do a reference-style link (`[text][ref]`), an
+  address in angle brackets and a title in single quotes.
+- Every text is read the same way (entry 8), Markdown or not. Text that only looks
+  like a link, such as `rates[i](2.5)`, loses its round brackets on both sides, and a
+  change inside them is not seen.
+
 ---
 
 ## Deferred
@@ -425,9 +455,11 @@ now have examples in `evaluation/`: its report counts them under "by probe".
 - Internal citations (entry 4).
 - Quotations that wrap across lines; single quotation marks, guillemets, marks that
   open low (`„…“`), block quotes; spaced omission marks (`. . .`).
-- Markdown beyond emphasis and code marks: the address of a link, a footnote mark,
+- Markdown beyond emphasis, code marks and links (entry 20): a footnote mark,
   strikethrough. In a Markdown source they are read as text, so a quotation that runs
   across one of them is not found.
+- Links that entry 20 does not read: reference-style (`[text][ref]`), with a bare word
+  as the address, with the address in angle brackets. No example in `evaluation/` yet.
 - A word broken by a hyphen at the end of a line, as in text converted from a PDF.
 - A dash or a list bullet left at the edge of a quotation, inside the marks.
 - An option to ignore document lines that match a pattern (command lines, code).

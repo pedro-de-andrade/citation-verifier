@@ -31,6 +31,17 @@ _SIC = re.compile(r"[(\[]\s*sic\s*[)\]]", re.IGNORECASE)
 # as "due_date" keeps its underscore: the rule Markdown itself follows.
 _MARKUP = re.compile(r"[*`]+|(?<!\w)_+(?!_)|(?<!_)_+(?!\w)")
 
+# A Markdown link, "[text](address)", is read as its text: the reader of the
+# page never sees the address. An image, "![text](address)", is read the same
+# way. What stands in the round brackets has to look like an address: no space
+# in it, and a slash, a dot, a hash sign or a colon somewhere. A title in double
+# quotes may follow it. "clause 4[b](ii)" and "handlers[event](payload)" are
+# not links, and keep every character.
+_LINK = re.compile(
+    r"!?\[([^\[\]\n]*)\]"
+    r"\((?=[^()\s]*[/.#:])(?:[^()\s]|\([^()\s]*\))*(?:[ \t]+\"[^\"\n]*\")?\)"
+)
+
 # Trademark signs are set next to a name by the publisher and dropped by whoever
 # quotes it. Decomposed, the first two would become the letters "TM" and "SM".
 _TRADEMARKS = str.maketrans(
@@ -101,6 +112,9 @@ def normalize_with_joins(text: str) -> tuple[str, frozenset[int]]:
     The second value holds the positions, in the returned text, of the marks
     that stood between two digits or inside a hyphenated word.
     """
+    # What Markdown adds around the words goes first, while its brackets are
+    # still brackets.
+    text = _LINK.sub(r"\1", text)
     # Compatibility decomposition splits accented letters into letter + mark and
     # unfolds ligatures, non-breaking spaces and the one-character ellipsis.
     text = unicodedata.normalize("NFKD", text.translate(_TRADEMARKS))
