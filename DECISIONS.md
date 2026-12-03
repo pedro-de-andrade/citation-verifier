@@ -151,6 +151,8 @@ punctuation is not detected. The tool targets changed, dropped and invented word
 predecessor. A new rule is added here when an example in this repository shows the
 false alarm it removes.
 
+**Added since.** Entries 20 to 30, each from an example in `evaluation/`.
+
 ## 9. Quotation marks pair up in order of appearance, line by line
 
 *2026-12-02*
@@ -176,9 +178,9 @@ conventions that open with a low mark (`„…“`) or use the same mark on both
 
 *2026-12-02*
 
-**Decision.** A quotation with omission marks (`…`, `...`, `[...]`, `(...)`) is split
-at those marks. Every fragment of 30 characters or more must exist; shorter fragments
-are skipped and counted.
+**Decision.** A quotation with omission marks (`…`, `...`, `[...]`, `(...)`, and since
+entry 26 `. . .`) is split at those marks. Every fragment of 30 characters or more
+must exist; shorter fragments are skipped and counted.
 
 - `ok` — one source holds all the fragments, in the order quoted.
 - `stitched` — every fragment exists, but in different sources or in another order. It
@@ -735,6 +737,64 @@ not `€ 50`.
 letters (`EUR 50`), a percent sign after a space (`70 %`) and an amount on the line
 after its sign are still compared with their space.
 
+## 31. A failed quotation is never accepted for being close enough
+
+*2026-12-03*
+
+**Decision.** Entries 20 to 30 each take away one difference that an example shows.
+None of them accepts a quotation because its closest passage scores high. The score
+(entry 11) stays what it was: help for whoever reads a failure.
+
+**Set aside.** A second tier of matching, common in tools of this kind: a failed
+quotation whose score is above a threshold is accepted, or marked as probably fine.
+
+**Why.** The score counts characters that differ, and the changes that matter most
+are the smallest ones. One command shows it:
+
+```
+python -m citation_verifier evaluation/cases/warehouse/summary.md --source evaluation/cases/warehouse/sources
+```
+
+A speed limit changed from 5 to 15 km/h scores 0.99. `always` replaced by `usually`
+scores 0.92. A faithful sentence that the source breaks with a page footer scores
+0.88. Any threshold that accepts the third accepts the first two. A rule says which
+difference is ignored and why; a threshold only says how much.
+
+## 32. What still fails on the set stays visible, with its count
+
+*2026-12-03*
+
+**Decision.** With entries 20 to 30 in place, `python -m evaluation` counts 4 false
+alarms in the 94 faithful quotations the tool judged, 2 in each half. Before entry 20
+it counted 27. Detection is 72 of 96; it was 73 (entry 26). The four that remain are
+kept as limits, and no rule is written to bring the count to zero.
+
+- *A note number glued to a word in plain text*: 1 (`warehouse-summary-07`, tuning).
+  The source reads `test1`. Nothing in a text file tells a note number from the last
+  character of a code such as `B2`. In HTML the tag does (entry 23).
+- *A page header or footer in the middle of a sentence*: 2 (`warehouse-summary-16`,
+  tuning; `warehouse-onboarding-07`, held-out). A line with the title and the page
+  number stands between the two halves of the sentence. The file does not mark its
+  pages, so a rule would have to drop lines for repeating, and a heading that repeats
+  is text. Both examples come from one source file, which is one example of a layout,
+  not two.
+- *Zero cents left out*: 1 (`month-end-pt-audit-09`, held-out). `R$ 1.200` is quoted
+  from `R$ 1.200,00`. The only example is in the half where rules are counted, not
+  written (entry 16).
+
+**Also counted, outside that rate.** 4 `fail`s on text in quotation marks that is not
+a citation, 2 in each half: an example sentence, a headline the document proposes.
+The tool checks whatever stands between the marks. It cannot know that nobody was
+being quoted.
+
+**Why.** A rule made for one example, or for one file, is a guess with a test that
+cannot fail. The report keeps every one of these under "by probe", so the count that
+a reader sees is the count that is left.
+
+**How to see each step.** Every rule landed in its own commit, with
+`evaluation/report.txt` saved again in it: `git log -p evaluation/report.txt` shows
+the counts moving, one rule at a time.
+
 ---
 
 ## Deferred
@@ -747,12 +807,17 @@ now have examples in `evaluation/`: its report counts them under "by probe".
 - Internal citations (entry 4).
 - Quotations that wrap across lines; single quotation marks, guillemets, marks that
   open low (`„…“`), block quotes.
+- A page header or footer that interrupts a sentence, and zero cents left out of an
+  amount (entry 32).
 - Links that entry 20 does not read: reference-style (`[text][ref]`), with a bare word
   as the address, with the address in angle brackets. No example in `evaluation/` yet.
 - Struck text in an HTML source (`<del>`, `<s>`), and in Markdown across a line break
   (entry 22). No example in `evaluation/` yet.
 - A word divided at the end of a line where entry 24 does not join it: across an empty
   line or a page footer, or by a soft hyphen. No example in `evaluation/` yet.
+- A currency sign after its amount, a currency written in letters, a percent sign
+  after a space (entry 30). No example in `evaluation/` yet.
+- Saying in the report which `ok` results had bracketed words set aside (entry 28).
 - A list bullet that is not a dash (`•`) left at the edge of a quotation, inside the
   marks (entry 25). No example in `evaluation/` yet.
 - An option to ignore document lines that match a pattern (command lines, code).

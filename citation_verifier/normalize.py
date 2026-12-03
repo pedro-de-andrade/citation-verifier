@@ -5,8 +5,11 @@ that a faithful quotation may have from its source without changing a word has
 to be removed first, from the quotation and from the source alike. Each step
 below exists for one such difference.
 
-When the tool raises a false alarm, the fix belongs here. The minimum passage
-length is never lowered to make an alarm go away.
+When the tool raises a false alarm, the fix belongs here, unless the difference
+comes from the way one side is read: the tags of an HTML source (``sources``),
+the omission marks of a quotation (``extract``), the words it adds in square
+brackets (``verify``). The minimum passage length is never lowered to make an
+alarm go away.
 
 Special characters are written by name in this file, never pasted: several of
 them are invisible or look like an ordinary hyphen or comma.
@@ -199,6 +202,7 @@ def normalize_source(text: str) -> tuple[str, frozenset[int], frozenset[int]]:
 
 
 def _normalize(text: str) -> tuple[str, frozenset[int], frozenset[int]]:
+    """Return the compared form of ``text``, its joins and its line-end hyphens."""
     # What Markdown adds around the words goes first, while its brackets are
     # still brackets. A note mark before a link, so it is never taken for the
     # text of one.
@@ -217,9 +221,12 @@ def _normalize(text: str) -> tuple[str, frozenset[int], frozenset[int]]:
     # Emphasis goes first: "sic" is often set in italics inside its brackets.
     text = _MARKUP.sub("", text)
     text = _SIC.sub(" ", text)
+    # Sorted, so the same signs always make the same pattern.
     currency_signs = "".join(sorted(char for char in distinct if unicodedata.category(char) == "Sc"))
     if currency_signs:
         text = _space_after(currency_signs).sub("", text)
+    # From here on a private-use character holds the place of every mark that
+    # must survive the steps below: they are counted and released at the end.
     text = _LINE_HYPHEN.sub(_HELD_LINE_HYPHEN, text)
     text = _NUMBER_MARK.sub(_HELD_SPACE, text)
     text = _UNGROUPED_DIGITS.sub(_in_threes, text)
