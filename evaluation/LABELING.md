@@ -71,7 +71,12 @@ What belongs to the format of the source, not to its wording:
 - Passages joined as if they were one sentence. This includes two neighbouring
   sentences joined so that the result says something neither of them says.
 - A cut at the edge, or a marked omission, that removes a "not", an "only" or a
-  condition and so changes what the passage says.
+  condition and so changes what the passage says. The test is whether what stays in
+  the quotation is still true according to the source. Leaving out one more item or
+  one more requirement passes: `the form must state the amount ... and the date` is
+  still true when the source also asks for the cost center. Leaving out the words
+  that limit a statement does not: `staff may work from home ... two days a week`
+  says more than a source that adds `as long as their manager agrees`.
 - Words in square brackets that change what the passage says.
 
 ## Procedure
@@ -79,7 +84,13 @@ What belongs to the format of the source, not to its wording:
 1. A label is written from the document and the sources alone, before the tool is run
    on the set.
 2. Two labellings are made independently. The second reviewer receives this guide, the
-   documents, the sources and the list of quotations, and nothing else.
-3. Where the two differ, the texts decide, and the outcome is recorded.
+   documents, the sources and the list of quotations, and nothing else. The second
+   labelling is kept as it was given, in `second_review.csv`.
+3. Where the two differ, the texts decide. `adjudication.csv` records both verdicts,
+   the decision and the reason, also when the label stays as it was.
 4. After that, a label changes only with a line in `label_changes.csv` that says when
    and why.
+
+The test for omissions, under "What makes a quotation `altered`", was added after the
+second labelling: the two labellings differed only on quotations with a marked
+omission.

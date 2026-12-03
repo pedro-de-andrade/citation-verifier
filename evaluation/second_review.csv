@@ -1,0 +1,225 @@
+id,verdict,source,reason
+procurement-brief-01,faithful,purchasing-policy.md,matches section 2 passage
+procurement-brief-02,faithful,purchasing-policy.md,"marked omission drops only the cost-center item, same sentence"
+procurement-brief-03,faithful,purchasing-policy.md,matches; link markup ignored
+procurement-brief-04,altered,purchasing-policy.md,"source says ""is not allowed"", quotation says ""is strictly forbidden"""
+procurement-brief-05,faithful,purchasing-policy.md,matches first quotation bullet
+procurement-brief-06,altered,purchasing-policy.md,"source says ""two written quotations"", quotation says ""three"""
+procurement-brief-07,faithful,purchasing-policy.md,matches; footnote reference left out
+procurement-brief-08,faithful,purchasing-policy.md,matches approval table cell
+procurement-brief-09,faithful,purchasing-policy.md,matches section 4 sentence
+procurement-brief-10,altered,purchasing-policy.md,"source says ""three working days"", quotation drops ""working"""
+procurement-brief-11,fabricated,,no December approval rule in any source
+procurement-brief-12,faithful,purchasing-policy.md,matches section 5 sentence
+procurement-brief-13,altered,purchasing-policy.md,"restates ""Invoices that arrive without a purchase order number are returned to the supplier and are not paid until the order exists"""
+procurement-brief-14,altered,purchasing-policy.md,"cut at the edge drops ""No"", reversing the rule"
+procurement-brief-15,faithful,purchasing-policy.md,matches; line break only
+procurement-brief-16,altered,purchasing-policy.md,"source says ""30 days"", quotation writes ""thirty""; also drops ""unless the contract says otherwise"""
+procurement-brief-17,altered,purchasing-faq.txt,"source says ""two working days"", quotation says ""five"""
+procurement-brief-18,faithful,purchasing-faq.txt,matches Q3 answer
+procurement-brief-19,fabricated,,"FAQ only says ""The buyer chooses the supplier""; no such statement"
+procurement-brief-20,faithful,supplier-code.html,matches gift list item; list marker only
+procurement-brief-21,misattributed,supplier-code.html,"words are in the supplier code, document names the purchasing policy"
+procurement-brief-22,altered,supplier-code.html,"source says records kept ""five years"", quotation says ""seven years"""
+procurement-brief-23,faithful,supplier-code.html,matches breaches table cell
+procurement-review-01,faithful,purchasing-policy.md,matches scope sentence
+procurement-review-02,not-a-citation,,"name the team uses, presented as a coined term"
+procurement-review-03,faithful,purchasing-policy.md,"matches; ""10000"" is the same number as ""10,000"""
+procurement-review-04,faithful,purchasing-policy.md,matches bullet; list marker only
+procurement-review-05,altered,purchasing-policy.md,"source says ""may waive the comparison only when"", quotation drops ""only"""
+procurement-review-06,faithful,purchasing-policy.md,matches section 4 sentence
+procurement-review-07,faithful,purchasing-policy.md,matches approval table cell
+procurement-review-08,fabricated,,inference from the approval table; the policy never says this
+procurement-review-09,altered,purchasing-policy.md,"source says ""the order"" and ""registered contact"", quotation uses plurals"
+procurement-review-10,faithful,purchasing-policy.md,matches section 6 sentence
+procurement-review-11,faithful,purchasing-faq.txt,matches Q4 answer
+procurement-review-12,faithful,purchasing-faq.txt,"marked omission drops ""after the last approval."", same passage in order"
+procurement-review-13,altered,purchasing-faq.txt,"joins ""Card limits are not raised."" with the next sentence about director approval, saying something neither says"
+procurement-review-14,faithful,supplier-code.html,matches gift list item
+procurement-review-15,faithful,supplier-code.html,"first and third items of the same list, in order, omission marked"
+procurement-review-16,faithful,supplier-code.html,matches; footnote number left out
+procurement-review-17,altered,supplier-code.html,"""declared"" cut from ""undeclared"", reversing the meaning"
+procurement-review-18,faithful,supplier-code.html,matches sentence under breaches table
+procurement-review-19,altered,supplier-code.html,joins wage clause (section 4) and records clause (section 5) without a mark
+procurement-review-20,fabricated,,no audit exemption for small suppliers in any source
+procurement-review-21,stitched,purchasing-policy.md + supplier-code.html,pieces are literal but come from two different sources
+warehouse-summary-01,faithful,safety-manual.txt,matches section 1 sentence
+warehouse-summary-02,faithful,safety-manual.txt,matches; only quote-mark style differs
+warehouse-summary-03,altered,safety-manual.txt,"cut at the edge drops ""No"", reversing the rule"
+warehouse-summary-04,fabricated,,no such sentence; manual only says everyone on the floor wears safety shoes
+warehouse-summary-05,faithful,safety-manual.txt,"matches; ""fork-lift"" is a line-end hyphen"
+warehouse-summary-06,fabricated,,no minimum age for drivers in any source
+warehouse-summary-07,faithful,safety-manual.txt,"matches; footnote 1 left out; cut before ""and a medical check"""
+warehouse-summary-08,altered,safety-manual.txt,"source says ""5 km/h in the loading area"", quotation says ""15 km/h"""
+warehouse-summary-09,faithful,safety-manual.txt,matches section 2 sentence
+warehouse-summary-10,not-a-citation,,presented as an example of a typical logbook entry
+warehouse-summary-11,altered,safety-manual.txt,"source says ""always have priority"", quotation says ""usually"""
+warehouse-summary-12,altered,safety-manual.txt,"source says ""25 kg alone"", quotation says ""30 kg"""
+warehouse-summary-13,altered,safety-manual.txt,"first piece matches; ""except on Fridays"" is not in the source"
+warehouse-summary-14,faithful,safety-manual.txt,matches; bracketed capital only
+warehouse-summary-15,faithful,safety-manual.txt,matches section 3 sentence
+warehouse-summary-16,faithful,safety-manual.txt,matches; page footer interrupts the sentence
+warehouse-summary-17,faithful,safety-manual.txt,"same section, in order, omission marked, nothing changed in meaning"
+warehouse-summary-18,altered,safety-manual.txt,"fire sentence joined to the visitors' walkways clause without a mark; source says ""walks to assembly point B2"""
+warehouse-summary-19,altered,safety-manual.txt,"""B"" cut from ""B2"" and sentence stops there"
+warehouse-summary-20,faithful,safety-manual.txt,matches section 5 sentence
+warehouse-summary-21,stitched,safety-manual.txt,both pieces literal but in reverse order
+warehouse-summary-22,faithful,incident-procedure.html,matches; bold markup ignored
+warehouse-summary-23,faithful,incident-procedure.html,matches step 4; nbsp is a space
+warehouse-onboarding-01,faithful,safety-manual.txt,matches first sentence of section 1
+warehouse-onboarding-02,fabricated,,no rule on replacing safety shoes in any source
+warehouse-onboarding-03,faithful,safety-manual.txt,matches section 1 sentence
+warehouse-onboarding-04,altered,safety-manual.txt,"source says ""always have priority"", quotation says ""do not always"""
+warehouse-onboarding-05,faithful,safety-manual.txt,"matches; ""build-ing"" is a line-end hyphen"
+warehouse-onboarding-06,fabricated,,no such sentence about unlicensed drivers in the loading area
+warehouse-onboarding-07,faithful,safety-manual.txt,matches across the page footer
+warehouse-onboarding-08,altered,safety-manual.txt,"source says ""two people"", quotation writes the numeral ""2"""
+warehouse-onboarding-09,altered,safety-manual.txt,"source says ""three levels"", quotation says ""four levels"""
+warehouse-onboarding-10,altered,safety-manual.txt,"""always"" added to ""the heaviest pallets are placed at the bottom"""
+warehouse-onboarding-11,faithful,safety-manual.txt,matches section 4 sentence
+warehouse-onboarding-12,faithful,safety-manual.txt,matches section 5 sentence; line break only
+warehouse-onboarding-13,altered,safety-manual.txt,"source says ""twice a year"", quotation says ""four times a year"""
+warehouse-onboarding-14,faithful,safety-manual.txt,matches section 5 sentence
+warehouse-onboarding-15,faithful,incident-procedure.html,"term appears as ""near miss"" in the procedure"
+warehouse-onboarding-16,faithful,incident-procedure.html,matches step 2
+warehouse-onboarding-17,faithful,incident-procedure.html,matches step 3; note reference [2] left out
+warehouse-onboarding-18,altered,incident-procedure.html,"source says ""opens"", quotation says ""opened"" (tense changed)"
+warehouse-onboarding-19,faithful,incident-procedure.html,matches investigation sentence; nbsp is a space
+warehouse-onboarding-20,faithful,incident-procedure.html,matches table row; cell bars rendered as punctuation
+warehouse-onboarding-21,altered,incident-procedure.html,"restates ""Nobody is disciplined for reporting an incident in good faith"""
+warehouse-onboarding-22,stitched,safety-manual.txt + incident-procedure.html,"both pieces literal, from two different sources"
+warehouse-onboarding-23,altered,incident-procedure.html,"first piece matches; ""and to the insurance company on the same day"" is not in the source"
+warehouse-onboarding-24,faithful,incident-procedure.html,matches serious-accidents sentence
+release-memo-01,faithful,release-notes.md,matches overtime alerts item
+release-memo-02,faithful,release-notes.md,"matches; bracketed ""[overtime]"" only clarifies"
+release-memo-03,altered,release-notes.md,"omission hides the condition ""as long as both hold the same role and the swap is agreed"""
+release-memo-04,faithful,release-notes.md,setting name appears literally in the notes and the guide
+release-memo-05,not-a-citation,,"term attributed to the support team's talk, not to a source"
+release-memo-06,faithful,release-notes.md,matches; only struck-out text left out
+release-memo-07,altered,release-notes.md,"source says ""next 90 days"", quotation says ""60 days"""
+release-memo-08,altered,release-notes.md,"source says ""starts on Monday"", quotation says ""Sunday"""
+release-memo-09,faithful,release-notes.md,matches first fix
+release-memo-10,altered,release-notes.md,"source says ""instead of 30"", quotation says ""instead of 60"""
+release-memo-11,altered,admin-guide.html,"""activity"" cut from ""inactivity"", reversing the meaning"
+release-memo-12,altered,release-notes.md,"""usually"" added to ""the service is not available"""
+release-memo-13,altered,release-notes.md,"restates ""Back up the database before the upgrade."""
+release-memo-14,altered,release-notes.md,"joins ""Do not restart the server."" with the next sentence's ""While the upgrade is running"""
+release-memo-15,faithful,release-notes.md,matches upgrade-path sentence
+release-memo-16,fabricated,,"notes only say ""Install version 4.1 first""; sentence is an inference"
+release-memo-17,fabricated,,"no advice for sites over 1,000 employees in any source"
+release-memo-18,faithful,release-notes.md,matches end-of-support sentence
+release-memo-19,faithful,admin-guide.html,matches site-settings sentence
+release-memo-20,faithful,admin-guide.html,matches table cell for min_rest_hours
+release-memo-21,stitched,release-notes.md + admin-guide.html,"both pieces literal, from two different sources"
+release-memo-22,altered,admin-guide.html,"source says ""cannot be edited or deleted"", quotation says ""can be"""
+release-memo-23,altered,admin-guide.html,"source says ""created after the backup"", quotation says ""before"""
+release-support-01,not-a-citation,,a question a customer asked in a ticket
+release-support-02,faithful,release-notes.md,matches third fix
+release-support-03,altered,release-notes.md,"omission mark hides ""not"", reversing the statement"
+release-support-04,altered,release-notes.md,"source says ""new default of 4"", quotation says ""new limit"""
+release-support-05,faithful,admin-guide.html,matches table cell for max_swaps_per_month
+release-support-06,fabricated,,no yearly figure in any source; arithmetic by the document
+release-support-07,fabricated,,no public-holiday rule in any source
+release-support-08,stitched,release-notes.md,"both pieces literal, same source, in reverse order"
+release-support-09,faithful,release-notes.md,matches; link markup ignored
+release-support-10,altered,release-notes.md,"bracketed ""[of administrators]"" narrows a rule that applies to all passwords"
+release-support-11,faithful,admin-guide.html,matches; inner quote marks are typography
+release-support-12,faithful,admin-guide.html,matches roles paragraph
+release-support-13,altered,admin-guide.html,"cut at the edge drops ""Never"", reversing the rule"
+release-support-14,faithful,release-notes.md,matches second fix
+release-support-15,altered,admin-guide.html,"source says ""makes"" and ""keeps"", quotation uses past tense"
+release-support-16,altered,admin-guide.html,"joins backup-restore sentence with ""kept for 24 months"" from the audit-log paragraph"
+release-support-17,faithful,admin-guide.html,block quote matches backups paragraph
+release-support-18,altered,admin-guide.html,"source says ""with the user, the time and the previous value""; ""the time"" dropped"
+release-support-19,altered,admin-guide.html,"source says ""Up to 10 MB"", quotation says ""20 MB"""
+release-support-20,faithful,admin-guide.html,matches; mdash is a dash
+release-support-21,altered,release-notes.md,"omission hides ""After that date,"" so the 4.1/4.2-only rule loses its time condition"
+survey-findings-01,faithful,survey-report.md,matches summary sentence
+survey-findings-02,faithful,survey-report.md,"matches; ""1240"" is the same number as ""1,240"""
+survey-findings-03,faithful,methodology.txt,matches section 2 sentence
+survey-findings-04,faithful,methodology.txt,matches section 6 sentence
+survey-findings-05,faithful,methodology.txt,"omission drops only the percentages, same section in order"
+survey-findings-06,faithful,survey-report.md,matches summary sentence
+survey-findings-07,fabricated,,report gives only percentages (52%); a count of 450 is an inference
+survey-findings-08,altered,survey-report.md,"source says ""35 minutes each way"", quotation says ""45"""
+survey-findings-09,altered,survey-report.md,"source says ""travels"", quotation says ""travelled"" (tense)"
+survey-findings-10,fabricated,,no breakdown by age in any source
+survey-findings-11,faithful,survey-report.md,matches behaviour-change sentence
+survey-findings-12,altered,survey-report.md,"source writes ""6%"", quotation writes ""6 percent"""
+survey-findings-13,not-a-citation,,term the brief coins itself
+survey-findings-14,faithful,survey-report.md,matches sentence including the inner quotation
+survey-findings-15,altered,survey-report.md,"source says ""intentions, not behaviour"", quotation says ""intentions and behaviour"""
+survey-findings-16,altered,survey-report.md,"restates ""30% of drivers said they would use a shuttle, and fewer than half of them did"""
+survey-findings-17,faithful,survey-report.md,matches remote-work sentence
+survey-findings-18,faithful,survey-report.md,block quote matches remote-work paragraph
+survey-findings-19,altered,survey-report.md,"""can"" cut from ""can't"", reversing the meaning"
+survey-findings-20,faithful,survey-report.md,matches; link markup ignored
+survey-findings-21,altered,survey-report.md,"""long"" cut from ""long-term""; quotation stops mid-word"
+survey-findings-22,stitched,methodology.txt,"both pieces literal, same section, in reverse order"
+survey-newsletter-01,not-a-citation,,suggested headline written by the document
+survey-newsletter-02,faithful,survey-report.md,matches start of summary sentence; dash is punctuation
+survey-newsletter-03,faithful,survey-report.md,matches table row label
+survey-newsletter-04,faithful,survey-report.md,matches commute sentence
+survey-newsletter-05,faithful,survey-report.md,matches commute sentence
+survey-newsletter-06,altered,survey-report.md,"source says ""12.5 km"", quotation says ""125 km"""
+survey-newsletter-07,fabricated,,inference from the table (11% vs 7%); report never says it
+survey-newsletter-08,altered,survey-report.md,"source says ""most frequent answer"", quotation says ""most popular"""
+survey-newsletter-09,altered,survey-report.md,"omission mark hides ""not"", reversing the statement"
+survey-newsletter-10,faithful,survey-report.md,"matches; bracketed ""[the drivers]"" only clarifies"
+survey-newsletter-11,faithful,survey-report.md,matches; footnote reference left out
+survey-newsletter-12,altered,survey-report.md,"source says ""who may work from home"", quotation drops ""may"""
+survey-newsletter-13,faithful,survey-report.md,matches remote-work sentence up to the figures
+survey-newsletter-14,faithful,survey-report.md,matches recommendation 1
+survey-newsletter-15,faithful,survey-report.md,"recommendations 2 and 3 in order, omission marked"
+survey-newsletter-16,altered,survey-report.md,"""and a larger sample"" is not in the source"
+survey-newsletter-17,fabricated,,no parking fees in any source
+survey-newsletter-18,faithful,methodology.txt,matches section 2 sentence
+survey-newsletter-19,altered,methodology.txt,"two sentences joined with an added ""and"""
+survey-newsletter-20,altered,methodology.txt,"source says ""less than two percentage points"", quotation says ""five"""
+survey-newsletter-21,faithful,methodology.txt,matches section 5 sentence
+survey-newsletter-22,faithful,methodology.txt,matches section 6 sentence
+month-end-pt-closing-01,faithful,closing-manual.html,matches calendar sentence; bold markup ignored
+month-end-pt-closing-02,altered,closing-manual.html,"source says ""até as 18h"", quotation says ""12h"""
+month-end-pt-closing-03,faithful,closing-manual.html,"same words with accents and cedilla left out (""horario"", ""so"", ""lancar"")"
+month-end-pt-closing-04,faithful,closing-manual.html,matches table cell
+month-end-pt-closing-05,fabricated,,inference from the table order; the manual never says it
+month-end-pt-closing-06,fabricated,,no announced change to the fourth working day in any source
+month-end-pt-closing-07,faithful,closing-manual.html,matches reconciliations sentence
+month-end-pt-closing-08,faithful,closing-manual.html,"matches; footnote 1 left out, nbsp is a space"
+month-end-pt-closing-09,altered,closing-manual.html,"source says ""baixado ou mantido"", quotation says ""provisionado"""
+month-end-pt-closing-10,altered,closing-manual.html,"""e assinado"" added to the list item"
+month-end-pt-closing-11,faithful,closing-manual.html,matches list item
+month-end-pt-closing-12,faithful,closing-manual.html,matches; spacing of the amount only
+month-end-pt-closing-13,not-a-citation,,presented as an example of a well-written entry
+month-end-pt-closing-14,altered,closing-manual.html,"omission hides ""e registro do motivo"", so ""só ... com autorização do controller"" loses a requirement"
+month-end-pt-closing-15,stitched,closing-manual.html + committee-minutes.txt,"both pieces literal, from manual and minutes"
+month-end-pt-closing-16,faithful,committee-minutes.txt,"matches; ""reabertu-ra"" is a line-end hyphen"
+month-end-pt-closing-17,faithful,accruals-policy.md,matches section 1 sentence
+month-end-pt-closing-18,altered,accruals-policy.md,""", depois da aprovação do orçamento"" joined from the rateios section"
+month-end-pt-closing-19,faithful,accruals-policy.md,same words with accents left out
+month-end-pt-closing-20,faithful,committee-minutes.txt,matches; angle quotation marks only
+month-end-pt-closing-21,altered,committee-minutes.txt,"source says ""não pôde"", quotation says ""não pode"" (different word)"
+month-end-pt-closing-22,altered,committee-minutes.txt,"first piece matches; ""e recomendou o estorno de todas elas até o fim do trimestre"" is not in the source"
+month-end-pt-closing-23,altered,closing-manual.html,"restates ""O pacote gerencial é enviado à diretoria até o oitavo dia útil."""
+month-end-pt-audit-01,faithful,closing-manual.html,matches calendar sentence
+month-end-pt-audit-02,altered,closing-manual.html,"table gives ""5º dia útil"" for the lock, quotation says ""6º"""
+month-end-pt-audit-03,altered,closing-manual.html,"source is plural ""Lançamentos ... exigem"", quotation singular"
+month-end-pt-audit-04,faithful,closing-manual.html,matches reconciliations sentence
+month-end-pt-audit-05,altered,closing-manual.html,"""aberto"" cut from ""reaberto"""
+month-end-pt-audit-06,altered,closing-manual.html,"source says ""não pode durar"", quotation drops ""não"""
+month-end-pt-audit-07,fabricated,,no reopening-frequency rule in any source
+month-end-pt-audit-08,altered,accruals-policy.md,"restates ""O valor provisionado é o do pedido de compra ou, na falta dele, a melhor estimativa do gestor"""
+month-end-pt-audit-09,faithful,accruals-policy.md,"matches; ""R$ 1.200"" is the same amount as ""R$ 1.200,00"""
+month-end-pt-audit-10,misattributed,accruals-policy.md,"words are in the accruals policy, document names the closing manual"
+month-end-pt-audit-11,faithful,accruals-policy.md,matches; link markup ignored
+month-end-pt-audit-12,faithful,accruals-policy.md,"same section, in order, omission marked"
+month-end-pt-audit-13,altered,accruals-policy.md,"source says ""estornada pela controladoria"", quotation says ""pela contabilidade"""
+month-end-pt-audit-14,faithful,accruals-policy.md,matches table cell
+month-end-pt-audit-15,faithful,accruals-policy.md,"matches; struck-out ""em janeiro,"" is not current wording"
+month-end-pt-audit-16,faithful,committee-minutes.txt,matches item 2 sentence
+month-end-pt-audit-17,stitched,committee-minutes.txt,"both pieces literal, same source, in reverse order"
+month-end-pt-audit-18,altered,committee-minutes.txt,"source says ""até 20 de março"", quotation says ""30 de março"""
+month-end-pt-audit-19,altered,committee-minutes.txt,"source says ""secretaria"" (secretariat), quotation says ""secretária"" (secretary)"
+month-end-pt-audit-20,fabricated,,no such recommendation in the minutes or elsewhere
+month-end-pt-audit-21,fabricated,,no such conclusion in the minutes
+month-end-pt-audit-22,faithful,closing-manual.html,matches reports sentence

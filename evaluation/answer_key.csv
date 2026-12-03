@@ -92,7 +92,7 @@ warehouse-onboarding-23,held-out,warehouse/onboarding.md,43,An accident that cau
 warehouse-onboarding-24,held-out,warehouse/onboarding.md,43,"The site manager is informed within one hour, whatever the time of day.",faithful,copied,,incident-procedure.html,
 release-memo-01,tuning,release/memo.md,7,A manager is warned when a planned week exceeds 44 hours for any employee.,faithful,copied,,release-notes.md,
 release-memo-02,tuning,release/memo.md,7,The [overtime] alert does not block the schedule.,faithful,copied,bracketed insertion,release-notes.md,a clarifying word added inside brackets
-release-memo-03,tuning,release/memo.md,9,Two employees can now swap shifts without a manager . . . at least 48 hours before the first shift starts.,faithful,omission marked,spaced omission marks,release-notes.md,
+release-memo-03,tuning,release/memo.md,9,Two employees can now swap shifts without a manager . . . at least 48 hours before the first shift starts.,altered,condition left out,spaced omission marks,release-notes.md,"the omission mark hides ""as long as both hold the same role"""
 release-memo-04,tuning,release/memo.md,9,max_swaps_per_month,faithful,copied,shorter than 30 characters,release-notes.md,the name of a setting
 release-memo-05,tuning,release/memo.md,9,swap freeze,not-a-citation,coined term,shorter than 30 characters,,a label the document makes up
 release-memo-06,tuning,release/memo.md,11,"Requests for leave are approved in the order in which they were received, and the order can no longer be changed.",faithful,copied,strikethrough in a Markdown source,release-notes.md,the source strikes out words inside the passage
