@@ -24,6 +24,7 @@ to it, in its text or in a line that begins "Added since".
 - Entry 35: how a verdict that the two labellings dispute is counted.
 - Entry 36: a short fragment next to a long one is looked for too.
 - Entry 37: what the second labelling said the set does not cover.
+- Entry 38: words in square brackets next to an omission mark.
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -731,6 +732,10 @@ Portuguese counterparts.
 - Without the added words the quotation must still be 30 characters long (entry 7).
   When it is not, it stays a `fail`.
 
+**Added since.** Entry 38: a quotation that comes out `stitched` is read once more
+without its bracketed words too, under the same two conditions. That is the case of a
+bracketed word next to an omission mark, which entry 36 looks for as a fragment.
+
 ## 29. A number with no mark between its thousands is compared in groups of three
 
 *2026-12-03*
@@ -1092,8 +1097,9 @@ WICG, a community group of the W3C).
 - A word in square brackets that stands alone next to an omission mark is looked for
   like any other fragment: `[They] ... are booked` fails when no source has the word,
   as the same brackets do without an omission mark (entry 28). When a source has the
-  word only after the passage, the quotation is `stitched`, also where entry 28 would
-  have let it pass as `bracketed`.
+  word only after the passage, the quotation was `stitched`, also where entry 28 would
+  have let it pass as `bracketed`. Since entry 38 it is read once more without the
+  word, and is `bracketed` when the source uses it near the passage.
 - An omission mark that hides a "not" or a condition still passes
   (`release-support-03`): every fragment of that quotation is in the source.
 - The set has no faithful quotation with a short fragment, so it cannot count a false
@@ -1154,6 +1160,76 @@ source, or what the sentence around them makes of them, and the README says so u
 - Seeing the second group would take another kind of check: reading the sentence
   around the quotation, or saying where in the source the words stand. The second one
   is in the list below, as the line number of a match.
+
+## 38. A stitched quotation is read again without its bracketed words, like a failed one
+
+*2026-12-03*
+
+**Decision.** A quotation that comes out `stitched` and adds words in square brackets
+is read once more without them, as a failed one already was (entry 28). The two
+conditions are the ones of that entry. What stands outside the brackets is in one
+source, in the order quoted. And that source uses every bracketed word within 300
+characters of the passage. The quotation is then `bracketed` (entry 33). When either
+condition fails, it stays `stitched`.
+
+**Why.** Since entry 36 every fragment of a quotation is looked for. A bracketed word
+followed by an omission mark is a fragment of its own, so it was looked for as if it
+were text of the source, and the answer depended on where the source happens to have
+the word. Take a source that says `it leaves the north gate every twenty minutes`
+and names the shuttle only in the sentence after:
+
+- `[The shuttle] leaves the north gate every twenty minutes` was `bracketed`. Read as
+  text it fails, and entry 28 reads it again.
+- `[The shuttle] ... leaves the north gate every twenty minutes` was `stitched`. Read
+  as text, both fragments are in the source, the first one after the second, and
+  nothing read it again.
+
+One clarification of one passage got two different lines. The `stitched` line sent
+the reviewer after the order of the fragments, when the question is the added word.
+It also counted against the tool: a faithful quotation reported as `stitched` is a
+false alarm (entry 18).
+
+Brackets mark the words of whoever quotes. The labelling guide reads them that way:
+they leave a quotation `faithful` as long as they do not change what the passage
+says, and its `stitched` is about pieces that are literally in the sources. The
+conditions of entry 28 say when the tool may set such words aside. They do not
+depend on which way the quotation failed to pass as written.
+
+**Measured.** `python -m evaluation` prints the same report. No quotation of the set
+has added words and an omission mark together, and its 8 `stitched` quotations stay
+`stitched`. `tests/test_added_words.py` holds the two quotations above and the cases
+around them: the word too far from the passage (`stitched`), the word in no source
+(`fail`), and fragments that stand in another order, or in two sources, also without
+the brackets (`stitched`).
+
+By the way the rates are counted (entry 18), the rule cannot move detection, which
+counts `fail` only. For a faithful quotation it can only turn a false alarm into a
+`bracketed`.
+
+**Set aside.**
+
+- Leaving it as a known limit of entry 36. The tool would keep two answers for one
+  clarification, decided by the position of a word that the quotation does not claim
+  to quote.
+- Reading every quotation without its bracketed words first, also one that passes as
+  written. On the set it counts the same. It would list for a reviewer a quotation
+  whose bracketed words the source has in that very place. Today that one is `ok`,
+  and a test holds it.
+
+**Known limits.**
+
+- The limits of entry 28 stand. The check is about where an added word comes from,
+  not about what it does to the sentence.
+  `[Never] ... leaves the north gate every twenty minutes` is `bracketed` when the
+  source uses the word near the passage, as the same brackets are with no omission
+  mark. Before this entry it was `stitched`. Both lines call a reviewer, and neither
+  blocks a run.
+- A bracketed word that the source has before the passage is still found as a
+  fragment, at any distance, and the quotation is `ok` with nothing listed. The same
+  word without brackets is found the same way (entry 36).
+- A bracketed word that the source uses only farther away after the passage, or that
+  only another source has, leaves the quotation `stitched`. The same brackets with no
+  omission mark make it a `fail` (entry 28). Both are listed.
 
 ---
 

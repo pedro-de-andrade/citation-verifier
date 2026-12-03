@@ -15,7 +15,7 @@ import pytest
 
 from citation_verifier import Source, check_document
 from citation_verifier.extract import split_added_words
-from citation_verifier.verify import BRACKETED, FAIL, NEARBY, OK
+from citation_verifier.verify import BRACKETED, FAIL, NEARBY, OK, STITCHED
 
 SURVEY = Source.from_text(
     "survey.md",
@@ -118,6 +118,93 @@ def test_nearby_is_a_distance_from_the_passage():
     assert judge(quoted, [close_by]).status == BRACKETED
     assert judge(quoted, [after]).status == BRACKETED
     assert judge(quoted, [too_far]).status == FAIL
+
+
+# Next to an omission mark. The source says "it" in the passage that is quoted, and
+# names the shuttle in another sentence.
+LEAVES = "From Monday it leaves the north gate every twenty minutes between six and nine."
+NAMES_IT = "The shuttle takes eleven minutes to reach the station."
+NAMED_AFTER = Source.from_text("timetable.md", f"{LEAVES} {NAMES_IT}")
+ADDED_AND_OMITTED = "[The shuttle] ... leaves the north gate every twenty minutes"
+
+
+@pytest.mark.parametrize(
+    "quoted",
+    [
+        pytest.param(ADDED_AND_OMITTED, id="with-an-omission-mark-after-it"),
+        pytest.param(ADDED_AND_OMITTED.replace(" ...", ""), id="with-nothing-after-it"),
+    ],
+)
+def test_an_added_word_is_set_aside_with_or_without_an_omission_mark_after_it(quoted):
+    # Read as text, "[The shuttle] ..." is a fragment of its own, which the source has
+    # only after the passage: every fragment is there, in another order.
+    result = judge(quoted, [NAMED_AFTER])
+    assert (result.status, result.found_in) == (BRACKETED, ("timetable.md",))
+    assert (result.set_aside, result.fragments_checked) == (("The shuttle",), 1)
+
+
+def test_an_added_word_next_to_an_omission_mark_still_has_to_be_nearby():
+    between = "The reading room opens at nine. " * 12
+    assert NEARBY < len(between)
+    too_far = [Source.from_text("long.md", f"{LEAVES} {between}{NAMES_IT}")]
+    in_another_source = [Source.from_text("short.md", LEAVES), Source.from_text("notice.md", NAMES_IT)]
+    never_named = [Source.from_text("short.md", LEAVES)]
+
+    result = judge(ADDED_AND_OMITTED, too_far)
+    assert (result.status, result.found_in, result.set_aside) == (STITCHED, ("long.md",), ())
+    result = judge(ADDED_AND_OMITTED, in_another_source)
+    assert (result.status, result.found_in, result.set_aside) == (STITCHED, ("notice.md", "short.md"), ())
+    result = judge(ADDED_AND_OMITTED, never_named)
+    assert (result.status, result.not_found, result.set_aside) == (FAIL, "the shuttle", ())
+    # With nothing after them, the same brackets fail in all three.
+    for sources in (too_far, in_another_source, never_named):
+        assert judge(ADDED_AND_OMITTED.replace(" ...", ""), sources).status == FAIL
+
+
+def test_a_short_word_next_to_an_omission_mark_is_never_set_aside():
+    # "[Not]" is no clarification, however near the source uses the word.
+    source = Source.from_text("timetable.md", f"{LEAVES} It does not stop at the south gate.")
+    result = judge(ADDED_AND_OMITTED.replace("The shuttle", "Not"), [source])
+    assert (result.status, result.set_aside) == (STITCHED, ())
+
+
+def test_added_words_do_not_excuse_fragments_that_are_stitched_without_them():
+    notice = Source.from_text("notice.md", "Cyclists asked for covered racks next to the main entrance.")
+
+    # Without the added words the two fragments are still in another order.
+    result = judge(
+        "[The shuttle] ... takes eleven minutes to reach the station ... it leaves the north gate every twenty minutes",
+        [NAMED_AFTER],
+    )
+    assert (result.status, result.found_in, result.set_aside) == (STITCHED, ("timetable.md",), ())
+    # And here they are still in two sources.
+    result = judge(f"{ADDED_AND_OMITTED} ... covered racks next to the main entrance", [NAMED_AFTER, notice])
+    assert (result.status, result.found_in, result.set_aside) == (STITCHED, ("timetable.md", "notice.md"), ())
+
+
+def test_an_added_word_the_source_has_before_the_passage_is_read_as_a_fragment():
+    # Nothing has to be set aside: the source has "the shuttle", and the passage after it.
+    # A fragment is found at any distance, so this one does not have to be nearby.
+    between = "The reading room opens at nine. " * 12
+    assert NEARBY < len(between)
+    for source in (f"{NAMES_IT} {LEAVES}", f"{NAMES_IT} {between}{LEAVES}"):
+        result = judge(ADDED_AND_OMITTED, [Source.from_text("timetable.md", source)])
+        assert (result.status, result.set_aside, result.fragments_checked) == (OK, (), 2)
+
+
+@pytest.mark.parametrize(
+    "quoted",
+    [
+        pytest.param(ADDED_AND_OMITTED.replace("The shuttle", "Never"), id="with-an-omission-mark-after-it"),
+        pytest.param(ADDED_AND_OMITTED.replace("The shuttle] ...", "Never]"), id="with-nothing-after-it"),
+    ],
+)
+def test_what_an_added_word_does_to_the_sentence_is_left_to_the_reviewer(quoted):
+    # A known limit: "never" turns the passage around, and the source uses the word nearby.
+    # The quotation is listed with the word, which is all the tool can say about it.
+    source = Source.from_text("timetable.md", f"{LEAVES} It never stops at the south gate.")
+    result = judge(quoted, [source])
+    assert (result.status, result.set_aside) == (BRACKETED, ("Never",))
 
 
 def test_a_source_that_uses_the_added_word_is_preferred_to_one_that_does_not():

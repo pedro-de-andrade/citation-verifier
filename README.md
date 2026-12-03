@@ -289,9 +289,10 @@ Five steps, and nothing in them depends on chance or on a model.
    begin and end between words. A number with its separators and a hyphenated word
    count as one piece (entry 14). All the fragments in one source, in the order quoted:
    `ok`. All of them found, but in different sources or in another order: `stitched`.
-   One missing: `fail`. A failed quotation that adds words in square brackets is read
-   once more without them. It is `bracketed` when the rest is in one source and that
-   source uses the added words near the passage (entries 28 and 33).
+   One missing: `fail`. A `stitched` or `fail` quotation that adds words in square
+   brackets is read once more without them. It is `bracketed` when the rest is in one
+   source, in the order quoted, and that source uses the added words near the passage
+   (entries 28, 33 and 38).
 5. **Explain.** For a fragment that was not found, every run of three words votes for
    the place in the sources where the fragment would begin. The places with most votes
    are lined up with it word by word, and the most similar one is printed with its

@@ -112,7 +112,9 @@ def _check(quote: Quote, sources: Sequence[Source], min_length: int) -> Result:
     if quote.artifact:
         return Result(quote.line, quote.text, ARTIFACT, reason=quote.artifact)
     result = _judge(quote, sources, min_length)
-    if result.status == FAIL:
+    if result.status in (FAIL, STITCHED):
+        # Read as text, a word added in brackets is missing from the source or
+        # stands somewhere else in it. Either way the quotation is read again.
         return _judge_without_added_words(quote, sources, min_length) or result
     return result
 
@@ -149,15 +151,16 @@ def _judge(quote: Quote, sources: Sequence[Source], min_length: int) -> Result:
 def _judge_without_added_words(
     quote: Quote, sources: Sequence[Source], min_length: int
 ) -> Result | None:
-    """Judge a failed quotation again with the words in square brackets set aside.
+    """Judge a quotation again with the words in square brackets set aside.
 
-    Whoever quotes may add words in square brackets so that a passage reads on
-    its own: "they [the drivers] would". The source does not have them in
-    that place, so the quotation is read without them. It passes only when the
-    rest is in one source, in the order quoted, and that source uses every
-    added word close to the passage: a clarification names something the
-    source is talking about there. None when the quotation has no such
-    brackets, or does not pass this way.
+    For a quotation that came out ``fail`` or ``stitched``. Whoever quotes may
+    add words in square brackets so that a passage reads on its own: "they
+    [the drivers] would". The source does not have them in that place, so the
+    quotation is read without them. It passes only when the rest is in one
+    source, in the order quoted, and that source uses every added word close
+    to the passage: a clarification names something the source is talking
+    about there. None when the quotation has no such brackets, or does not
+    pass this way.
 
     A quotation that passes this way is ``bracketed``, not ``ok``: the added
     words were never compared, and only a reader can say what they do to the
