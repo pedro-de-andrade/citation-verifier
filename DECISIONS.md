@@ -636,6 +636,50 @@ in two, `[T]he` was compared as `t he`, and the quotation failed
 **Known limits.** The letter is compared, not ignored: `[T]hen` does not pass for
 `when`. Two letters or more in brackets (`[Th]e`) are still read as a word apart.
 
+## 28. Words added in square brackets are set aside when the source uses them nearby
+
+*2026-12-03*
+
+**Decision.** A quotation that fails is read once more without the words it holds in
+square brackets. It passes when two things are true. What stands outside the brackets
+is in one source, in the order quoted, with nothing missing where the brackets were.
+And that source uses every bracketed word within 300 characters of the passage. The
+brackets must hold a word of four letters or more, and no digit.
+
+**Why.** Brackets mark what whoever quotes added so that a passage reads on its own:
+`they [the drivers] would use a shuttle`. The source does not have those words in that
+place, and the quotation failed (`release-memo-02`, tuning half). A clarification
+names something the source is talking about right there, which is what the second
+condition asks for. Brackets can add, never replace: `six items` quoted as `[twelve]
+items` leaves a gap where `six` was, and fails.
+
+**Measured.** `python -m evaluation`, before and after: false alarms 9 → 7 of 94
+(tuning 5 → 4 of 46, held-out 4 → 3 of 48). Detection stayed at 72 of 96.
+
+**Set aside.** Dropping whatever stands in square brackets. `[not]` would pass, and so
+would `Existing passwords [of administrators] keep working until they expire`
+(`release-support-10`), which the key calls altered: the source says nothing about
+administrators there. Reading the brackets as text, as before: every clarified
+quotation fails.
+
+**Open to challenge.** The two limits are judgment calls. The set does not settle
+them: with `NEARBY` in `citation_verifier/verify.py` set to anything from 100
+characters to the whole source, and `MIN_ADDED_WORD` to anything from one to six
+letters, `python -m evaluation` prints the same counts. 300 characters is about a
+paragraph on each side. Four letters keeps out `[not]` and `[no]`, and their
+Portuguese counterparts.
+
+**Known limits.**
+
+- The check is about where the added words come from, not about what they do to the
+  sentence. A longer word that turns it around, such as `[never]`, passes when the
+  source uses it nearby.
+- A fair clarification whose word the source uses only farther away still fails, and
+  so does one that holds a number (`[the 2023 survey]`).
+- The report does not tell an `ok` reached this way from any other.
+- Without the added words the quotation must still be 30 characters long (entry 7).
+  When it is not, it stays a `fail`.
+
 ---
 
 ## Deferred

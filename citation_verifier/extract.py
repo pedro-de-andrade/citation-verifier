@@ -30,6 +30,16 @@ _OMISSION = re.compile(rf"\[\s*{_DOTS}\s*\]|\(\s*{_DOTS}\s*\)|{_DOTS}")
 # How a stretch opens when it begins with an omission mark made of dots.
 _OPENS_WITH_DOTS = re.compile(r"\.[ \N{NO-BREAK SPACE}]?\.")
 
+# Words that whoever quotes adds in square brackets so that a passage reads on
+# its own: "they [the drivers] would", "the [overtime] alert". A pair of
+# brackets counts when it holds letters and no digit. Three other uses of
+# brackets are left to the steps that read them: "[sic]", an omission mark, and
+# one letter at the head of a word ("[T]he").
+_ADDED = re.compile(
+    r"\[(?!\s*sic\s*\])(?![^\W\d_]\][^\W\d_])(?=[^\[\]\n\d]*?[^\W\d_])([^\[\]\n\d]*)\]",
+    re.IGNORECASE,
+)
+
 _CLOSING = ",;:.!?)]}"
 _OPENING = "([{"
 
@@ -95,3 +105,13 @@ def split_fragments(text: str, min_length: int) -> tuple[list[str], int]:
     fragments = [fragment for fragment in fragments if fragment]
     checked = [fragment for fragment in fragments if len(fragment) >= min_length]
     return checked, len(fragments) - len(checked)
+
+
+def split_added_words(text: str) -> tuple[str, list[str]]:
+    """Take the words added in square brackets out of a quotation.
+
+    Returns the quotation without them and what each pair of brackets held,
+    normalized. The list is empty when the quotation has no such brackets.
+    """
+    added = [normalize(match.group(1)) for match in _ADDED.finditer(text)]
+    return _ADDED.sub(" ", text), added

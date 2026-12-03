@@ -14,20 +14,20 @@ THE SET
 WHAT THE TOOL SAID
   rows: the answer key; columns: the tool
   verdict          ok  stitched  fail  short  artifact  unseen  all
-  faithful         85         0     9      6         5       6  111
+  faithful         87         0     7      6         5       6  111
   altered          13         0    52      5         3       2   75
   fabricated        0         0    20      0         0       1   21
   stitched          0         8     0      0         0       0    8
   misattributed     2         0     0      0         0       0    2
   not-a-citation    0         0     4      3         0       0    7
-  all             100         8    85     14         8       9  224
+  all             102         8    83     14         8       9  224
   ok, stitched, fail: the tool read the quotation and judged it
   short: read, and set aside as too short to check
   artifact: not read as one quotation; an artifact reported on its line
   unseen: not read as one quotation; nothing reported
 
 JUDGED AS THE KEY
-  168 of 224 (75.0%)
+  170 of 224 (75.9%)
   faithful as ok; altered and fabricated as fail; stitched as stitched;
   not-a-citation as anything but fail or stitched. A misattributed quotation
   never counts: the tool cannot know which source a document names.
@@ -37,8 +37,8 @@ RATES
     72 of 96 (75.0%) of all wrong quotations
     72 of 85 (84.7%) of the wrong quotations the tool judged
   false alarms: faithful quotations reported as fail or stitched
-    9 of 94 (9.6%) of the faithful quotations the tool judged
-    9 of 111 (8.1%) of all faithful quotations
+    7 of 94 (7.4%) of the faithful quotations the tool judged
+    7 of 111 (6.3%) of all faithful quotations
   not judged: quotations left as short, artifact or unseen
     31 of 224 (13.8%) of all quotations: short 14, artifact 8, unseen 9
     11 of 96 (11.5%) of the wrong quotations, 17 of 111 (15.3%) of the faithful ones
@@ -47,9 +47,9 @@ BY PART
   the same rates, on the bases least favourable to the tool
                            tuning           held-out
   detection      37 of 49 (75.5%)   35 of 47 (74.5%)
-  false alarms    5 of 46 (10.9%)     4 of 48 (8.3%)
+  false alarms     4 of 46 (8.7%)     3 of 48 (6.2%)
   not judged    17 of 114 (14.9%)  14 of 110 (12.7%)
-  as the key    84 of 114 (73.7%)  84 of 110 (76.4%)
+  as the key    85 of 114 (74.6%)  85 of 110 (77.3%)
 
 BY PROBE
   what a quotation was built to test; "-" for none
@@ -59,7 +59,7 @@ BY PROBE
   accents left out                            2           2  ok 2
   attributed to another source                2           0  ok 2
   block quote                                 3           0  unseen 3
-  bracketed insertion                         4           2  ok 1, fail 3
+  bracketed insertion                         4           4  ok 3, fail 1
   cut at an apostrophe                        1           0  ok 1
   dash or bullet at the edge                  3           3  ok 3
   footnote mark in a Markdown source          2           2  ok 2
@@ -102,16 +102,16 @@ WRONG QUOTATIONS BY KIND
   written out            3     3   0         0           0
 
 WHAT A FAIL POINTS AT
-  quotations reported as fail: 85
+  quotations reported as fail: 83
     altered or fabricated  72
-    faithful                9
+    faithful                7
     stitched                0
     misattributed           0
     not-a-citation          4
   fail on text that is no quotation of the key: 0
 
 THE TOOL'S OWN COUNT
-  ok 100, stitched 8, fail 85, short 17, artifact 14
+  ok 102, stitched 8, fail 83, short 17, artifact 14
   what its report prints over the documents. It counts pairs of marks and
   lines set aside, which are not always quotations of the key.
   results that are no quotation of the key and no piece of one: 0
