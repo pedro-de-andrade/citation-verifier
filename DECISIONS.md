@@ -39,6 +39,7 @@ to it, in its text or in a line that begins "Added since".
 - Entries 51 to 53: what a run on real documents found before publishing: what is
   declared without a rule (51), a quotation that runs over a line break (52), and
   the command line on Windows (53).
+- Entry 54: what the first run of the workflow found.
 - Deferred, at the end: what is known and not done.
 
 ---
@@ -1449,7 +1450,8 @@ also why 3.8 to 3.10 are not promised. The similar tools that were looked at ask
 
 **Added since.** Entry 49: what that change of the HTML parser means for a page that
 is not well formed, read in the source of the older releases, and how the tool reads
-such a page the same way on them.
+such a page the same way on them. Entry 54: the first run of the workflow, and the
+release of Python that each system ran.
 
 ## 42. The tests run on every push and pull request, on three systems
 
@@ -1510,6 +1512,9 @@ commit only, one test cannot run: it is skipped there, and it fails where `CI` i
   another distribution are not run.
 - On a public repository these jobs cost nothing. On a private one they draw on the
   compute included in the account.
+
+**Added since.** Entry 54: the first run of the workflow, and two jobs that GitHub
+never started.
 
 ## 43. On a build server a test that cannot run fails, and the README is compared with the workflow
 
@@ -1582,6 +1587,9 @@ Windows only, and the workflow has to run in any case.
 **Known limits.** While the repository is private, the install command of the README
 works only for whoever has access to it, and the jobs draw on the compute included in
 the account (entry 42).
+
+**Added since.** Entry 54: the first run, and what was taken as a pass on all fifteen
+combinations.
 
 ## 45. The README says how the repository was written, and who labelled the set
 
@@ -1947,6 +1955,9 @@ prints the same report.
   later release may rename them. The step would then never be called, which is
   already the case on 3.14.
 - The one line gives the reason in the words of the standard library.
+
+**Added since.** Entry 54: the two releases have read these pages now, on Windows and
+on macOS, and the tests passed.
 
 ## 50. The models are named, and the README says what directing the work meant
 
@@ -2320,6 +2331,68 @@ bytes of a program on when its output is sent to a file. That was read, not run.
   Windows, with it on Linux.
 - The ways around the redirect were run on one machine. With the second one the file
   is not UTF-8, and a program that reads the JSON from it has to be told.
+
+## 54. The first run of the workflow: fifteen combinations pass, two at a second attempt
+
+*2026-12-03*
+
+**Decision.** The first push went to a private repository (entry 44), and the workflow
+of entry 42 ran for the first time, on commit `ec1655f`. What it found is written down
+here, once: three entries were waiting for it (41, 42 and 49), and entry 44 hangs a
+decision on it. The README still says what the workflow runs, not what it found
+(entry 41).
+
+Thirteen of the fifteen jobs ran, and passed. The other two, Python 3.14 and 3.15 on
+macOS, were never started: GitHub found no machine for them, gave up after fifteen
+minutes and marked the whole run as failed. The author ran those two again from the
+page of the run, on the same commit, and both passed. That is taken as the full run
+entry 44 asks for: every combination has run the tests of one commit, and passed. A
+job that was never started counts as neither a pass nor a failure of the tool.
+
+**Why.** Entry 44 is there so that nobody reads the list of versions and systems
+before a run backs it. Thirteen jobs do not back fifteen names, however likely the
+other two were to pass: Python 3.14 and 3.15 had passed on Linux and on Windows, and
+macOS had passed on the three older versions. A promise about a version is worth what
+was run on it (entry 41).
+
+Running the two again changes nothing in the repository. GitHub runs them on the
+commit of the first attempt, and leaves the jobs that passed as they are.
+
+**Set aside.**
+
+- Counting thirteen as enough, or taking the two names off the list of entry 41.
+- A commit pushed only to start another run. It would add a commit that says nothing.
+- Letting a macOS job fail without failing the run, or asking for another kind of
+  macOS machine. Either changes the workflow because of one quarter of an hour, and
+  the first would hide a real failure on that system.
+
+**Measured.** Read in the log of each job, on the page of the workflow. No command of
+this repository prints these counts.
+
+- Every job ends with `515 passed`, and none skips a test: `CI` is set and the package
+  is installed, so the tests of entry 43 run. All fifteen ran pytest 9.2.0.
+- Linux ran Python 3.11.18, 3.12.16, 3.13.18, 3.14.10 and 3.15.2. Windows and macOS
+  ran 3.11.9, 3.12.10, 3.13.17, 3.14.10 and 3.15.2. For the two oldest versions that
+  is the gap entry 41 describes.
+- Python 3.11.9 and 3.12.10 are the releases of entry 49. On Windows and on macOS they
+  read the pages that are not well formed, for the first time, and the tests passed.
+  Until this run that had been read in their source and simulated.
+- The two jobs that were never started show no step and no log, only the message "The
+  job was not acquired by Runner of type hosted even after multiple attempts". Every
+  macOS job of the run carried a notice about longer waits for lack of machines. At
+  the second attempt the two took less than a minute.
+
+**Known limits.**
+
+- It is one run of one commit. What a later run finds is on the page of the workflow
+  (entry 41), and this entry does not follow it. Pushing this entry starts a run that
+  it cannot report.
+- GitHub deletes the log of a run after 90 days, unless the setting is changed. What
+  each job printed can be read there only until then.
+- A run can be red for a reason that is not in the repository, as this one was. Only
+  the page of the run tells a job that failed from a job that was never started.
+- The logs were read by the AI assistant, on the page of the workflow (entry 50). The
+  author started the second attempt.
 
 ---
 
